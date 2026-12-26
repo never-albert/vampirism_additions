@@ -1,0 +1,12 @@
+{
+  "multipart": [
+    {
+      "when": { "has_blood": "false" },
+      "apply": { "model": "vampirism_additions:block/velmorra_altar" }
+    },
+    {
+      "when": { "has_blood": "true" },
+      "apply": { "model": "vampirism_additions:block/velmorra_altarbloody" }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "vampirism:vampire/util6",
+  "skills": [
+    "vampirism_additions:change_weather"
+  ]
+}

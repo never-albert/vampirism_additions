@@ -1,0 +1,132 @@
+package com.never_albert.vampirismadditions.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.capability.BatWingsData;
+import com.never_albert.vampirismadditions.capability.BatWingsProvider;
+import com.never_albert.vampirismadditions.client.dracula.DraculaRenderer;
+import com.never_albert.vampirismadditions.client.wings.DraculaWingsLayer;
+import com.never_albert.vampirismadditions.item.LeechSwordItem;
+import com.never_albert.vampirismadditions.network.ModNetwork;
+import com.never_albert.vampirismadditions.registry.ModEntities;
+import com.never_albert.vampirismadditions.registry.ModItems;
+import de.teamlapen.vampirism.client.gui.screens.VampirismContainerScreen;
+import de.teamlapen.vampirism.client.gui.screens.skills.SkillsScreen;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.settings.KeyConflictContext;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import org.lwjgl.glfw.GLFW;
+
+@Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, value = Dist.CLIENT)
+public class ClientEvents {
+    public static final KeyMapping TOGGLE_WINGS_KEY = new KeyMapping(
+        "key.vampirism_additions.toggle_wings",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_COMMA,
+        "key.categories.vampirism_additions"
+    );
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null) return;
+
+        BatWingsProvider.get(player).ifPresent(data -> {
+            while (TOGGLE_WINGS_KEY.consumeClick()) {
+                if (mc.screen == null && data.canUseWings(player)) {
+                    data.toggleWings(player);
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.ToggleWingsOpenPacket());
+                }
+            }
+
+            if (mc.screen == null && player.isFallFlying() && data.getWingsState() == BatWingsData.WingsState.FLYING) {
+                while (mc.options.keyJump.consumeClick()) {
+                    data.swingWings(player);
+                    ModNetwork.CHANNEL.sendToServer(new ModNetwork.SwingWingsPacket());
+                }
+            }
+        });
+    }
+
+    @SubscribeEvent
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
+        int x;
+        int y;
+        if (event.getScreen() instanceof VampirismContainerScreen containerScreen) {
+            x = containerScreen.getGuiLeft() + (containerScreen.getXSize() - 120) / 2;
+            y = containerScreen.getGuiTop() + containerScreen.getYSize() + 4;
+        } else if (event.getScreen() instanceof SkillsScreen skillsScreen) {
+            x = (skillsScreen.width - 120) / 2;
+            y = (skillsScreen.height + SkillsScreen.SCREEN_HEIGHT) / 2 + 4;
+        } else {
+            return;
+        }
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !BatWingsData.hasSkill(player)) return;
+
+        BatWingsProvider.get(player).ifPresent(data -> {
+            Button toggleBtn = Button.builder(getToggleLabel(data.isWingsEnabled()), btn -> {
+                boolean next = !data.isWingsEnabled();
+                data.setWingsEnabled(next);
+                btn.setMessage(getToggleLabel(next));
+                ModNetwork.CHANNEL.sendToServer(new ModNetwork.ToggleBatWingsPacket());
+            }).bounds(x, y, 120, 20).build();
+
+            event.addListener(toggleBtn);
+        });
+    }
+
+    private static Component getToggleLabel(boolean enabled) {
+        return Component.translatable(enabled ? "gui.vampirism_additions.wings.on" : "gui.vampirism_additions.wings.off");
+    }
+
+    @Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class ModBusEvents {
+        @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event) {
+            event.enqueueWork(() -> ItemProperties.register(
+                ModItems.LEECH_SWORD.get(),
+                ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "blood"),
+                (stack, level, entity, seed) -> LeechSwordItem.getBlood(stack) > 0 ? 1.0F : 0.0F
+            ));
+        }
+
+        @SubscribeEvent
+        public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
+            event.register(TOGGLE_WINGS_KEY);
+        }
+
+        @SubscribeEvent
+        public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(ModEntities.DRACULA.get(), DraculaRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+            for (String skin : event.getSkins()) {
+                PlayerRenderer renderer = event.getSkin(skin);
+                if (renderer != null) {
+                    renderer.addLayer(new DraculaWingsLayer(renderer));
+                }
+            }
+        }
+    }
+}

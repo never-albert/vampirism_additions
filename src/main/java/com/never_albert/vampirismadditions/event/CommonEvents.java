@@ -1,0 +1,94 @@
+package com.never_albert.vampirismadditions.event;
+
+import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.capability.BatWingsData;
+import com.never_albert.vampirismadditions.capability.BatWingsProvider;
+import com.never_albert.vampirismadditions.network.ModNetwork;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID)
+public class CommonEvents {
+    @SubscribeEvent
+    public static void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
+        if (event.getObject() instanceof Player) {
+            BatWingsProvider provider = new BatWingsProvider();
+            event.addCapability(BatWingsProvider.ID, provider);
+            event.addListener(provider::invalidate);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerClone(PlayerEvent.Clone event) {
+        event.getOriginal().reviveCaps();
+        BatWingsProvider.get(event.getOriginal()).ifPresent(oldData ->
+            BatWingsProvider.get(event.getEntity()).ifPresent(newData -> {
+                newData.copyFrom(oldData);
+                if (!event.getEntity().level().isClientSide && event.getEntity() instanceof ServerPlayer serverPlayer) {
+                    ModNetwork.syncToTrackingAndSelf(serverPlayer);
+                }
+            })
+        );
+        event.getOriginal().invalidateCaps();
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            Player player = event.player;
+            BatWingsProvider.get(player).ifPresent(data -> {
+                boolean wasEnabled = data.isWingsEnabled();
+                BatWingsData.WingsState wasState = data.getWingsState();
+                data.tick(player);
+                if (!player.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+                    if (wasEnabled != data.isWingsEnabled() || wasState != data.getWingsState()) {
+                        ModNetwork.syncToTrackingAndSelf(serverPlayer);
+                    }
+                }
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer tracker) {
+            ModNetwork.syncTo(tracker, target);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            ModNetwork.syncToTrackingAndSelf(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            ModNetwork.syncToTrackingAndSelf(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            ModNetwork.syncToTrackingAndSelf(serverPlayer);
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class ModBusEvents {
+        @SubscribeEvent
+        public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
+            event.register(BatWingsData.class);
+        }
+    }
+}

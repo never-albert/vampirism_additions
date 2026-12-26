@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "vampirism_additions:item/leech_sword_unused"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "vampirism_additions:blood": 1.0
+      },
+      "model": "vampirism_additions:item/leech_sword_filled"
+    }
+  ]
+}

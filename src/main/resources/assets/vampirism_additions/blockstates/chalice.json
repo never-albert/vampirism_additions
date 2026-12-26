@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "filled=false": { "model": "vampirism_additions:block/chalice" },
+    "filled=true": { "model": "vampirism_additions:block/chalice_filled" }
+  }
+}
