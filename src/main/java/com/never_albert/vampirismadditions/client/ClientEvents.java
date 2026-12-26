@@ -4,11 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.BatWingsProvider;
-import com.never_albert.vampirismadditions.client.dracula.DraculaRenderer;
 import com.never_albert.vampirismadditions.client.wings.DraculaWingsLayer;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
 import com.never_albert.vampirismadditions.network.ModNetwork;
-import com.never_albert.vampirismadditions.registry.ModEntities;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import de.teamlapen.vampirism.client.gui.screens.VampirismContainerScreen;
 import de.teamlapen.vampirism.client.gui.screens.skills.SkillsScreen;
@@ -112,11 +110,6 @@ public class ClientEvents {
         @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(TOGGLE_WINGS_KEY);
-        }
-
-        @SubscribeEvent
-        public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            event.registerEntityRenderer(ModEntities.DRACULA.get(), DraculaRenderer::new);
         }
 
         @SubscribeEvent

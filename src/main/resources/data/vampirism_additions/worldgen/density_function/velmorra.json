@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:add",
-  "argument1": {
-    "type": "vampirism_additions:velmorra"
-  },
-  "argument2": "vampirism_additions:base_3d_noise"
-}

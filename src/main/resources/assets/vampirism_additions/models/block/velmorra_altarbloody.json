@@ -1,6 +1,0 @@
-{
-  "parent": "vampirism_additions:block/velmorra_altar",
-  "textures": {
-    "top": "vampirism_additions:block/velmorra_altar_bloody"
-  }
-}
