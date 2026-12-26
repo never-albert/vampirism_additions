@@ -218,3 +218,9 @@ tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer', 'run
 
 // IntelliJ no longer downloads javadocs and sources by default, this tells Gradle to force IntelliJ to do it.
 idea.module { downloadJavadoc = downloadSources = true }
+
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Builds both Forge 1.20.1 (root) and NeoForge 1.21.1 (:neoforge-1.21.1).'
+    dependsOn tasks.named('build'), project(':neoforge-1.21.1').tasks.named('build')
+}

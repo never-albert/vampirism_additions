@@ -1,0 +1,106 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = "${mod_version}+1.21.1-neoforge"
+group = mod_group_id
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', rootProject.file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            gameDirectory = project.file('run')
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// Share textures, models, lang, skill nodes, etc. from the root 1.20.1 project
+// while overriding 1.21.1-specific metadata inside neoforge-1.21.1/src/main/resources.
+sourceSets.main.resources {
+    srcDir rootProject.file('src/main/resources')
+    exclude 'META-INF/mods.toml'
+    exclude 'pack.mcmeta'
+    exclude 'vampirism_additions.mixins.json'
+}
+
+repositories {
+    maven {
+        name = 'Maxanier Releases'
+        url = 'https://maven.maxanier.de/releases'
+        content {
+            includeGroupAndSubgroups 'de.teamlapen'
+            includeGroupAndSubgroups 'de.maxanier'
+        }
+    }
+    maven {
+        name = 'Jared Maven (JEI)'
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'Forge Maven (TerraBlender)'
+        url = 'https://maven.minecraftforge.net/'
+    }
+}
+
+dependencies {
+    implementation "de.teamlapen.vampirism:Vampirism:${neo_vampirism_version}"
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    var replaceProperties = [
+            minecraft_version      : neo_minecraft_version,
+            minecraft_version_range: neo_minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : neo_loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            vampirism_version_range: neo_vampirism_version_range,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
