@@ -6,6 +6,7 @@
   "refmap": "vampirism_additions.refmap.json",
   "mixins": [
     "AltarInfusionBlockEntityMixin",
+    "LivingEntityMixin",
     "PlayableFactionMixin"
   ],
   "client": [],

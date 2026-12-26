@@ -1,16 +1,21 @@
 package com.never_albert.vampirismadditions.event;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.block.ChaliceBlock;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.BatWingsProvider;
 import com.never_albert.vampirismadditions.network.ModNetwork;
+import com.never_albert.vampirismadditions.registry.ModBlocks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -22,6 +27,17 @@ public class CommonEvents {
             BatWingsProvider provider = new BatWingsProvider();
             event.addCapability(BatWingsProvider.ID, provider);
             event.addListener(provider::invalidate);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (event.getEntity().isShiftKeyDown()
+            && state.is(ModBlocks.CHALICE.get())
+            && state.getValue(ChaliceBlock.FILLED)
+            && event.getUseBlock() != Event.Result.DENY) {
+            event.setUseBlock(Event.Result.ALLOW);
         }
     }
 

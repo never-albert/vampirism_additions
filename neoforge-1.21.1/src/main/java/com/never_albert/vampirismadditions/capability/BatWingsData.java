@@ -50,6 +50,10 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         return wingsState;
     }
 
+    public boolean wingsFunctionalOpen() {
+        return wingsEnabled && (wingsState == WingsState.OPENING || wingsState == WingsState.OPEN || wingsState == WingsState.FLYING);
+    }
+
     public void setWingsState(WingsState state, int tickCount) {
         if (this.wingsState == state) return;
         if (state == WingsState.CLOSING && this.wingsState == WingsState.CLOSED) return;

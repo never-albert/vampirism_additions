@@ -41,11 +41,20 @@ public class ClientEvents {
         "key.categories.vampirism_additions"
     );
 
+    private static boolean wasJumpDown = false;
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null) return;
+        if (player == null) {
+            wasJumpDown = false;
+            return;
+        }
+
+        boolean jumpDown = mc.screen == null && mc.options.keyJump.isDown();
+        boolean jumpPressed = jumpDown && !wasJumpDown;
+        wasJumpDown = jumpDown;
 
         BatWingsData data = ModAttachments.getBatWings(player);
         while (TOGGLE_WINGS_KEY.consumeClick()) {
@@ -55,11 +64,9 @@ public class ClientEvents {
             }
         }
 
-        if (mc.screen == null && player.isFallFlying() && data.getWingsState() == BatWingsData.WingsState.FLYING) {
-            while (mc.options.keyJump.consumeClick()) {
-                data.swingWings(player);
-                PacketDistributor.sendToServer(new ModNetwork.SwingWingsPacket());
-            }
+        if (jumpPressed && player.isFallFlying() && data.getWingsState() == BatWingsData.WingsState.FLYING) {
+            data.swingWings(player);
+            PacketDistributor.sendToServer(new ModNetwork.SwingWingsPacket());
         }
     }
 

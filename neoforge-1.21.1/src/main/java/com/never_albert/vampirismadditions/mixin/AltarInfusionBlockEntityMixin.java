@@ -134,7 +134,7 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
             if (handler.getCurrentLevel(VReference.VAMPIRE_FACTION) == 14) {
                 handler.setFactionLevel(VReference.VAMPIRE_FACTION, 15);
                 VampirePlayer.getOpt(this.player).ifPresent(v ->
-                    v.drinkBlood(Integer.MAX_VALUE, 0.0F, false, DrinkBloodContext.none()));
+                    v.drinkBlood(v.getBloodStats().getMaxBlood(), 0.0F, false, DrinkBloodContext.none()));
                 if (this.player instanceof ServerPlayer serverPlayer) {
                     RetroFeaturesEvents.grantElderAdvancement(serverPlayer);
                     ModAdvancements.TRIGGER_VAMPIRE_ACTION.get().trigger(serverPlayer, VampireActionCriterionTrigger.Action.PERFORM_RITUAL_INFUSION);

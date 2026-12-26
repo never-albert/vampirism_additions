@@ -1,18 +1,34 @@
 package com.never_albert.vampirismadditions.event;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.block.ChaliceBlock;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.network.ModNetwork;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
+import com.never_albert.vampirismadditions.registry.ModBlocks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID)
 public class CommonEvents {
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (event.getEntity().isShiftKeyDown()
+            && state.is(ModBlocks.CHALICE.get())
+            && state.getValue(ChaliceBlock.FILLED)
+            && event.getUseBlock() != TriState.FALSE) {
+            event.setUseBlock(TriState.TRUE);
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();

@@ -31,6 +31,7 @@ public final class BloodMoonManager {
         BloodMoonData data = BloodMoonData.get(level);
         if (data.isActive()) return;
         data.setActive(true);
+        data.setLastNightChecked(Math.floorDiv(level.getDayTime(), 24000L));
 
         Component msg = Component.translatable("message.vampirism_additions.bloodmoon.start")
             .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);

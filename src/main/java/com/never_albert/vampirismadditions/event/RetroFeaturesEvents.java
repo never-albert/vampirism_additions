@@ -52,6 +52,7 @@ public class RetroFeaturesEvents {
             baron.setEntityLevel(5);
             baron.getPersistentData().putBoolean(BARON_LEVEL_6_TAG, true);
             applyLevel6Bonus(baron);
+            baron.setHealth(baron.getMaxHealth());
             if (player.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     baron.getX(), baron.getY() + 1.0D, baron.getZ(), 30, 0.5D, 0.8D, 0.5D, 0.05D);
@@ -77,10 +78,11 @@ public class RetroFeaturesEvents {
     }
 
     private static void applyLevel6Bonus(VampireBaronEntity baron) {
+        float healthRatio = baron.getMaxHealth() > 0.0F ? baron.getHealth() / baron.getMaxHealth() : 1.0F;
         AttributeInstance maxHp = baron.getAttribute(Attributes.MAX_HEALTH);
         if (maxHp != null) {
             maxHp.setBaseValue(Math.max(maxHp.getBaseValue() * 1.4D, 160.0D));
-            baron.setHealth(baron.getMaxHealth());
+            baron.setHealth(baron.getMaxHealth() * healthRatio);
         }
         AttributeInstance dmg = baron.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) {

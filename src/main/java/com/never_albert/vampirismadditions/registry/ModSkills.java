@@ -19,7 +19,7 @@ public class ModSkills {
         () -> new VampirismSkill.SimpleVampireSkill(2, true)
             .setHasDefaultDescription()
             .setToggleActions(
-                player -> {},
+                player -> BatWingsProvider.get(player.getRepresentingPlayer()).ifPresent(data -> data.setWingsEnabled(true)),
                 player -> BatWingsProvider.get(player.getRepresentingPlayer()).ifPresent(data -> {
                     data.setWingsEnabled(false);
                     data.closeWings(player.getRepresentingPlayer(), true);

@@ -65,12 +65,14 @@ public class ChaliceBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide) {
+            return state.getValue(FILLED) && !player.isShiftKeyDown() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+        }
 
         if (state.getValue(FILLED)) {
             if (player.isShiftKeyDown()) {
                 level.setBlock(pos, state.setValue(FILLED, false), 3);
-                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 0.9F);
+                level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.8F, 0.9F);
                 return InteractionResult.CONSUME;
             }
             return InteractionResult.PASS;
@@ -83,7 +85,7 @@ public class ChaliceBlock extends Block {
         }
 
         level.setBlock(pos, state.setValue(FILLED, true), 3);
-        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 0.7F);
+        level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 0.7F);
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE,
                 pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 20, 0.25D, 0.3D, 0.25D, 0.05D);
