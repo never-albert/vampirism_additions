@@ -46,15 +46,6 @@ neoForge {
     }
 }
 
-// Share textures, models, lang, skill nodes, etc. from the root 1.20.1 project
-// while overriding 1.21.1-specific metadata inside neoforge-1.21.1/src/main/resources.
-sourceSets.main.resources {
-    srcDir rootProject.file('src/main/resources')
-    exclude 'META-INF/mods.toml'
-    exclude 'pack.mcmeta'
-    exclude 'vampirism_additions.mixins.json'
-}
-
 repositories {
     maven {
         name = 'Maxanier Releases'
@@ -80,6 +71,13 @@ dependencies {
 
 tasks.named('processResources', ProcessResources).configure {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // Share textures, models, lang, skill nodes, etc. from the root 1.20.1 project
+    // without excluding neoforge-1.21.1's own pack.mcmeta and vampirism_additions.mixins.json.
+    from(rootProject.file('src/main/resources')) {
+        exclude 'META-INF/mods.toml'
+        exclude 'pack.mcmeta'
+        exclude 'vampirism_additions.mixins.json'
+    }
     var replaceProperties = [
             minecraft_version      : neo_minecraft_version,
             minecraft_version_range: neo_minecraft_version_range,
