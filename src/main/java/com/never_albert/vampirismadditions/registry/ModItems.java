@@ -2,7 +2,6 @@ package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
-import com.never_albert.vampirismadditions.item.PitchforkItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -21,9 +20,6 @@ public class ModItems {
     public static final RegistryObject<Item> LEECH_SWORD = ITEMS.register("leech_sword",
         () -> new LeechSwordItem(new Item.Properties()));
 
-    public static final RegistryObject<Item> PITCHFORK = ITEMS.register("pitchfork",
-        () -> new PitchforkItem(new Item.Properties()));
-
     public static final RegistryObject<Item> WEAK_VAMPIRE_FANG = ITEMS.register("weak_vampire_fang",
         () -> new Item(new Item.Properties()));
 
@@ -41,7 +37,6 @@ public class ModItems {
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(LEECH_SWORD);
-            event.accept(PITCHFORK);
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(WEAK_VAMPIRE_FANG);
             event.accept(PURE_BLOOD_5);
