@@ -1,0 +1,215 @@
+package com.never_albert.vampirismadditions.capability;
+
+import com.never_albert.vampirismadditions.registry.ModSkills;
+import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+/**
+ * Dracula's wings state machine & swing physics (NeoForge 1.21.1).
+ */
+public class BatWingsData implements INBTSerializable<CompoundTag> {
+    public static final float GROW_SECONDS = 0.6F;
+    public static final int GROW_TICKS = (int) (GROW_SECONDS * 20.0F);
+    public static final float GROW_SPEED = 1.0F;
+
+    public enum WingsState {
+        CLOSED,
+        OPENING,
+        OPEN,
+        FLYING,
+        CLOSING
+    }
+
+    private boolean wingsEnabled = true;
+    private WingsState wingsState = WingsState.CLOSED;
+    private int growTicks = 0;
+
+    public final AnimationState flyAnimationState = new AnimationState();
+    public final AnimationState growAnimationState = new AnimationState();
+
+    public boolean isWingsEnabled() {
+        return wingsEnabled;
+    }
+
+    public void setWingsEnabled(boolean wingsEnabled) {
+        this.wingsEnabled = wingsEnabled;
+        if (!wingsEnabled) {
+            this.wingsState = WingsState.CLOSED;
+        }
+    }
+
+    public WingsState getWingsState() {
+        return wingsState;
+    }
+
+    public void setWingsState(WingsState state, int tickCount) {
+        if (this.wingsState == state) return;
+        if (state == WingsState.CLOSING && this.wingsState == WingsState.CLOSED) return;
+        if (state == WingsState.OPENING && this.wingsState == WingsState.OPEN) return;
+
+        this.wingsState = state;
+        this.growTicks = 0;
+        switch (state) {
+            case OPEN, FLYING -> {
+                this.flyAnimationState.start(tickCount);
+                this.growAnimationState.stop();
+            }
+            case CLOSED -> {
+                this.flyAnimationState.stop();
+                this.growAnimationState.stop();
+            }
+            case OPENING, CLOSING -> {
+                this.growAnimationState.start(tickCount);
+                this.flyAnimationState.stop();
+            }
+        }
+    }
+
+    public static boolean hasSkill(Player player) {
+        return VampirePlayer.getOpt(player)
+            .map(v -> v.getLevel() > 0 && v.getSkillHandler().isSkillEnabled(ModSkills.BAT_WINGS.get()))
+            .orElse(false);
+    }
+
+    public boolean canUseWings(Player player) {
+        return wingsEnabled
+            && hasSkill(player)
+            && !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)
+            && !player.isSpectator();
+    }
+
+    public boolean openWings(Player player) {
+        if (!canUseWings(player)) return false;
+        setWingsState(WingsState.OPENING, player.tickCount);
+        if (!player.onGround() && !player.isInWater()) {
+            player.startFallFlying();
+        }
+        return true;
+    }
+
+    public void closeWings(Player player, boolean force) {
+        setWingsState(force ? WingsState.CLOSED : WingsState.CLOSING, player.tickCount);
+    }
+
+    public void toggleWings(Player player) {
+        if (!canUseWings(player)) {
+            if (wingsState != WingsState.CLOSED) {
+                closeWings(player, true);
+            }
+            return;
+        }
+        switch (this.wingsState) {
+            case OPENING, OPEN, FLYING -> closeWings(player, false);
+            case CLOSING, CLOSED -> openWings(player);
+        }
+    }
+
+    public void swingWings(Player player) {
+        if (this.wingsState != WingsState.FLYING && this.wingsState != WingsState.OPEN) {
+            return;
+        }
+        Vec3 lookAngle = player.getLookAngle();
+        Vec3 deltaMovement = player.getDeltaMovement();
+        double speed = deltaMovement.lengthSqr();
+        double speedMultiplier = Mth.clamp(speed, 0.25D, 1.0D);
+
+        Vec3 newDeltaMovement = deltaMovement.add(
+            new Vec3(
+                lookAngle.x * 0.1D + (lookAngle.x * 1.5D - deltaMovement.x) * 0.5D,
+                lookAngle.y * 0.1D + (lookAngle.y * 1.5D - deltaMovement.y) * 0.5D,
+                lookAngle.z * 0.1D + (lookAngle.z * 1.5D - deltaMovement.z) * 0.5D
+            ).scale(speedMultiplier)
+        ).add(0.0D, 0.15D, 0.0D);
+
+        if (newDeltaMovement.lengthSqr() > 1.8D) {
+            newDeltaMovement = newDeltaMovement.normalize().scale(Math.sqrt(1.8D));
+        }
+
+        player.setDeltaMovement(newDeltaMovement);
+        player.hurtMarked = true;
+        player.fallDistance = 0.0F;
+    }
+
+    public void tick(Player player) {
+        if (!player.level().isClientSide && (!hasSkill(player) || !wingsEnabled)) {
+            if (this.wingsState != WingsState.CLOSED) {
+                closeWings(player, true);
+            }
+            return;
+        }
+
+        if (this.wingsState != WingsState.CLOSED) {
+            this.growTicks++;
+            switch (this.wingsState) {
+                case OPENING -> {
+                    if (this.growTicks > GROW_TICKS) {
+                        setWingsState(WingsState.OPEN, player.tickCount);
+                    }
+                    if (player.isFallFlying()) {
+                        setWingsState(WingsState.FLYING, player.tickCount);
+                    }
+                }
+                case CLOSING -> {
+                    if (this.growTicks > GROW_TICKS) {
+                        setWingsState(WingsState.CLOSED, player.tickCount);
+                    }
+                }
+                case OPEN, FLYING -> {
+                    if (player.isFallFlying()) {
+                        setWingsState(WingsState.FLYING, player.tickCount);
+                    } else if (this.wingsState == WingsState.FLYING) {
+                        setWingsState(WingsState.OPEN, player.tickCount);
+                    }
+                }
+                default -> {}
+            }
+
+            if (player.getDeltaMovement().y < 0.0D && !player.isCrouching()) {
+                player.fallDistance = 0.0F;
+            }
+        }
+
+        if (player.level().isClientSide) {
+            switch (this.wingsState) {
+                case OPENING, CLOSING -> this.growAnimationState.startIfStopped(player.tickCount);
+                case OPEN, FLYING -> this.flyAnimationState.startIfStopped(player.tickCount);
+                case CLOSED -> {
+                    this.flyAnimationState.stop();
+                    this.growAnimationState.stop();
+                }
+            }
+        }
+    }
+
+    public boolean isFlying() {
+        return wingsState == WingsState.FLYING;
+    }
+
+    public void copyFrom(BatWingsData other) {
+        this.wingsEnabled = other.wingsEnabled;
+        this.wingsState = WingsState.CLOSED;
+        this.growTicks = 0;
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("WingsEnabled", wingsEnabled);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        this.wingsEnabled = !tag.contains("WingsEnabled") || tag.getBoolean("WingsEnabled");
+        this.wingsState = WingsState.CLOSED;
+        this.growTicks = 0;
+    }
+}

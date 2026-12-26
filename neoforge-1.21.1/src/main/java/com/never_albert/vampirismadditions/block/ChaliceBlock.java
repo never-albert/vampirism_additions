@@ -1,0 +1,72 @@
+package com.never_albert.vampirismadditions.block;
+
+import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * Decorative chalice block.
+ * Right-click with blood (or in creative) to fill; Shift+Right-click to empty.
+ */
+public class ChaliceBlock extends Block {
+    public static final BooleanProperty FILLED = BooleanProperty.create("filled");
+    private static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 14.0D, 12.0D);
+
+    public ChaliceBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FILLED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FILLED);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+
+        if (state.getValue(FILLED)) {
+            if (player.isShiftKeyDown()) {
+                level.setBlock(pos, state.setValue(FILLED, false), 3);
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 0.9F);
+                return InteractionResult.CONSUME;
+            }
+            return InteractionResult.PASS;
+        }
+
+        boolean paid = player.isCreative() || VampirePlayer.getOpt(player).map(v -> v.useBlood(4, false)).orElse(false);
+        if (!paid) {
+            player.displayClientMessage(Component.translatable("message.vampirism_additions.chalice.no_blood"), true);
+            return InteractionResult.FAIL;
+        }
+
+        level.setBlock(pos, state.setValue(FILLED, true), 3);
+        level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 0.7F);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE,
+                pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D, 20, 0.25D, 0.3D, 0.25D, 0.05D);
+        }
+        return InteractionResult.CONSUME;
+    }
+}

@@ -1,0 +1,29 @@
+package com.never_albert.vampirismadditions.registry;
+
+import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.capability.BatWingsData;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.function.Supplier;
+
+public class ModAttachments {
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+        DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, VampirismAdditions.MOD_ID);
+
+    public static final Supplier<AttachmentType<BatWingsData>> BAT_WINGS = ATTACHMENTS.register(
+        "bat_wings",
+        () -> AttachmentType.serializable(BatWingsData::new).copyOnDeath().build()
+    );
+
+    public static BatWingsData getBatWings(Player player) {
+        return player.getData(BAT_WINGS);
+    }
+
+    public static void register(IEventBus modEventBus) {
+        ATTACHMENTS.register(modEventBus);
+    }
+}

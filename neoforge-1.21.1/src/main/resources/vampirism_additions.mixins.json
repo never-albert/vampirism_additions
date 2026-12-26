@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.never_albert.vampirismadditions.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AltarInfusionBlockEntityMixin",
+    "PlayableFactionMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

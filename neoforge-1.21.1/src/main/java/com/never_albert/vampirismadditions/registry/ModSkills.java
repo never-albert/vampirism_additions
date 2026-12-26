@@ -1,0 +1,40 @@
+package com.never_albert.vampirismadditions.registry;
+
+import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.capability.BatWingsData;
+import de.teamlapen.vampirism.api.VampirismRegistries;
+import de.teamlapen.vampirism.api.entity.player.skills.ISkill;
+import de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer;
+import de.teamlapen.vampirism.core.ModTags;
+import de.teamlapen.vampirism.entity.player.skills.ActionSkill;
+import de.teamlapen.vampirism.entity.player.skills.VampirismSkill;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModSkills {
+    public static final DeferredRegister<ISkill<?>> SKILLS =
+        DeferredRegister.create(VampirismRegistries.Keys.SKILL, VampirismAdditions.MOD_ID);
+
+    public static final DeferredHolder<ISkill<?>, ISkill<IVampirePlayer>> BAT_WINGS = SKILLS.register("bat_wings",
+        () -> new VampirismSkill.SimpleVampireSkill(2, true)
+            .setHasDefaultDescription()
+            .setToggleActions(
+                player -> {},
+                player -> {
+                    BatWingsData data = ModAttachments.getBatWings(player.getRepresentingPlayer());
+                    data.setWingsEnabled(false);
+                    data.closeWings(player.getRepresentingPlayer(), true);
+                }
+            )
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<IVampirePlayer>> CHANGE_WEATHER = SKILLS.register("change_weather",
+        () -> new ActionSkill<>(ModActions.CHANGE_WEATHER, ModTags.SkillTrees.VAMPIRE, 2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static void register(IEventBus modEventBus) {
+        SKILLS.register(modEventBus);
+    }
+}
