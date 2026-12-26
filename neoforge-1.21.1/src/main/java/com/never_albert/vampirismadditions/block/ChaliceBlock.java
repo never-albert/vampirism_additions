@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -25,7 +26,25 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class ChaliceBlock extends Block {
     public static final BooleanProperty FILLED = BooleanProperty.create("filled");
-    private static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 14.0D, 12.0D);
+    private static final VoxelShape SHAPE = Shapes.or(
+        Shapes.box(0.3125D, 0.0D, 0.3125D, 0.6875D, 0.0625D, 0.6875D),
+        Shapes.box(0.375D, 0.03125D, 0.375D, 0.625D, 0.09375D, 0.625D),
+        Shapes.box(0.45D, 0.09375D, 0.45D, 0.55D, 0.34375D, 0.55D),
+        Shapes.box(0.375D, 0.34375D, 0.375D, 0.625D, 0.40625D, 0.625D),
+        Shapes.box(0.375D, 0.40625D, 0.3125D, 0.625D, 0.71875D, 0.375D),
+        Shapes.box(0.375D, 0.40625D, 0.625D, 0.625D, 0.71875D, 0.6875D),
+        Shapes.box(0.3125D, 0.40625D, 0.375D, 0.375D, 0.71875D, 0.625D),
+        Shapes.box(0.625D, 0.40625D, 0.375D, 0.6875D, 0.71875D, 0.625D),
+        Shapes.box(0.625D, 0.71875D, 0.3125D, 0.6875D, 0.78125D, 0.6875D),
+        Shapes.box(0.3125D, 0.71875D, 0.3125D, 0.375D, 0.78125D, 0.6875D),
+        Shapes.box(0.3875D, 0.71875D, 0.3125D, 0.6125D, 0.78125D, 0.375D),
+        Shapes.box(0.3875D, 0.71875D, 0.625D, 0.6125D, 0.78125D, 0.6875D),
+        Shapes.box(0.68875D, 0.40625D, 0.375D, 0.68875D, 0.7125D, 0.625D),
+        Shapes.box(0.375D, 0.40625D, 0.31125D, 0.625D, 0.7125D, 0.31125D),
+        Shapes.box(0.375D, 0.40625D, 0.68875D, 0.625D, 0.7125D, 0.68875D),
+        Shapes.box(0.31125D, 0.40625D, 0.375D, 0.31125D, 0.7125D, 0.625D),
+        Shapes.box(0.375D, 0.4375D, 0.375D, 0.625D, 0.75D, 0.625D)
+    );
 
     public ChaliceBlock(Properties properties) {
         super(properties);

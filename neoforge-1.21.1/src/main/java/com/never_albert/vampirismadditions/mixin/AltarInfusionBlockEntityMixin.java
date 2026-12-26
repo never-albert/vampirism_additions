@@ -2,9 +2,12 @@ package com.never_albert.vampirismadditions.mixin;
 
 import com.never_albert.vampirismadditions.event.RetroFeaturesEvents;
 import com.never_albert.vampirismadditions.registry.ModItems;
+import de.teamlapen.vampirism.advancements.critereon.VampireActionCriterionTrigger;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.blockentity.AltarInfusionBlockEntity;
+import de.teamlapen.vampirism.core.ModAdvancements;
 import de.teamlapen.vampirism.core.ModBlocks;
+import de.teamlapen.vampirism.core.ModEffects;
 import de.teamlapen.vampirism.core.ModTags;
 import de.teamlapen.vampirism.entity.factions.FactionPlayerHandler;
 import de.teamlapen.vampirism.entity.player.VampirismPlayerAttributes;
@@ -130,14 +133,16 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
             FactionPlayerHandler handler = FactionPlayerHandler.get(this.player);
             if (handler.getCurrentLevel(VReference.VAMPIRE_FACTION) == 14) {
                 handler.setFactionLevel(VReference.VAMPIRE_FACTION, 15);
+                VampirePlayer.getOpt(this.player).ifPresent(v ->
+                    v.drinkBlood(Integer.MAX_VALUE, 0.0F, false, DrinkBloodContext.none()));
+                if (this.player instanceof ServerPlayer serverPlayer) {
+                    RetroFeaturesEvents.grantElderAdvancement(serverPlayer);
+                    ModAdvancements.TRIGGER_VAMPIRE_ACTION.get().trigger(serverPlayer, VampireActionCriterionTrigger.Action.PERFORM_RITUAL_INFUSION);
+                }
+                this.player.addEffect(new MobEffectInstance(ModEffects.SATURATION, 400, 2));
+                this.player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 2));
+                this.player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 2));
             }
-            VampirePlayer.getOpt(this.player).ifPresent(v ->
-                v.drinkBlood(Integer.MAX_VALUE, 0.0F, false, DrinkBloodContext.none()));
-            if (this.player instanceof ServerPlayer serverPlayer) {
-                RetroFeaturesEvents.grantElderAdvancement(serverPlayer);
-            }
-            this.player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 2));
-            this.player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 2));
             ci.cancel();
         }
     }

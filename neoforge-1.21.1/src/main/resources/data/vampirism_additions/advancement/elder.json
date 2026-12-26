@@ -1,0 +1,26 @@
+{
+  "parent": "vampirism:vampire/become_vampire",
+  "display": {
+    "icon": {
+      "id": "vampirism_additions:pure_blood_5",
+      "count": 1
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.elder.title"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.elder.desc",
+      "obfuscated": true,
+      "color": "dark_red"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "reached_level_15": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

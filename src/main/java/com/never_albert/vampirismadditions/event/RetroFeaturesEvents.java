@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -30,6 +31,7 @@ import net.minecraftforge.fml.common.Mod;
 public class RetroFeaturesEvents {
     private static final ResourceLocation ELDER_ADVANCEMENT =
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "elder");
+    private static final String BARON_LEVEL_6_TAG = "VampirismAdditionsLevel6";
 
     /**
      * Upgrade Baron level 5 (entityLevel == 4) to Baron level 6 (entityLevel == 5)
@@ -48,15 +50,8 @@ public class RetroFeaturesEvents {
                 stack.shrink(1);
             }
             baron.setEntityLevel(5);
-            AttributeInstance maxHp = baron.getAttribute(Attributes.MAX_HEALTH);
-            if (maxHp != null) {
-                maxHp.setBaseValue(Math.max(maxHp.getBaseValue() * 1.4D, 160.0D));
-                baron.setHealth(baron.getMaxHealth());
-            }
-            AttributeInstance dmg = baron.getAttribute(Attributes.ATTACK_DAMAGE);
-            if (dmg != null) {
-                dmg.setBaseValue(dmg.getBaseValue() + 4.0D);
-            }
+            baron.getPersistentData().putBoolean(BARON_LEVEL_6_TAG, true);
+            applyLevel6Bonus(baron);
             if (player.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     baron.getX(), baron.getY() + 1.0D, baron.getZ(), 30, 0.5D, 0.8D, 0.5D, 0.05D);
@@ -69,6 +64,28 @@ public class RetroFeaturesEvents {
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide));
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (!(event.getEntity() instanceof VampireBaronEntity baron)) return;
+        if (baron.getEntityLevel() >= 5) return;
+        if (!baron.getPersistentData().getBoolean(BARON_LEVEL_6_TAG)) return;
+        baron.setEntityLevel(5);
+        applyLevel6Bonus(baron);
+    }
+
+    private static void applyLevel6Bonus(VampireBaronEntity baron) {
+        AttributeInstance maxHp = baron.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHp != null) {
+            maxHp.setBaseValue(Math.max(maxHp.getBaseValue() * 1.4D, 160.0D));
+            baron.setHealth(baron.getMaxHealth());
+        }
+        AttributeInstance dmg = baron.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (dmg != null) {
+            dmg.setBaseValue(dmg.getBaseValue() + 4.0D);
+        }
     }
 
     /**

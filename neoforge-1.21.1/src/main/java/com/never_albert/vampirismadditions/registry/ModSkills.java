@@ -5,9 +5,9 @@ import com.never_albert.vampirismadditions.capability.BatWingsData;
 import de.teamlapen.vampirism.api.VampirismRegistries;
 import de.teamlapen.vampirism.api.entity.player.skills.ISkill;
 import de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer;
-import de.teamlapen.vampirism.core.ModTags;
 import de.teamlapen.vampirism.entity.player.skills.ActionSkill;
 import de.teamlapen.vampirism.entity.player.skills.VampirismSkill;
+import de.teamlapen.vampirism.entity.player.vampire.skills.VampireSkills;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -30,7 +30,7 @@ public class ModSkills {
     );
 
     public static final DeferredHolder<ISkill<?>, ISkill<IVampirePlayer>> CHANGE_WEATHER = SKILLS.register("change_weather",
-        () -> new ActionSkill<>(ModActions.CHANGE_WEATHER, ModTags.SkillTrees.VAMPIRE, 2, true)
+        () -> new ActionSkill<>(ModActions.CHANGE_WEATHER, VampireSkills.Trees.LEVEL, 2, true)
             .setHasDefaultDescription()
     );
 

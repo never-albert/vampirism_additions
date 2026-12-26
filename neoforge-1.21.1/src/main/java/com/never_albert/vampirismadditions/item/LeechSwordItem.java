@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * Port of Vampirism 1.7.10 ItemLeechSword.
- * Absorbs blood into CustomData NBT (0..100) when killing creatures.
+ * Absorbs blood into CustomData NBT (0..100) when killing creatures and does not lose durability.
  */
 public class LeechSwordItem extends SwordItem {
     public static final int MAX_BLOOD = 100;
@@ -54,7 +54,7 @@ public class LeechSwordItem extends SwordItem {
                 setBlood(stack, getBlood(stack) + gained);
             }
         }
-        return super.hurtEnemy(stack, target, attacker);
+        return false;
     }
 
     @Override

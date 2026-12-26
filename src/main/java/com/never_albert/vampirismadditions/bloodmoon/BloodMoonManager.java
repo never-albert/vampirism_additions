@@ -19,7 +19,7 @@ public final class BloodMoonManager {
     private BloodMoonManager() {}
 
     public static boolean isNight(ServerLevel level) {
-        long timeOfDay = level.getDayTime() % 24000L;
+        long timeOfDay = Math.floorMod(level.getDayTime(), 24000L);
         return timeOfDay >= NIGHT_START && timeOfDay < NIGHT_END;
     }
 

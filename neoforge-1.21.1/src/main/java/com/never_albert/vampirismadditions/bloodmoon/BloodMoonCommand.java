@@ -21,7 +21,7 @@ public class BloodMoonCommand {
                     ServerLevel overworld = ctx.getSource().getServer().getLevel(Level.OVERWORLD);
                     if (overworld == null) return 0;
                     if (!BloodMoonManager.isNight(overworld)) {
-                        overworld.setDayTime((overworld.getDayTime() / 24000L) * 24000L + 13000L);
+                        overworld.setDayTime(Math.floorDiv(overworld.getDayTime(), 24000L) * 24000L + 13000L);
                     }
                     BloodMoonManager.start(overworld);
                     ctx.getSource().sendSuccess(() -> Component.translatable("command.vampirism_additions.bloodmoon.started"), true);

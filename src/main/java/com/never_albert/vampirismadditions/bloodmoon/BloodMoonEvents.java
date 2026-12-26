@@ -53,7 +53,7 @@ public class BloodMoonEvents {
         }
 
         if (isNight && !data.isActive()) {
-            long currentDay = overworld.getDayTime() / 24000L;
+            long currentDay = Math.floorDiv(overworld.getDayTime(), 24000L);
             if (data.getLastNightChecked() != currentDay) {
                 data.setLastNightChecked(currentDay);
                 if (overworld.getRandom().nextDouble() * 100.0D < data.getChance()) {
@@ -67,6 +67,7 @@ public class BloodMoonEvents {
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel level)) return;
+        if (!level.dimension().equals(Level.OVERWORLD)) return;
         if (!BloodMoonManager.isActive(level)) return;
         if (!BloodMoonManager.isVampire(entity)) return;
 
