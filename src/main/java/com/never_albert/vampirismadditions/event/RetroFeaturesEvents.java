@@ -42,7 +42,7 @@ public class RetroFeaturesEvents {
         if (!(event.getTarget() instanceof VampireBaronEntity baron)) return;
         ItemStack stack = event.getItemStack();
         if (!stack.is(de.teamlapen.vampirism.core.ModItems.VAMPIRE_BOOK.get())) return;
-        if (baron.getEntityLevel() != 4) return;
+        if (baron.getEntityLevel() != 4 || baron.getPersistentData().getBoolean(BARON_LEVEL_6_TAG)) return;
 
         Player player = event.getEntity();
         if (!player.level().isClientSide) {

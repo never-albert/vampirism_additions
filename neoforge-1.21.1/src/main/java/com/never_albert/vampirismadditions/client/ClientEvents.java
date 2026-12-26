@@ -52,8 +52,8 @@ public class ClientEvents {
             return;
         }
 
-        boolean jumpDown = mc.screen == null && mc.options.keyJump.isDown();
-        boolean jumpPressed = jumpDown && !wasJumpDown;
+        boolean jumpDown = mc.options.keyJump.isDown();
+        boolean jumpPressed = jumpDown && !wasJumpDown && mc.screen == null;
         wasJumpDown = jumpDown;
 
         BatWingsData data = ModAttachments.getBatWings(player);

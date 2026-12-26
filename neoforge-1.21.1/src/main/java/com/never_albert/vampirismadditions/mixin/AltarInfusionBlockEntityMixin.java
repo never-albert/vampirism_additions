@@ -39,6 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Mixin(value = AltarInfusionBlockEntity.class, remap = false)
 public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEntity {
@@ -84,24 +85,20 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
             return;
         }
         int endBlocks = 0;
-        List<BlockPos> foundTips = new ArrayList<>();
         BlockPos origin = this.worldPosition;
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
                 for (int dy = 0; dy <= 4; dy++) {
                     BlockPos p = origin.offset(dx, dy, dz);
-                    Block b = lvl.getBlockState(p).getBlock();
-                    if (vampirismAdditions$isEndPillarBlock(b)) {
+                    if (vampirismAdditions$isEndPillarBlock(lvl.getBlockState(p).getBlock())) {
                         endBlocks++;
-                    }
-                    if (b == ModBlocks.ALTAR_TIP.get()) {
-                        foundTips.add(p);
                     }
                 }
             }
         }
-        if (endBlocks < 8 || foundTips.size() < 4) {
+        BlockPos[] foundTips = vampirismAdditions$findTips();
+        if (endBlocks < 8 || foundTips.length < 4) {
             cir.setReturnValue(AltarInfusionBlockEntity.Result.STRUCTUREWRONG);
             return;
         }
@@ -113,8 +110,15 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
             return;
         }
 
-        this.tips = foundTips.toArray(new BlockPos[0]);
+        this.tips = foundTips;
         cir.setReturnValue(AltarInfusionBlockEntity.Result.OK);
+    }
+
+    @Inject(method = "loadRitual", at = @At("TAIL"))
+    private void vampirismAdditions$restoreLevel15Tips(UUID playerId, CallbackInfoReturnable<Boolean> cir) {
+        if (this.targetLevel == 15 && this.player != null && this.player.isAlive()) {
+            this.tips = vampirismAdditions$findTips();
+        }
     }
 
     @Inject(method = "consumeItems", at = @At("HEAD"), cancellable = true)
@@ -131,8 +135,7 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
         if (this.targetLevel != 15) return;
         if (getCurrentPhase() == AltarInfusionBlockEntity.PHASE.LEVELUP && this.level != null && !this.level.isClientSide && this.player != null && this.player.isAlive()) {
             FactionPlayerHandler handler = FactionPlayerHandler.get(this.player);
-            if (handler.getCurrentLevel(VReference.VAMPIRE_FACTION) == 14) {
-                handler.setFactionLevel(VReference.VAMPIRE_FACTION, 15);
+            if (handler.getCurrentLevel(VReference.VAMPIRE_FACTION) == 14 && handler.setFactionLevel(VReference.VAMPIRE_FACTION, 15)) {
                 VampirePlayer.getOpt(this.player).ifPresent(v ->
                     v.drinkBlood(v.getBloodStats().getMaxBlood(), 0.0F, false, DrinkBloodContext.none()));
                 if (this.player instanceof ServerPlayer serverPlayer) {
@@ -145,6 +148,26 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
             }
             ci.cancel();
         }
+    }
+
+    @Unique
+    private BlockPos[] vampirismAdditions$findTips() {
+        List<BlockPos> found = new ArrayList<>();
+        Level lvl = this.level;
+        if (lvl == null) return new BlockPos[0];
+        BlockPos origin = this.worldPosition;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
+                for (int dy = 0; dy <= 4; dy++) {
+                    BlockPos p = origin.offset(dx, dy, dz);
+                    if (lvl.getBlockState(p).getBlock() == ModBlocks.ALTAR_TIP.get()) {
+                        found.add(p);
+                    }
+                }
+            }
+        }
+        return found.toArray(new BlockPos[0]);
     }
 
     @Unique

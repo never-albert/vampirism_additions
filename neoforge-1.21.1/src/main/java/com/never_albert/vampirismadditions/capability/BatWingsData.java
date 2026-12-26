@@ -31,6 +31,8 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     private boolean wingsEnabled = true;
     private WingsState wingsState = WingsState.CLOSED;
     private int growTicks = 0;
+    private int growStartTick = Integer.MIN_VALUE;
+    private int flyStartTick = Integer.MIN_VALUE;
 
     public final AnimationState flyAnimationState = new AnimationState();
     public final AnimationState growAnimationState = new AnimationState();
@@ -43,7 +45,15 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         this.wingsEnabled = wingsEnabled;
         if (!wingsEnabled) {
             this.wingsState = WingsState.CLOSED;
+            this.flyAnimationState.stop();
+            this.growAnimationState.stop();
+            this.growStartTick = Integer.MIN_VALUE;
+            this.flyStartTick = Integer.MIN_VALUE;
         }
+    }
+
+    public int getFlyStartTick() {
+        return this.flyStartTick;
     }
 
     public WingsState getWingsState() {
@@ -62,16 +72,36 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         this.wingsState = state;
         this.growTicks = 0;
         switch (state) {
-            case OPEN, FLYING -> {
+            case OPEN -> {
+                this.flyStartTick = tickCount;
                 this.flyAnimationState.start(tickCount);
                 this.growAnimationState.stop();
+                this.growStartTick = Integer.MIN_VALUE;
+            }
+            case FLYING -> {
+                this.growAnimationState.stop();
+                this.growStartTick = Integer.MIN_VALUE;
+                if (!this.flyAnimationState.isStarted()) {
+                    this.flyStartTick = tickCount;
+                    this.flyAnimationState.start(tickCount);
+                }
             }
             case CLOSED -> {
                 this.flyAnimationState.stop();
                 this.growAnimationState.stop();
+                this.growStartTick = Integer.MIN_VALUE;
+                this.flyStartTick = Integer.MIN_VALUE;
             }
             case OPENING, CLOSING -> {
-                this.growAnimationState.start(tickCount);
+                int startTicks = tickCount;
+                if (this.growAnimationState.isStarted() && this.growStartTick != Integer.MIN_VALUE) {
+                    int elapsed = tickCount - this.growStartTick;
+                    if (elapsed < GROW_TICKS) {
+                        startTicks -= GROW_TICKS - elapsed;
+                    }
+                }
+                this.growStartTick = startTicks;
+                this.growAnimationState.start(startTicks);
                 this.flyAnimationState.stop();
             }
         }
@@ -117,7 +147,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     }
 
     public void swingWings(Player player) {
-        if (this.wingsState != WingsState.FLYING && this.wingsState != WingsState.OPEN) {
+        if (this.wingsState != WingsState.FLYING || !player.isFallFlying()) {
             return;
         }
         Vec3 lookAngle = player.getLookAngle();
@@ -140,6 +170,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         player.setDeltaMovement(newDeltaMovement);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
+        this.flyAnimationState.fastForward(5, 1.0F);
     }
 
     public void tick(Player player) {
@@ -176,18 +207,30 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
                 default -> {}
             }
 
-            if (player.getDeltaMovement().y < 0.0D && !player.isCrouching()) {
+            if (wingsFunctionalOpen() && player.getDeltaMovement().y < 0.0D && !player.isCrouching()) {
                 player.fallDistance = 0.0F;
             }
         }
 
         if (player.level().isClientSide) {
             switch (this.wingsState) {
-                case OPENING, CLOSING -> this.growAnimationState.startIfStopped(player.tickCount);
-                case OPEN, FLYING -> this.flyAnimationState.startIfStopped(player.tickCount);
+                case OPENING, CLOSING -> {
+                    if (!this.growAnimationState.isStarted()) {
+                        this.growStartTick = player.tickCount;
+                    }
+                    this.growAnimationState.startIfStopped(player.tickCount);
+                }
+                case OPEN, FLYING -> {
+                    if (!this.flyAnimationState.isStarted()) {
+                        this.flyStartTick = player.tickCount;
+                    }
+                    this.flyAnimationState.startIfStopped(player.tickCount);
+                }
                 case CLOSED -> {
                     this.flyAnimationState.stop();
                     this.growAnimationState.stop();
+                    this.growStartTick = Integer.MIN_VALUE;
+                    this.flyStartTick = Integer.MIN_VALUE;
                 }
             }
         }
@@ -201,6 +244,8 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         this.wingsEnabled = other.wingsEnabled;
         this.wingsState = WingsState.CLOSED;
         this.growTicks = 0;
+        this.growStartTick = Integer.MIN_VALUE;
+        this.flyStartTick = Integer.MIN_VALUE;
     }
 
     @Override
@@ -215,5 +260,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         this.wingsEnabled = !tag.contains("WingsEnabled") || tag.getBoolean("WingsEnabled");
         this.wingsState = WingsState.CLOSED;
         this.growTicks = 0;
+        this.growStartTick = Integer.MIN_VALUE;
+        this.flyStartTick = Integer.MIN_VALUE;
     }
 }
