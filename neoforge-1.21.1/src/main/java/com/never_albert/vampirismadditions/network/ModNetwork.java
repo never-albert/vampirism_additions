@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -42,7 +42,10 @@ public class ModNetwork {
         registrar.playToServer(SwingWingsPacket.TYPE, SwingWingsPacket.STREAM_CODEC, ModNetwork::handleSwingWings);
         registrar.playToServer(ToggleWingsFlightPacket.TYPE, ToggleWingsFlightPacket.STREAM_CODEC, ModNetwork::handleToggleWingsFlight);
         registrar.playToServer(DrinkBloodBlockPacket.TYPE, DrinkBloodBlockPacket.STREAM_CODEC, ModNetwork::handleDrinkBloodBlock);
+        registrar.playToServer(SetWingStylePacket.TYPE, SetWingStylePacket.STREAM_CODEC, ModNetwork::handleSetWingStyle);
+        registrar.playToServer(SetFaceCustomizationPacket.TYPE, SetFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSetFaceCustomization);
         registrar.playToClient(SyncBatWingsPacket.TYPE, SyncBatWingsPacket.STREAM_CODEC, ModNetwork::handleSyncBatWings);
+        registrar.playToClient(SyncFaceCustomizationPacket.TYPE, SyncFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSyncFaceCustomization);
         registrar.playToClient(DraculaEventPacket.TYPE, DraculaEventPacket.STREAM_CODEC, ModNetwork::handleDraculaEvent);
     }
 
@@ -78,6 +81,7 @@ public class ModNetwork {
             data.isWingsRebornFlying()
         );
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, pkt);
+        syncFaceToTrackingAndSelf(player);
     }
 
     public static void syncTo(ServerPlayer target, ServerPlayer player) {
@@ -90,6 +94,54 @@ public class ModNetwork {
             data.isWingsRebornFlying()
         );
         PacketDistributor.sendToPlayer(target, pkt);
+        var face = ModAttachments.getFaceCustomization(player);
+        PacketDistributor.sendToPlayer(target, new SyncFaceCustomizationPacket(
+            player.getId(), face.getEyePosition(), face.getFangPosition(), face.isHideEyes(), face.isHideFangs()
+        ));
+    }
+
+    public static void syncFaceToTrackingAndSelf(ServerPlayer player) {
+        var face = ModAttachments.getFaceCustomization(player);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SyncFaceCustomizationPacket(
+            player.getId(), face.getEyePosition(), face.getFangPosition(), face.isHideEyes(), face.isHideFangs()
+        ));
+    }
+
+    private static void handleSetWingStyle(SetWingStylePacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer player)) return;
+            WingStyle[] styles = WingStyle.values();
+            if (msg.styleOrdinal() < 0 || msg.styleOrdinal() >= styles.length) return;
+            BatWingsData data = ModAttachments.getBatWings(player);
+            data.setWingStyle(styles[msg.styleOrdinal()]);
+            syncToTrackingAndSelf(player);
+        });
+    }
+
+    private static void handleSetFaceCustomization(SetFaceCustomizationPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer player)) return;
+            var face = ModAttachments.getFaceCustomization(player);
+            face.setEyePosition(msg.eyePosition());
+            face.setFangPosition(msg.fangPosition());
+            face.setHideEyes(msg.hideEyes());
+            face.setHideFangs(msg.hideFangs());
+            syncFaceToTrackingAndSelf(player);
+        });
+    }
+
+    private static void handleSyncFaceCustomization(SyncFaceCustomizationPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            var level = ctx.player().level();
+            Entity entity = level.getEntity(msg.entityId());
+            if (entity instanceof Player target) {
+                var face = ModAttachments.getFaceCustomization(target);
+                face.setEyePosition(msg.eyePosition());
+                face.setFangPosition(msg.fangPosition());
+                face.setHideEyes(msg.hideEyes());
+                face.setHideFangs(msg.hideFangs());
+            }
+        });
     }
 
     private static void handleToggleBatWings(ToggleBatWingsPacket msg, IPayloadContext ctx) {
@@ -246,6 +298,55 @@ public class ModNetwork {
             ByteBufCodecs.VAR_INT, SyncBatWingsPacket::styleOrdinal,
             ByteBufCodecs.BOOL, SyncBatWingsPacket::wingsRebornFlying,
             SyncBatWingsPacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SetWingStylePacket(int styleOrdinal) implements CustomPacketPayload {
+        public static final Type<SetWingStylePacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "set_wing_style"));
+        public static final StreamCodec<ByteBuf, SetWingStylePacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SetWingStylePacket::styleOrdinal,
+            SetWingStylePacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SetFaceCustomizationPacket(int eyePosition, int fangPosition, boolean hideEyes, boolean hideFangs) implements CustomPacketPayload {
+        public static final Type<SetFaceCustomizationPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "set_face_customization"));
+        public static final StreamCodec<ByteBuf, SetFaceCustomizationPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SetFaceCustomizationPacket::eyePosition,
+            ByteBufCodecs.VAR_INT, SetFaceCustomizationPacket::fangPosition,
+            ByteBufCodecs.BOOL, SetFaceCustomizationPacket::hideEyes,
+            ByteBufCodecs.BOOL, SetFaceCustomizationPacket::hideFangs,
+            SetFaceCustomizationPacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SyncFaceCustomizationPacket(int entityId, int eyePosition, int fangPosition, boolean hideEyes, boolean hideFangs) implements CustomPacketPayload {
+        public static final Type<SyncFaceCustomizationPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_face_customization"));
+        public static final StreamCodec<ByteBuf, SyncFaceCustomizationPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SyncFaceCustomizationPacket::entityId,
+            ByteBufCodecs.VAR_INT, SyncFaceCustomizationPacket::eyePosition,
+            ByteBufCodecs.VAR_INT, SyncFaceCustomizationPacket::fangPosition,
+            ByteBufCodecs.BOOL, SyncFaceCustomizationPacket::hideEyes,
+            ByteBufCodecs.BOOL, SyncFaceCustomizationPacket::hideFangs,
+            SyncFaceCustomizationPacket::new
         );
 
         @Override

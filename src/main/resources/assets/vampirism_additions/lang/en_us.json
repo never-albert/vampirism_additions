@@ -79,5 +79,17 @@
   "death.attack.vampirism_additions.flying_needle": "%1$s was pierced clean through",
   "death.attack.vampirism_additions.flying_needle.player": "%1$s was pierced clean through, while battling %2$s",
   "death.attack.vampirism_additions.flying_sword": "%1$s was sliced clean through",
-  "death.attack.vampirism_additions.flying_sword.player": "%1$s was sliced clean through, while battling %2$s"
+  "death.attack.vampirism_additions.flying_sword.player": "%1$s was sliced clean through, while battling %2$s",
+  "gui.vampirism_additions.appearance.face_editor": "Face Editor",
+  "gui.vampirism_additions.appearance.edit_eyes": "Eyes",
+  "gui.vampirism_additions.appearance.edit_fangs": "Fangs",
+  "gui.vampirism_additions.appearance.no_eyes": "No Eyes",
+  "gui.vampirism_additions.appearance.no_fangs": "No Fangs",
+  "gui.vampirism_additions.appearance.reset_position": "Reset Position",
+  "gui.vampirism_additions.appearance.position_eyes": "Click or drag on the face grid to reposition your eyes.",
+  "gui.vampirism_additions.appearance.position_fangs": "Click or drag on the face grid to reposition your fangs.",
+  "gui.vampirism_additions.appearance.wings": "Wings: Style %s",
+  "gui.vampirism_additions.appearance.title_table": "Lord Titles",
+  "gui.vampirism_additions.appearance.title_default": "Default",
+  "gui.vampirism_additions.appearance.title_female": "Female"
 }

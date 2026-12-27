@@ -138,6 +138,15 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        if (event.getNewScreen() instanceof de.teamlapen.vampirism.client.gui.screens.VampirePlayerAppearanceScreen) {
+            event.setNewScreen(new com.never_albert.vampirismadditions.client.gui.appearance.ModernVampireAppearanceScreen(
+                Minecraft.getInstance().screen
+            ));
+        }
+    }
+
+    @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         int x;
         int y;

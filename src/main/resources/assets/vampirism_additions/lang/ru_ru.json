@@ -79,5 +79,17 @@
   "death.attack.vampirism_additions.flying_needle": "%1$s был пронзён насквозь",
   "death.attack.vampirism_additions.flying_needle.player": "%1$s был пронзён насквозь в бою с %2$s",
   "death.attack.vampirism_additions.flying_sword": "%1$s был рассечён насквозь",
-  "death.attack.vampirism_additions.flying_sword.player": "%1$s был рассечён насквозь в бою с %2$s"
+  "death.attack.vampirism_additions.flying_sword.player": "%1$s был рассечён насквозь в бою с %2$s",
+  "gui.vampirism_additions.appearance.face_editor": "Редактор лица",
+  "gui.vampirism_additions.appearance.edit_eyes": "Глаза",
+  "gui.vampirism_additions.appearance.edit_fangs": "Клыки",
+  "gui.vampirism_additions.appearance.no_eyes": "Без глаз",
+  "gui.vampirism_additions.appearance.no_fangs": "Без клыков",
+  "gui.vampirism_additions.appearance.reset_position": "Сбросить позицию",
+  "gui.vampirism_additions.appearance.position_eyes": "Нажмите или перетащите на сетке лица, чтобы изменить положение глаз.",
+  "gui.vampirism_additions.appearance.position_fangs": "Нажмите или перетащите на сетке лица, чтобы изменить положение клыков.",
+  "gui.vampirism_additions.appearance.wings": "Крылья: стиль %s",
+  "gui.vampirism_additions.appearance.title_table": "Титулы лорда",
+  "gui.vampirism_additions.appearance.title_default": "По умолчанию",
+  "gui.vampirism_additions.appearance.title_female": "Женский"
 }
