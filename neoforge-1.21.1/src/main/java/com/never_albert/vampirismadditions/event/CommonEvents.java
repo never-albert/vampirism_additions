@@ -42,6 +42,29 @@ public class CommonEvents {
             return;
         }
         ItemStack stack = event.getItemStack();
+        if (stack.isEmpty() && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
+            net.minecraft.world.phys.Vec3 eye = event.getEntity().getEyePosition();
+            net.minecraft.world.phys.Vec3 look = event.getEntity().getLookAngle();
+            net.minecraft.world.phys.BlockHitResult fluidHit = event.getLevel().clip(
+                new net.minecraft.world.level.ClipContext(eye, eye.add(look.scale(4.5D)),
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                    net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY, event.getEntity()));
+            if (fluidHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                && event.getLevel().getBlockState(fluidHit.getBlockPos()).is(ModBlocks.BLOOD.get())
+                && event.getLevel().getFluidState(fluidHit.getBlockPos()).isSource()) {
+                if (event.getEntity() instanceof ServerPlayer sp) {
+                    if (ModNetwork.tryDrinkBloodBlock(sp, fluidHit.getBlockPos())) {
+                        event.setCancellationResult(InteractionResult.SUCCESS);
+                        event.setCanceled(true);
+                        return;
+                    }
+                } else {
+                    event.setCancellationResult(InteractionResult.SUCCESS);
+                    event.setCanceled(true);
+                    return;
+                }
+            }
+        }
         if (stack.is(de.teamlapen.vampirism.core.ModItems.BLOOD_BUCKET.get())) {
             ResourceLocation clickedId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
             boolean isVampirismContainer = "vampirism".equals(clickedId.getNamespace())

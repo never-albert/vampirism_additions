@@ -97,6 +97,23 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRightClickEmpty(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickEmpty event) {
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        net.minecraft.world.entity.player.Player player = event.getEntity();
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+        net.minecraft.world.phys.BlockHitResult fluidHit = player.level().clip(
+            new net.minecraft.world.level.ClipContext(eye, eye.add(look.scale(4.5D)),
+                net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY, player));
+        if (fluidHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+            && player.level().getBlockState(fluidHit.getBlockPos()).is(com.never_albert.vampirismadditions.registry.ModBlocks.BLOOD.get())
+            && player.level().getFluidState(fluidHit.getBlockPos()).isSource()) {
+            PacketDistributor.sendToServer(new ModNetwork.DrinkBloodBlockPacket(fluidHit.getBlockPos().asLong()));
+        }
+    }
+
+    @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         if (Minecraft.getInstance().cameraEntity instanceof net.minecraft.world.entity.player.Player player) {
             BatWingsData data = ModAttachments.getBatWings(player);

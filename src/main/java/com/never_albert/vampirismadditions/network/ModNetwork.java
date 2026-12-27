@@ -4,12 +4,23 @@ import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.BatWingsProvider;
 import com.never_albert.vampirismadditions.capability.WingStyle;
+import com.never_albert.vampirismadditions.registry.ModBlocks;
+import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
+import de.teamlapen.vampirism.entity.vampire.DrinkBloodContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
@@ -38,6 +49,8 @@ public class ModNetwork {
             SwingWingsPacket::encode, SwingWingsPacket::decode, SwingWingsPacket::handle);
         CHANNEL.registerMessage(id++, ToggleWingsFlightPacket.class,
             ToggleWingsFlightPacket::encode, ToggleWingsFlightPacket::decode, ToggleWingsFlightPacket::handle);
+        CHANNEL.registerMessage(id++, DrinkBloodBlockPacket.class,
+            DrinkBloodBlockPacket::encode, DrinkBloodBlockPacket::decode, DrinkBloodBlockPacket::handle);
         CHANNEL.registerMessage(id++, SyncBatWingsPacket.class,
             SyncBatWingsPacket::encode, SyncBatWingsPacket::decode, SyncBatWingsPacket::handle);
     }
@@ -143,6 +156,50 @@ public class ModNetwork {
                     data.setWingsRebornFlight(player, msg.flying);
                     syncToTrackingAndSelf(player);
                 });
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static boolean tryDrinkBloodBlock(ServerPlayer player, BlockPos pos) {
+        if (pos.distToCenterSqr(player.position()) > 36.0D) return false;
+        ServerLevel level = player.serverLevel();
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(ModBlocks.BLOOD.get()) || !level.getFluidState(pos).isSource()) return false;
+
+        return VampirePlayer.getOpt(player).map(vampire -> {
+            if (vampire.getLevel() <= 0 || !vampire.getBloodStats().needsBlood()) return false;
+            int amount = 3 + player.getRandom().nextInt(2); // 3-4 blood
+            vampire.drinkBlood(amount, 0.3F, false, new DrinkBloodContext(state, pos));
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            level.playSound(null, pos, SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.9F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+            level.sendParticles(new DustParticleOptions(new Vector3f(0.65F, 0.04F, 0.06F), 1.1F),
+                pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D, 12, 0.25D, 0.15D, 0.25D, 0.02D);
+            return true;
+        }).orElse(false);
+    }
+
+    public static class DrinkBloodBlockPacket {
+        private final long posLong;
+
+        public DrinkBloodBlockPacket(long posLong) {
+            this.posLong = posLong;
+        }
+
+        public static void encode(DrinkBloodBlockPacket msg, FriendlyByteBuf buf) {
+            buf.writeVarLong(msg.posLong);
+        }
+
+        public static DrinkBloodBlockPacket decode(FriendlyByteBuf buf) {
+            return new DrinkBloodBlockPacket(buf.readVarLong());
+        }
+
+        public static void handle(DrinkBloodBlockPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer player = ctx.get().getSender();
+                if (player != null) {
+                    tryDrinkBloodBlock(player, BlockPos.of(msg.posLong));
+                }
             });
             ctx.get().setPacketHandled(true);
         }

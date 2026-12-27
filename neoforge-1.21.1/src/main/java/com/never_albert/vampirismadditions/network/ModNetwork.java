@@ -4,14 +4,25 @@ import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.WingStyle;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
+import com.never_albert.vampirismadditions.registry.ModBlocks;
+import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
+import de.teamlapen.vampirism.entity.vampire.DrinkBloodContext;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -30,6 +41,7 @@ public class ModNetwork {
         registrar.playToServer(ToggleWingsOpenPacket.TYPE, ToggleWingsOpenPacket.STREAM_CODEC, ModNetwork::handleToggleWingsOpen);
         registrar.playToServer(SwingWingsPacket.TYPE, SwingWingsPacket.STREAM_CODEC, ModNetwork::handleSwingWings);
         registrar.playToServer(ToggleWingsFlightPacket.TYPE, ToggleWingsFlightPacket.STREAM_CODEC, ModNetwork::handleToggleWingsFlight);
+        registrar.playToServer(DrinkBloodBlockPacket.TYPE, DrinkBloodBlockPacket.STREAM_CODEC, ModNetwork::handleDrinkBloodBlock);
         registrar.playToClient(SyncBatWingsPacket.TYPE, SyncBatWingsPacket.STREAM_CODEC, ModNetwork::handleSyncBatWings);
     }
 
@@ -94,6 +106,32 @@ public class ModNetwork {
         });
     }
 
+    public static boolean tryDrinkBloodBlock(ServerPlayer player, BlockPos pos) {
+        if (pos.distToCenterSqr(player.position()) > 36.0D) return false;
+        ServerLevel level = player.serverLevel();
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(ModBlocks.BLOOD.get()) || !level.getFluidState(pos).isSource()) return false;
+
+        return VampirePlayer.getOpt(player).map(vampire -> {
+            if (vampire.getLevel() <= 0 || !vampire.getBloodStats().needsBlood()) return false;
+            int amount = 3 + player.getRandom().nextInt(2); // 3-4 blood
+            vampire.drinkBlood(amount, 0.3F, false, new DrinkBloodContext(state, pos));
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            level.playSound(null, pos, SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.9F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+            level.sendParticles(new DustParticleOptions(new Vector3f(0.65F, 0.04F, 0.06F), 1.1F),
+                pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D, 12, 0.25D, 0.15D, 0.25D, 0.02D);
+            return true;
+        }).orElse(false);
+    }
+
+    private static void handleDrinkBloodBlock(DrinkBloodBlockPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) {
+                tryDrinkBloodBlock(player, BlockPos.of(msg.posLong()));
+            }
+        });
+    }
+
     private static void handleSyncBatWings(SyncBatWingsPacket msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player clientPlayer = ctx.player();
@@ -153,6 +191,20 @@ public class ModNetwork {
         public static final StreamCodec<ByteBuf, ToggleWingsFlightPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, ToggleWingsFlightPacket::flying,
             ToggleWingsFlightPacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record DrinkBloodBlockPacket(long posLong) implements CustomPacketPayload {
+        public static final Type<DrinkBloodBlockPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "drink_blood_block"));
+        public static final StreamCodec<ByteBuf, DrinkBloodBlockPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_LONG, DrinkBloodBlockPacket::posLong,
+            DrinkBloodBlockPacket::new
         );
 
         @Override

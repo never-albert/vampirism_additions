@@ -67,6 +67,7 @@ repositories {
 
 dependencies {
     implementation "de.teamlapen.vampirism:Vampirism:${neo_vampirism_version}"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.21.0.247"
 }
 
 tasks.named('processResources', ProcessResources).configure {
