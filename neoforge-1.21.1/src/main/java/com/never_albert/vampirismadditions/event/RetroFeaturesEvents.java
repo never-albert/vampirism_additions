@@ -2,7 +2,7 @@ package com.never_albert.vampirismadditions.event;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.registry.ModItems;
-import de.teamlapen.vampirism.entity.vampire.BasicVampireEntity;
+import de.teamlapen.vampirism.entity.converted.ConvertedVillagerEntity;
 import de.teamlapen.vampirism.entity.vampire.VampireBaronEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
@@ -92,7 +92,7 @@ public class RetroFeaturesEvents {
 
     /**
      * Drops:
-     * - Weak Vampire Fang from Basic Vampires (35% chance)
+     * - Weak Vampire Fang from Converted Villagers only (35% chance)
      * - Pure Blood 6 from Baron level 6 (100% chance)
      */
     @SubscribeEvent
@@ -100,7 +100,7 @@ public class RetroFeaturesEvents {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide) return;
 
-        if (entity instanceof BasicVampireEntity && entity.getRandom().nextFloat() < 0.35F) {
+        if (entity instanceof ConvertedVillagerEntity && entity.getRandom().nextFloat() < 0.35F) {
             event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(),
                 new ItemStack(ModItems.WEAK_VAMPIRE_FANG.get())));
         } else if (entity instanceof VampireBaronEntity baron && baron.getEntityLevel() >= 5) {
