@@ -2,9 +2,9 @@ Credits & Licenses
 ==================
 
 1. Vampirism (Teamlapen)
-   - Source code portions/ports (e.g., Dracula's Wings model/animations, classic 1.7.10 mechanics):
+   - Source code portions/ports (e.g., Dracula's Wings model/animations, classic mechanics):
      GNU Lesser General Public License (LGPL) v3.0.
-   - Select textures and models (classic 1.7.10 item textures, Dracula's Wings texture, Altar Pillar parent model):
+   - Select textures and models (classic item textures, Dracula's Wings texture, Altar Pillar parent model):
      Vampirism Asset License v1.0 (permits non-commercial use and remixing in Vampirism addon mods with attribution).
    - Project: https://github.com/Teamlapen/Vampirism
 
@@ -12,3 +12,7 @@ Credits & Licenses
    - Skill icon (`textures/skills/bat_wings.png` derived from `mob_effect/wings.png`):
      MIT License — Copyright (c) 2018 Paul Fulham.
    - Project: https://github.com/pau101/Wings
+
+3. Bloodmoon (Foufakirby)
+   - Blood Moon nocturnal event mechanics and buff scaling inspired by/adapted from Bloodmoon:
+     MIT License — Copyright (c) Foufakirby.
