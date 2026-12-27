@@ -147,8 +147,15 @@ public class BatWingsData {
     }
 
     public void swingWings(Player player) {
-        if (this.wingsState != WingsState.FLYING || !player.isFallFlying() || this.flapCooldown > 0) {
+        if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || this.flapCooldown > 0) {
             return;
+        }
+        if (!player.isFallFlying()) {
+            if (player.onGround() || player.horizontalCollision) {
+                return;
+            }
+            player.startFallFlying();
+            setWingsState(WingsState.FLYING, player.tickCount);
         }
         this.flapCooldown = 8;
         Vec3 deltaMovement = player.getDeltaMovement();
@@ -193,7 +200,7 @@ public class BatWingsData {
             return;
         }
 
-        if (this.wingsState != WingsState.CLOSED && (player.onGround() || player.isInWater() || player.horizontalCollision) && player.isFallFlying()) {
+        if (this.wingsState != WingsState.CLOSED && (player.onGround() || player.isInWater()) && player.isFallFlying()) {
             player.stopFallFlying();
         }
 

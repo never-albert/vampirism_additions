@@ -33,7 +33,6 @@ public abstract class LivingEntityMixin extends Entity {
         if ((Object) this instanceof Player player
             && player.isAlive()
             && !player.onGround()
-            && !player.horizontalCollision
             && !player.isPassenger()
             && !player.isInWater()
             && !player.isSpectator()
@@ -43,7 +42,7 @@ public abstract class LivingEntityMixin extends Entity {
             && BatWingsData.hasSkill(player)
             && ModAttachments.getBatWings(player).wingsFunctionalOpen()
             && (this.vampirismAdditions$wasFallFlying
-                || (player.fallDistance > 1.0F && player.getDeltaMovement().y < -0.2D))) {
+                || (!player.horizontalCollision && player.fallDistance > 0.6F && player.getDeltaMovement().y < -0.15D))) {
             this.setSharedFlag(7, true);
         }
     }

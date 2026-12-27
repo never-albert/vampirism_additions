@@ -63,7 +63,7 @@ public class ClientEvents {
                 }
             }
 
-            if (jumpPressed && player.isFallFlying() && data.getWingsState() == BatWingsData.WingsState.FLYING) {
+            if (jumpPressed && !player.onGround() && !player.isInWater() && data.wingsFunctionalOpen() && data.canUseWings(player)) {
                 data.swingWings(player);
                 ModNetwork.CHANNEL.sendToServer(new ModNetwork.SwingWingsPacket());
             }
