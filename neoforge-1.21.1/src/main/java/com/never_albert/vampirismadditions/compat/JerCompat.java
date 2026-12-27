@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions.compat;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import de.teamlapen.vampirism.core.ModEntities;
+import de.teamlapen.vampirism.entity.converted.ConvertedVillagerEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -37,8 +38,10 @@ public final class JerCompat {
             Method registerMethod = mobRegistry.getClass().getMethod("register", LivingEntity.class, dropArrayClass);
 
             // Converted Villager -> Weak Vampire Fang (35%)
-            LivingEntity convertedVillager = ModEntities.VILLAGER_CONVERTED.get().create(level);
+            ConvertedVillagerEntity convertedVillager = ModEntities.VILLAGER_CONVERTED.get().create(level);
             if (convertedVillager != null) {
+                convertedVillager.setCustomName(ModEntities.VILLAGER_CONVERTED.get().getDescription());
+                convertedVillager.getEntityData().set(convertedVillager.getSourceEntityDataParam(), "minecraft:villager");
                 Object drop = dropCtor.newInstance(new ItemStack(ModItems.WEAK_VAMPIRE_FANG.get()), 0.35F);
                 Object arr = Array.newInstance(lootDropClass, 1);
                 Array.set(arr, 0, drop);

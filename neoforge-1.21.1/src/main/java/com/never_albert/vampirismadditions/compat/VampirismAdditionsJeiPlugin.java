@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions.compat;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import de.teamlapen.vampirism.core.ModEntities;
+import de.teamlapen.vampirism.entity.converted.ConvertedVillagerEntity;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
@@ -68,7 +69,15 @@ public final class VampirismAdditionsJeiPlugin implements IModPlugin {
             // Converted Villager -> Weak Vampire Fang (35%)
             Supplier<LivingEntity> villagerSupplier = () -> {
                 Level lvl = Minecraft.getInstance().level;
-                return lvl != null ? ModEntities.VILLAGER_CONVERTED.get().create(lvl) : null;
+                if (lvl == null) return null;
+                ConvertedVillagerEntity entity = ModEntities.VILLAGER_CONVERTED.get().create(lvl);
+                if (entity != null) {
+                    // ConvertedVillagerEntity overrides getTypeName() to vanilla "Villager",
+                    // so set custom name from its EntityType ("Vampire Villager" / "Вампир-Житель")
+                    entity.setCustomName(ModEntities.VILLAGER_CONVERTED.get().getDescription());
+                    entity.getEntityData().set(entity.getSourceEntityDataParam(), "minecraft:villager");
+                }
+                return entity;
             };
             Object villagerDropArr = Array.newInstance(lootDropClass, 1);
             Array.set(villagerDropArr, 0, dropCtor.newInstance(new ItemStack(ModItems.WEAK_VAMPIRE_FANG.get()), 0.35F));
