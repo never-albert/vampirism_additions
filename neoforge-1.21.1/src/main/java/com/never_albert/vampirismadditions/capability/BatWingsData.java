@@ -33,6 +33,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     private int growTicks = 0;
     private int growStartTick = Integer.MIN_VALUE;
     private int flyStartTick = Integer.MIN_VALUE;
+    private int flapCooldown = 0;
 
     public final AnimationState flyAnimationState = new AnimationState();
     public final AnimationState growAnimationState = new AnimationState();
@@ -123,7 +124,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     public boolean openWings(Player player) {
         if (!canUseWings(player)) return false;
         setWingsState(WingsState.OPENING, player.tickCount);
-        if (!player.onGround() && !player.isInWater()) {
+        if (!player.onGround() && !player.isInWater() && !player.horizontalCollision) {
             player.startFallFlying();
         }
         return true;
@@ -147,24 +148,30 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     }
 
     public void swingWings(Player player) {
-        if (this.wingsState != WingsState.FLYING || !player.isFallFlying()) {
+        if (this.wingsState != WingsState.FLYING || !player.isFallFlying() || this.flapCooldown > 0) {
             return;
         }
-        Vec3 lookAngle = player.getLookAngle();
+        this.flapCooldown = 8;
         Vec3 deltaMovement = player.getDeltaMovement();
-        double speed = deltaMovement.lengthSqr();
-        double speedMultiplier = Mth.clamp(speed, 0.25D, 1.0D);
+        Vec3 newDeltaMovement;
+        if (player.horizontalCollision) {
+            newDeltaMovement = new Vec3(deltaMovement.x * 0.25D, Math.max(deltaMovement.y, 0.28D), deltaMovement.z * 0.25D);
+        } else {
+            Vec3 lookAngle = player.getLookAngle();
+            double speed = deltaMovement.lengthSqr();
+            double speedMultiplier = Mth.clamp(speed, 0.25D, 1.0D);
 
-        Vec3 newDeltaMovement = deltaMovement.add(
-            new Vec3(
-                lookAngle.x * 0.1D + (lookAngle.x * 1.5D - deltaMovement.x) * 0.5D,
-                lookAngle.y * 0.1D + (lookAngle.y * 1.5D - deltaMovement.y) * 0.5D,
-                lookAngle.z * 0.1D + (lookAngle.z * 1.5D - deltaMovement.z) * 0.5D
-            ).scale(speedMultiplier)
-        ).add(0.0D, 0.15D, 0.0D);
+            newDeltaMovement = deltaMovement.add(
+                new Vec3(
+                    lookAngle.x * 0.1D + (lookAngle.x * 1.5D - deltaMovement.x) * 0.5D,
+                    lookAngle.y * 0.1D + (lookAngle.y * 1.5D - deltaMovement.y) * 0.5D,
+                    lookAngle.z * 0.1D + (lookAngle.z * 1.5D - deltaMovement.z) * 0.5D
+                ).scale(speedMultiplier)
+            ).add(0.0D, 0.15D, 0.0D);
 
-        if (newDeltaMovement.lengthSqr() > 1.8D) {
-            newDeltaMovement = newDeltaMovement.normalize().scale(Math.sqrt(1.8D));
+            if (newDeltaMovement.lengthSqr() > 1.8D) {
+                newDeltaMovement = newDeltaMovement.normalize().scale(Math.sqrt(1.8D));
+            }
         }
 
         player.setDeltaMovement(newDeltaMovement);
@@ -174,11 +181,18 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     }
 
     public void tick(Player player) {
+        if (this.flapCooldown > 0) {
+            this.flapCooldown--;
+        }
         if (!player.level().isClientSide && (!hasSkill(player) || !wingsEnabled)) {
             if (this.wingsState != WingsState.CLOSED) {
                 closeWings(player, true);
             }
             return;
+        }
+
+        if (this.wingsState != WingsState.CLOSED && (player.onGround() || player.isInWater() || player.horizontalCollision) && player.isFallFlying()) {
+            player.stopFallFlying();
         }
 
         if (this.wingsState != WingsState.CLOSED) {

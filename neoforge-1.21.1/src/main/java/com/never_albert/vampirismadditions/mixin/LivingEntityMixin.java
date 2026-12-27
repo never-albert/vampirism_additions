@@ -9,14 +9,23 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
+    @Unique
+    private boolean vampirismAdditions$wasFallFlying;
+
     protected LivingEntityMixin(EntityType<?> type, Level level) {
         super(type, level);
+    }
+
+    @Inject(method = "updateFallFlying", at = @At("HEAD"))
+    private void vampirismAdditions$captureFallFlying(CallbackInfo ci) {
+        this.vampirismAdditions$wasFallFlying = this.getSharedFlag(7);
     }
 
     @Inject(method = "updateFallFlying", at = @At("TAIL"))
@@ -24,6 +33,7 @@ public abstract class LivingEntityMixin extends Entity {
         if ((Object) this instanceof Player player
             && player.isAlive()
             && !player.onGround()
+            && !player.horizontalCollision
             && !player.isPassenger()
             && !player.isInWater()
             && !player.isSpectator()
@@ -31,7 +41,9 @@ public abstract class LivingEntityMixin extends Entity {
             && !player.onClimbable()
             && !player.hasEffect(MobEffects.LEVITATION)
             && BatWingsData.hasSkill(player)
-            && ModAttachments.getBatWings(player).wingsFunctionalOpen()) {
+            && ModAttachments.getBatWings(player).wingsFunctionalOpen()
+            && (this.vampirismAdditions$wasFallFlying
+                || (player.fallDistance > 1.0F && player.getDeltaMovement().y < -0.2D))) {
             this.setSharedFlag(7, true);
         }
     }
