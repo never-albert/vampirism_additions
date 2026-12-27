@@ -2,8 +2,7 @@
   "parent": "vampirism:vampire/become_vampire",
   "display": {
     "icon": {
-      "id": "vampirism_additions:pure_blood_5",
-      "count": 1
+      "id": "vampirism_additions:pure_blood_5"
     },
     "title": {
       "translate": "advancement.vampirism_additions.elder.title"
