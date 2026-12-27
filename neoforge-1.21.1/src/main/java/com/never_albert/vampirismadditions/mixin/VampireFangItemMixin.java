@@ -1,0 +1,26 @@
+package com.never_albert.vampirismadditions.mixin;
+
+import de.teamlapen.vampirism.core.ModEffects;
+import de.teamlapen.vampirism.items.VampireFangItem;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+@Mixin(value = VampireFangItem.class, remap = false)
+public abstract class VampireFangItemMixin {
+    private static final int VAMPIRE_FANG_DURATION_TICKS = 20 * 60 * 20;
+
+    @Redirect(
+        method = "use",
+        at = @At(
+            value = "INVOKE",
+            target = "Lde/teamlapen/vampirism/effects/SanguinareEffect;addRandom(Lnet/minecraft/world/entity/LivingEntity;Z)V"
+        ),
+        remap = false
+    )
+    private void vampirismAdditions$setFangSanguinareDuration(LivingEntity entity, boolean player) {
+        entity.addEffect(new MobEffectInstance(ModEffects.SANGUINARE, VAMPIRE_FANG_DURATION_TICKS, 0, false, true));
+    }
+}

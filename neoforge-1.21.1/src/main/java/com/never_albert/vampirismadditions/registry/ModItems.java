@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions.registry;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
+import com.never_albert.vampirismadditions.item.WeakVampireFangItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -26,7 +27,7 @@ public class ModItems {
         () -> new LeechSwordItem(new Item.Properties()));
 
     public static final DeferredItem<Item> WEAK_VAMPIRE_FANG = ITEMS.register("weak_vampire_fang",
-        () -> new Item(new Item.Properties()));
+        () -> new WeakVampireFangItem(new Item.Properties()));
 
     public static final DeferredItem<Item> PURE_BLOOD_5 = ITEMS.register("pure_blood_5",
         () -> new PureBlood6Item(new Item.Properties()));

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "vampirism_additions:weak_vampire_fang" },
+    { "item": "vampirism_additions:weak_vampire_fang" },
+    { "item": "vampirism_additions:weak_vampire_fang" },
+    { "item": "vampirism_additions:weak_vampire_fang" },
+    { "item": "vampirism_additions:weak_vampire_fang" },
+    { "item": "vampirism_additions:weak_vampire_fang" }
+  ],
+  "result": {
+    "item": "vampirism:vampire_fang",
+    "count": 1
+  }
+}

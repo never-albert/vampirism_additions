@@ -6,7 +6,9 @@
   "mixins": [
     "AltarInfusionBlockEntityMixin",
     "LivingEntityMixin",
-    "PlayableFactionMixin"
+    "MedChairBlockMixin",
+    "PlayableFactionMixin",
+    "VampireFangItemMixin"
   ],
   "client": [],
   "injectors": {

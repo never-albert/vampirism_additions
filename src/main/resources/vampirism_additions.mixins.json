@@ -8,7 +8,9 @@
     "AltarInfusionBlockEntityMixin",
     "AnimationStateAccessor",
     "LivingEntityMixin",
-    "PlayableFactionMixin"
+    "MedChairBlockMixin",
+    "PlayableFactionMixin",
+    "VampireFangItemMixin"
   ],
   "client": [],
   "injectors": {

@@ -17,6 +17,7 @@
   "item.vampirism_additions.leech_sword": "Меч-пиявка",
   "tooltip.vampirism_additions.leech_sword.blood": "Кровь: %s/%s",
   "item.vampirism_additions.weak_vampire_fang": "Слабый клык вампира",
+  "tooltip.vampirism_additions.weak_vampire_fang.duration": "Превращает в вампира за 35 минут",
   "item.vampirism_additions.pure_blood_5": "Чистая кровь",
   "tooltip.vampirism_additions.pure_blood_5.purity": "Чистота: 6/5",
   "action.vampirism_additions.change_weather": "Смена погоды",

@@ -78,6 +78,7 @@ tasks.named('processResources', ProcessResources).configure {
         exclude 'pack.mcmeta'
         exclude 'vampirism_additions.mixins.json'
         exclude 'data/vampirism_additions/advancements/**'
+        exclude 'data/vampirism_additions/recipes/**'
         exclude 'data/vampirism_additions/vampirismskillnodes/**'
         exclude 'data/vampirism/tags/items/**'
     }
