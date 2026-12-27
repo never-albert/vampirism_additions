@@ -2,6 +2,7 @@ package com.never_albert.vampirismadditions.network;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
+import com.never_albert.vampirismadditions.capability.WingStyle;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -28,18 +29,31 @@ public class ModNetwork {
         registrar.playToServer(ToggleBatWingsPacket.TYPE, ToggleBatWingsPacket.STREAM_CODEC, ModNetwork::handleToggleBatWings);
         registrar.playToServer(ToggleWingsOpenPacket.TYPE, ToggleWingsOpenPacket.STREAM_CODEC, ModNetwork::handleToggleWingsOpen);
         registrar.playToServer(SwingWingsPacket.TYPE, SwingWingsPacket.STREAM_CODEC, ModNetwork::handleSwingWings);
+        registrar.playToServer(ToggleWingsFlightPacket.TYPE, ToggleWingsFlightPacket.STREAM_CODEC, ModNetwork::handleToggleWingsFlight);
         registrar.playToClient(SyncBatWingsPacket.TYPE, SyncBatWingsPacket.STREAM_CODEC, ModNetwork::handleSyncBatWings);
     }
 
     public static void syncToTrackingAndSelf(ServerPlayer player) {
         BatWingsData data = ModAttachments.getBatWings(player);
-        SyncBatWingsPacket pkt = new SyncBatWingsPacket(player.getId(), data.isWingsEnabled(), data.getWingsState().ordinal());
+        SyncBatWingsPacket pkt = new SyncBatWingsPacket(
+            player.getId(),
+            data.isWingsEnabled(),
+            data.getWingsState().ordinal(),
+            data.getWingStyle().ordinal(),
+            data.isWingsRebornFlying()
+        );
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, pkt);
     }
 
     public static void syncTo(ServerPlayer target, ServerPlayer player) {
         BatWingsData data = ModAttachments.getBatWings(player);
-        SyncBatWingsPacket pkt = new SyncBatWingsPacket(player.getId(), data.isWingsEnabled(), data.getWingsState().ordinal());
+        SyncBatWingsPacket pkt = new SyncBatWingsPacket(
+            player.getId(),
+            data.isWingsEnabled(),
+            data.getWingsState().ordinal(),
+            data.getWingStyle().ordinal(),
+            data.isWingsRebornFlying()
+        );
         PacketDistributor.sendToPlayer(target, pkt);
     }
 
@@ -72,6 +86,14 @@ public class ModNetwork {
         });
     }
 
+    private static void handleToggleWingsFlight(ToggleWingsFlightPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer player)) return;
+            ModAttachments.getBatWings(player).toggleWingsRebornFlight(player);
+            syncToTrackingAndSelf(player);
+        });
+    }
+
     private static void handleSyncBatWings(SyncBatWingsPacket msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player clientPlayer = ctx.player();
@@ -79,7 +101,9 @@ public class ModNetwork {
             Entity entity = clientPlayer.level().getEntity(msg.entityId());
             if (entity instanceof Player target) {
                 BatWingsData data = ModAttachments.getBatWings(target);
+                data.setWingStyle(WingStyle.byOrdinal(msg.styleOrdinal()));
                 data.setWingsEnabled(msg.wingsEnabled());
+                data.setWingsRebornFlying(msg.wingsRebornFlying());
                 BatWingsData.WingsState[] values = BatWingsData.WingsState.values();
                 int idx = Math.max(0, Math.min(values.length - 1, msg.stateOrdinal()));
                 data.setWingsState(values[idx], target.tickCount);
@@ -123,13 +147,27 @@ public class ModNetwork {
         }
     }
 
-    public record SyncBatWingsPacket(int entityId, boolean wingsEnabled, int stateOrdinal) implements CustomPacketPayload {
+    public record ToggleWingsFlightPacket() implements CustomPacketPayload {
+        public static final Type<ToggleWingsFlightPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "toggle_wings_flight"));
+        public static final StreamCodec<ByteBuf, ToggleWingsFlightPacket> STREAM_CODEC =
+            StreamCodec.unit(new ToggleWingsFlightPacket());
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SyncBatWingsPacket(int entityId, boolean wingsEnabled, int stateOrdinal, int styleOrdinal, boolean wingsRebornFlying) implements CustomPacketPayload {
         public static final Type<SyncBatWingsPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_bat_wings"));
         public static final StreamCodec<ByteBuf, SyncBatWingsPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, SyncBatWingsPacket::entityId,
             ByteBufCodecs.BOOL, SyncBatWingsPacket::wingsEnabled,
             ByteBufCodecs.VAR_INT, SyncBatWingsPacket::stateOrdinal,
+            ByteBufCodecs.VAR_INT, SyncBatWingsPacket::styleOrdinal,
+            ByteBufCodecs.BOOL, SyncBatWingsPacket::wingsRebornFlying,
             SyncBatWingsPacket::new
         );
 

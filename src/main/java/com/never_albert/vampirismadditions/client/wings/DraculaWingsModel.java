@@ -148,6 +148,29 @@ public class DraculaWingsModel extends HierarchicalModel<AbstractClientPlayer> {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
+    public static LayerDefinition createClassicLayer() {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+
+        PartDefinition wings = partdefinition.addOrReplaceChild("wings", CubeListBuilder.create(), PartPose.offset(0.0F, 15.0F, 0.0F));
+
+        PartDefinition leftWing = wings.addOrReplaceChild("left_wing", CubeListBuilder.create()
+            .texOffs(0, 23).mirror().addBox(0.0F, -9.0F, 0.0F, 18.0F, 18.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.1745F, 0.0F));
+        leftWing.addOrReplaceChild("outer_left_wing", CubeListBuilder.create()
+            .texOffs(0, 0).mirror().addBox(0.0F, -9.0F, 0.0F, 16.0F, 18.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false),
+            PartPose.offsetAndRotation(18.0F, 0.0F, 0.0F, 0.0F, 0.2094F, 0.0F));
+
+        PartDefinition rightWing = wings.addOrReplaceChild("right_wing", CubeListBuilder.create()
+            .texOffs(0, 23).addBox(-18.0F, -9.0F, 0.0F, 18.0F, 18.0F, 1.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.1745F, 0.0F));
+        rightWing.addOrReplaceChild("outer_right_wing", CubeListBuilder.create()
+            .texOffs(0, 0).addBox(-16.0F, -9.0F, 0.0F, 16.0F, 18.0F, 1.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(-18.0F, 0.0F, 0.0F, 0.0F, -0.2094F, 0.0F));
+
+        return LayerDefinition.create(meshdefinition, 64, 64);
+    }
+
     @Override
     public void setupAnim(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         // Use setupWingsAnim below

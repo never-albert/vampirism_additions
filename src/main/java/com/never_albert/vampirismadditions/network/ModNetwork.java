@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions.network;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.BatWingsProvider;
+import com.never_albert.vampirismadditions.capability.WingStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -19,7 +20,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "main"),
         () -> PROTOCOL_VERSION,
@@ -35,20 +36,34 @@ public class ModNetwork {
             ToggleWingsOpenPacket::encode, ToggleWingsOpenPacket::decode, ToggleWingsOpenPacket::handle);
         CHANNEL.registerMessage(id++, SwingWingsPacket.class,
             SwingWingsPacket::encode, SwingWingsPacket::decode, SwingWingsPacket::handle);
+        CHANNEL.registerMessage(id++, ToggleWingsFlightPacket.class,
+            ToggleWingsFlightPacket::encode, ToggleWingsFlightPacket::decode, ToggleWingsFlightPacket::handle);
         CHANNEL.registerMessage(id++, SyncBatWingsPacket.class,
             SyncBatWingsPacket::encode, SyncBatWingsPacket::decode, SyncBatWingsPacket::handle);
     }
 
     public static void syncToTrackingAndSelf(ServerPlayer player) {
         BatWingsProvider.get(player).ifPresent(data -> {
-            SyncBatWingsPacket pkt = new SyncBatWingsPacket(player.getId(), data.isWingsEnabled(), data.getWingsState());
+            SyncBatWingsPacket pkt = new SyncBatWingsPacket(
+                player.getId(),
+                data.isWingsEnabled(),
+                data.getWingsState(),
+                data.getWingStyle().ordinal(),
+                data.isWingsRebornFlying()
+            );
             CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), pkt);
         });
     }
 
     public static void syncTo(ServerPlayer target, ServerPlayer player) {
         BatWingsProvider.get(player).ifPresent(data -> {
-            SyncBatWingsPacket pkt = new SyncBatWingsPacket(player.getId(), data.isWingsEnabled(), data.getWingsState());
+            SyncBatWingsPacket pkt = new SyncBatWingsPacket(
+                player.getId(),
+                data.isWingsEnabled(),
+                data.getWingsState(),
+                data.getWingStyle().ordinal(),
+                data.isWingsRebornFlying()
+            );
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> target), pkt);
         });
     }
@@ -105,25 +120,54 @@ public class ModNetwork {
         }
     }
 
+    public static class ToggleWingsFlightPacket {
+        public static void encode(ToggleWingsFlightPacket msg, FriendlyByteBuf buf) {}
+        public static ToggleWingsFlightPacket decode(FriendlyByteBuf buf) { return new ToggleWingsFlightPacket(); }
+
+        public static void handle(ToggleWingsFlightPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer player = ctx.get().getSender();
+                if (player == null) return;
+                BatWingsProvider.get(player).ifPresent(data -> {
+                    data.toggleWingsRebornFlight(player);
+                    syncToTrackingAndSelf(player);
+                });
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     public static class SyncBatWingsPacket {
         private final int entityId;
         private final boolean wingsEnabled;
         private final BatWingsData.WingsState state;
+        private final int styleOrdinal;
+        private final boolean wingsRebornFlying;
 
-        public SyncBatWingsPacket(int entityId, boolean wingsEnabled, BatWingsData.WingsState state) {
+        public SyncBatWingsPacket(int entityId, boolean wingsEnabled, BatWingsData.WingsState state, int styleOrdinal, boolean wingsRebornFlying) {
             this.entityId = entityId;
             this.wingsEnabled = wingsEnabled;
             this.state = state;
+            this.styleOrdinal = styleOrdinal;
+            this.wingsRebornFlying = wingsRebornFlying;
         }
 
         public static void encode(SyncBatWingsPacket msg, FriendlyByteBuf buf) {
             buf.writeVarInt(msg.entityId);
             buf.writeBoolean(msg.wingsEnabled);
             buf.writeEnum(msg.state);
+            buf.writeVarInt(msg.styleOrdinal);
+            buf.writeBoolean(msg.wingsRebornFlying);
         }
 
         public static SyncBatWingsPacket decode(FriendlyByteBuf buf) {
-            return new SyncBatWingsPacket(buf.readVarInt(), buf.readBoolean(), buf.readEnum(BatWingsData.WingsState.class));
+            return new SyncBatWingsPacket(
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readEnum(BatWingsData.WingsState.class),
+                buf.readVarInt(),
+                buf.readBoolean()
+            );
         }
 
         public static void handle(SyncBatWingsPacket msg, Supplier<NetworkEvent.Context> ctx) {
@@ -132,7 +176,9 @@ public class ModNetwork {
                 Entity entity = Minecraft.getInstance().level.getEntity(msg.entityId);
                 if (entity instanceof Player player) {
                     BatWingsProvider.get(player).ifPresent(data -> {
+                        data.setWingStyle(WingStyle.byOrdinal(msg.styleOrdinal));
                         data.setWingsEnabled(msg.wingsEnabled);
+                        data.setWingsRebornFlying(msg.wingsRebornFlying);
                         data.setWingsState(msg.state, player.tickCount);
                     });
                 }

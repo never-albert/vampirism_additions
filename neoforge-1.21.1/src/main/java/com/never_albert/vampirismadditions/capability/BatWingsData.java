@@ -31,7 +31,11 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     }
 
     private boolean wingsEnabled = true;
+    private WingStyle wingStyle = WingStyle.GOTHIC;
     private WingsState wingsState = WingsState.CLOSED;
+    private boolean wingsRebornFlying = false;
+    private int prevTimeFlying = 0;
+    private int timeFlying = 0;
     private int growTicks = 0;
     private int growStartTick = Integer.MIN_VALUE;
     private int flyStartTick = Integer.MIN_VALUE;
@@ -48,10 +52,72 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         this.wingsEnabled = wingsEnabled;
         if (!wingsEnabled) {
             this.wingsState = WingsState.CLOSED;
+            this.wingsRebornFlying = false;
+            this.timeFlying = 0;
+            this.prevTimeFlying = 0;
             this.flyAnimationState.stop();
             this.growAnimationState.stop();
             this.growStartTick = Integer.MIN_VALUE;
             this.flyStartTick = Integer.MIN_VALUE;
+        }
+    }
+
+    public WingStyle getWingStyle() {
+        return wingStyle;
+    }
+
+    public void setWingStyle(WingStyle style) {
+        if (style == null) return;
+        if (this.wingStyle != style) {
+            this.wingStyle = style;
+            this.wingsRebornFlying = false;
+            this.timeFlying = 0;
+            this.prevTimeFlying = 0;
+        }
+    }
+
+    public boolean isWingsRebornFlying() {
+        return wingsRebornFlying;
+    }
+
+    public void setWingsRebornFlying(boolean flying) {
+        this.wingsRebornFlying = flying;
+    }
+
+    public float getFlyingAmount(float partialTick) {
+        return Mth.clamp(Mth.lerp(partialTick, this.prevTimeFlying, this.timeFlying) / 20.0F, 0.0F, 1.0F);
+    }
+
+    public void toggleWingsRebornFlight(Player player) {
+        if (!this.wingStyle.isWingsReborn() || !wingsFunctionalOpen() || !canUseWings(player) || player.isInWater()) {
+            this.wingsRebornFlying = false;
+            return;
+        }
+        boolean next = !this.wingsRebornFlying;
+        this.wingsRebornFlying = next;
+        if (next) {
+            setWingsState(WingsState.FLYING, player.tickCount);
+            if (player.onGround()) {
+                Vec3 mot = player.getDeltaMovement();
+                player.setDeltaMovement(mot.x, Math.max(mot.y, 0.45D), mot.z);
+                player.hurtMarked = true;
+            }
+            if (!player.level().isClientSide) {
+                player.level().playSound(
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    SoundEvents.ENDER_DRAGON_FLAP,
+                    SoundSource.PLAYERS,
+                    0.7F,
+                    0.95F + player.getRandom().nextFloat() * 0.2F
+                );
+            }
+        } else {
+            if (wingsFunctionalOpen()) {
+                setWingsState(WingsState.OPEN, player.tickCount);
+            }
         }
     }
 
@@ -126,13 +192,14 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     public boolean openWings(Player player) {
         if (!canUseWings(player)) return false;
         setWingsState(WingsState.OPENING, player.tickCount);
-        if (!player.onGround() && !player.isInWater() && !player.horizontalCollision) {
+        if (!this.wingStyle.isWingsReborn() && !player.onGround() && !player.isInWater() && !player.horizontalCollision) {
             player.startFallFlying();
         }
         return true;
     }
 
     public void closeWings(Player player, boolean force) {
+        this.wingsRebornFlying = false;
         setWingsState(force ? WingsState.CLOSED : WingsState.CLOSING, player.tickCount);
     }
 
@@ -150,7 +217,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     }
 
     public void swingWings(Player player) {
-        if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || this.flapCooldown > 0) {
+        if (this.wingStyle.isWingsReborn() || !wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || this.flapCooldown > 0) {
             return;
         }
         if (!player.isFallFlying()) {
@@ -216,6 +283,61 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
             player.stopFallFlying();
         }
 
+        if (this.wingStyle.isWingsReborn()) {
+            this.prevTimeFlying = this.timeFlying;
+            if (this.wingsRebornFlying) {
+                if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || (player.onGround() && this.timeFlying > 4)) {
+                    this.wingsRebornFlying = false;
+                    if (wingsFunctionalOpen()) {
+                        setWingsState(WingsState.OPEN, player.tickCount);
+                    }
+                } else {
+                    if (this.timeFlying < 20) this.timeFlying++;
+                    if (player.isEffectiveAi()) {
+                        float speed = (float) Mth.clampedLerp(0.03F, 0.0715F, player.zza);
+                        float elevationBoost = Mth.clamp((90.0F - Math.abs(player.getXRot())) / 45.0F, 0.0F, 1.0F);
+                        float pitch = -Mth.DEG_TO_RAD * (player.getXRot() - 30.0F * elevationBoost);
+                        float yaw = -Mth.DEG_TO_RAD * player.getYRot() - Mth.PI;
+                        float vxz = -Mth.cos(pitch);
+                        float vy = Mth.sin(pitch);
+                        float vz = Mth.cos(yaw);
+                        float vx = Mth.sin(yaw);
+                        player.setDeltaMovement(player.getDeltaMovement().add(
+                            vx * vxz * speed,
+                            vy * speed + 0.05F * (player.getXRot() > 0.0F ? elevationBoost : 1.0D),
+                            vz * vxz * speed
+                        ));
+                    }
+                    player.fallDistance = 0.0F;
+                    if (!player.level().isClientSide && player.tickCount % 14 == 0 && player.getDeltaMovement().y > -0.08D) {
+                        player.level().playSound(
+                            null,
+                            player.getX(),
+                            player.getY(),
+                            player.getZ(),
+                            SoundEvents.ENDER_DRAGON_FLAP,
+                            SoundSource.PLAYERS,
+                            0.45F,
+                            0.95F + player.getRandom().nextFloat() * 0.2F
+                        );
+                    }
+                }
+            } else {
+                if (this.timeFlying > 0) this.timeFlying--;
+                if (wingsFunctionalOpen() && !player.isCrouching() && !player.isInWater() && player.getDeltaMovement().y < 0.0D) {
+                    if (player.isEffectiveAi()) {
+                        Vec3 mot = player.getDeltaMovement();
+                        player.setDeltaMovement(mot.x, mot.y * 0.9D, mot.z);
+                    }
+                    player.fallDistance = 0.0F;
+                }
+            }
+        } else {
+            this.wingsRebornFlying = false;
+            this.prevTimeFlying = 0;
+            this.timeFlying = 0;
+        }
+
         if (this.wingsState != WingsState.CLOSED) {
             this.growTicks++;
             switch (this.wingsState) {
@@ -223,7 +345,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
                     if (this.growTicks > GROW_TICKS) {
                         setWingsState(WingsState.OPEN, player.tickCount);
                     }
-                    if (player.isFallFlying()) {
+                    if (!this.wingStyle.isWingsReborn() && player.isFallFlying()) {
                         setWingsState(WingsState.FLYING, player.tickCount);
                     }
                 }
@@ -233,7 +355,13 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
                     }
                 }
                 case OPEN, FLYING -> {
-                    if (player.isFallFlying()) {
+                    if (this.wingStyle.isWingsReborn()) {
+                        if (this.wingsRebornFlying && this.wingsState != WingsState.FLYING) {
+                            setWingsState(WingsState.FLYING, player.tickCount);
+                        } else if (!this.wingsRebornFlying && this.wingsState == WingsState.FLYING) {
+                            setWingsState(WingsState.OPEN, player.tickCount);
+                        }
+                    } else if (player.isFallFlying()) {
                         setWingsState(WingsState.FLYING, player.tickCount);
                     } else if (this.wingsState == WingsState.FLYING) {
                         setWingsState(WingsState.OPEN, player.tickCount);
@@ -277,7 +405,11 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
 
     public void copyFrom(BatWingsData other) {
         this.wingsEnabled = other.wingsEnabled;
+        this.wingStyle = other.wingStyle;
         this.wingsState = WingsState.CLOSED;
+        this.wingsRebornFlying = false;
+        this.timeFlying = 0;
+        this.prevTimeFlying = 0;
         this.growTicks = 0;
         this.growStartTick = Integer.MIN_VALUE;
         this.flyStartTick = Integer.MIN_VALUE;
@@ -287,12 +419,14 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("WingsEnabled", wingsEnabled);
+        tag.putInt("WingStyle", wingStyle.ordinal());
         return tag;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         this.wingsEnabled = !tag.contains("WingsEnabled") || tag.getBoolean("WingsEnabled");
+        this.wingStyle = tag.contains("WingStyle") ? WingStyle.byOrdinal(tag.getInt("WingStyle")) : WingStyle.GOTHIC;
         this.wingsState = WingsState.CLOSED;
         this.growTicks = 0;
         this.growStartTick = Integer.MIN_VALUE;

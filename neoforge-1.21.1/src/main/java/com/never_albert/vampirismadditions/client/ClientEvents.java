@@ -42,6 +42,14 @@ public class ClientEvents {
         "key.categories.vampirism_additions"
     );
 
+    public static final KeyMapping WINGS_FLY_KEY = new KeyMapping(
+        "key.vampirism_additions.wings_fly",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_LEFT_ALT,
+        "key.categories.vampirism_additions"
+    );
+
     private static boolean wasJumpDown = false;
 
     @SubscribeEvent
@@ -65,7 +73,14 @@ public class ClientEvents {
             }
         }
 
-        if (jumpPressed && !player.onGround() && !player.isInWater() && data.wingsFunctionalOpen() && data.canUseWings(player)) {
+        while (WINGS_FLY_KEY.consumeClick()) {
+            if (mc.screen == null && data.getWingStyle().isWingsReborn() && data.wingsFunctionalOpen() && data.canUseWings(player)) {
+                data.toggleWingsRebornFlight(player);
+                PacketDistributor.sendToServer(new ModNetwork.ToggleWingsFlightPacket());
+            }
+        }
+
+        if (!data.getWingStyle().isWingsReborn() && jumpPressed && !player.onGround() && !player.isInWater() && data.wingsFunctionalOpen() && data.canUseWings(player)) {
             data.swingWings(player);
             PacketDistributor.sendToServer(new ModNetwork.SwingWingsPacket());
         }
@@ -117,6 +132,7 @@ public class ClientEvents {
         @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(TOGGLE_WINGS_KEY);
+            event.register(WINGS_FLY_KEY);
         }
 
         @SubscribeEvent

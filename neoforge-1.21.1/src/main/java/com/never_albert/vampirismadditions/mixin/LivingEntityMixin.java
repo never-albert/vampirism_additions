@@ -40,6 +40,7 @@ public abstract class LivingEntityMixin extends Entity {
             && !player.onClimbable()
             && !player.hasEffect(MobEffects.LEVITATION)
             && BatWingsData.hasSkill(player)
+            && !ModAttachments.getBatWings(player).getWingStyle().isWingsReborn()
             && ModAttachments.getBatWings(player).wingsFunctionalOpen()
             && (this.vampirismAdditions$wasFallFlying
                 || (!player.horizontalCollision && player.fallDistance > 0.6F && player.getDeltaMovement().y < -0.15D))) {
