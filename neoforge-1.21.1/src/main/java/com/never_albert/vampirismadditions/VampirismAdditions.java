@@ -1,6 +1,7 @@
 package com.never_albert.vampirismadditions;
 
 import com.mojang.logging.LogUtils;
+import com.never_albert.vampirismadditions.compat.JerCompat;
 import com.never_albert.vampirismadditions.registry.ModActions;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
 import com.never_albert.vampirismadditions.registry.ModBlockEntities;
@@ -8,14 +9,32 @@ import com.never_albert.vampirismadditions.registry.ModBlocks;
 import com.never_albert.vampirismadditions.registry.ModFluids;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import com.never_albert.vampirismadditions.registry.ModSkills;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 @Mod(VampirismAdditions.MOD_ID)
 public class VampirismAdditions {
     public static final String MOD_ID = "vampirism_additions";
     public static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final Set<String> REMOVED_VAMPIRISM_CLOAKS = Set.of(
+        "vampire_cloak_black_blue",
+        "vampire_cloak_black_red",
+        "vampire_cloak_black_white",
+        "vampire_cloak_red_black",
+        "vampire_cloak_white_black"
+    );
 
     public VampirismAdditions(IEventBus modEventBus) {
         ModAttachments.register(modEventBus);
@@ -25,6 +44,25 @@ public class VampirismAdditions {
         ModItems.register(modEventBus);
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);
+        modEventBus.addListener(this::onBuildCreativeTab);
+        modEventBus.addListener(this::onLoadComplete);
         LOGGER.info("Initializing {} (NeoForge 1.21.1)", MOD_ID);
+    }
+
+    private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        List<ItemStack> toRemove = new ArrayList<>();
+        for (var entry : event.getParentEntries()) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(entry.getItem());
+            if ("vampirism".equals(id.getNamespace()) && REMOVED_VAMPIRISM_CLOAKS.contains(id.getPath())) {
+                toRemove.add(entry);
+            }
+        }
+        for (ItemStack stack : toRemove) {
+            event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        }
+    }
+
+    private void onLoadComplete(FMLLoadCompleteEvent event) {
+        event.enqueueWork(JerCompat::register);
     }
 }

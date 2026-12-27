@@ -1,13 +1,21 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "tag": "vampirism:vampire_cloak"
-    },
-    {
-      "item": "minecraft:blue_dye"
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WDW",
+    "WPW",
+    "W W"
   ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "P": {
+      "tag": "vampirism:pure_blood"
+    },
+    "W": {
+      "item": "minecraft:blue_wool"
+    }
+  },
   "result": {
     "item": "vampirism_additions:vampire_cloak_blue"
   }

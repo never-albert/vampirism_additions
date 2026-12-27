@@ -1,13 +1,21 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "tag": "vampirism:vampire_cloak"
-    },
-    {
-      "item": "minecraft:magenta_dye"
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WDW",
+    "WPW",
+    "W W"
   ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "P": {
+      "tag": "vampirism:pure_blood"
+    },
+    "W": {
+      "item": "minecraft:magenta_wool"
+    }
+  },
   "result": {
     "id": "vampirism_additions:vampire_cloak_magenta",
     "count": 1

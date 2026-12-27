@@ -54,6 +54,27 @@ public class CommonEvents {
             return;
         }
         ItemStack stack = event.getItemStack();
+        if (stack.is(de.teamlapen.vampirism.core.ModItems.BLOOD_BUCKET.get())) {
+            ResourceLocation clickedId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            boolean isVampirismContainer = "vampirism".equals(clickedId.getNamespace())
+                && (clickedId.getPath().contains("blood") || clickedId.getPath().contains("altar") || clickedId.getPath().contains("sieve"));
+            if (!isVampirismContainer && event.getFace() != null) {
+                net.minecraft.core.BlockPos targetPos = state.canBeReplaced() ? event.getPos() : event.getPos().relative(event.getFace());
+                BlockState targetState = event.getLevel().getBlockState(targetPos);
+                if (targetState.isAir() || targetState.canBeReplaced()) {
+                    if (!event.getLevel().isClientSide) {
+                        event.getLevel().setBlockAndUpdate(targetPos, ModBlocks.BLOOD.get().defaultBlockState());
+                        event.getLevel().playSound(null, targetPos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        if (!event.getEntity().getAbilities().instabuild) {
+                            event.getEntity().setItemInHand(event.getHand(), new ItemStack(Items.BUCKET));
+                        }
+                    }
+                    event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+                    event.setCanceled(true);
+                    return;
+                }
+            }
+        }
         if (state.is(de.teamlapen.vampirism.core.ModBlocks.ALTAR_PILLAR.get())
             && state.getValue(AltarPillarBlock.TYPE_PROPERTY) == AltarPillarBlock.EnumPillarType.NONE
             && stack.is(Items.END_STONE_BRICKS)) {
@@ -144,6 +165,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        com.never_albert.vampirismadditions.compat.JerCompat.register();
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
         }

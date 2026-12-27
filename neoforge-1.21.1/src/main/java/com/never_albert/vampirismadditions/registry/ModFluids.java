@@ -42,7 +42,7 @@ public class ModFluids {
 
     public static final BaseFlowingFluid.Properties BLOOD_PROPERTIES = new BaseFlowingFluid.Properties(
         BLOOD_TYPE, BLOOD, FLOWING_BLOOD)
-        .bucket(ModItems.POURABLE_BLOOD_BUCKET)
+        .bucket(() -> de.teamlapen.vampirism.core.ModItems.BLOOD_BUCKET.get())
         .block(ModBlocks.BLOOD)
         .explosionResistance(100.0F)
         .tickRate(9);

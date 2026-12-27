@@ -8,12 +8,10 @@ import com.never_albert.vampirismadditions.item.WeakVampireFangItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -54,9 +52,6 @@ public class ModItems {
     public static final DeferredItem<BlockItem> BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM = ITEMS.register("blood_infused_refined_iron_block",
         () -> new BlockItem(ModBlocks.BLOOD_INFUSED_REFINED_IRON_BLOCK.get(), new Item.Properties()));
 
-    public static final DeferredItem<BucketItem> POURABLE_BLOOD_BUCKET = ITEMS.register("pourable_blood_bucket",
-        () -> new BucketItem(ModFluids.BLOOD.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-
     public static final Map<DyeColor, DeferredItem<Item>> COLORED_VAMPIRE_CLOAKS = new EnumMap<>(DyeColor.class);
 
     static {
@@ -79,7 +74,6 @@ public class ModItems {
                 output.accept(BLOOD_ALTAR_ITEM.get());
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
-                output.accept(POURABLE_BLOOD_BUCKET.get());
                 for (DeferredItem<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {
                     output.accept(cloak.get());
                 }
