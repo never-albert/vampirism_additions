@@ -3,11 +3,15 @@ package com.never_albert.vampirismadditions.registry;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.block.BloodAltarBlock;
 import com.never_albert.vampirismadditions.block.ChaliceBlock;
+import com.never_albert.vampirismadditions.block.ColoredCandleHolderBlock;
 import com.never_albert.vampirismadditions.block.EndAltarPillarBlock;
+import com.never_albert.vampirismadditions.block.VampireSoulLanternBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -38,6 +42,64 @@ public class ModBlocks {
             .sound(SoundType.STONE)
             .lightLevel(s -> s.getValue(BloodAltarBlock.ACTIVE) ? 12 : 0)
             .noOcclusion()));
+
+    public static final RegistryObject<Block> VAMPIRE_SOUL_LANTERN = BLOCKS.register("vampire_soul_lantern",
+        () -> new VampireSoulLanternBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .requiresCorrectToolForDrops()
+            .strength(3.5F)
+            .sound(SoundType.LANTERN)
+            .lightLevel(s -> 10)
+            .noOcclusion()
+            .pushReaction(PushReaction.DESTROY)));
+
+    public static final RegistryObject<Block> BLOOD_INFUSED_REFINED_IRON_BLOCK = BLOCKS.register("blood_infused_refined_iron_block",
+        () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED)
+            .requiresCorrectToolForDrops()
+            .strength(5.0F, 6.0F)
+            .sound(SoundType.METAL)));
+
+    public static final RegistryObject<LiquidBlock> BLOOD = BLOCKS.register("blood",
+        () -> new LiquidBlock(ModFluids.BLOOD, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED)
+            .replaceable()
+            .noCollission()
+            .strength(100.0F)
+            .pushReaction(PushReaction.DESTROY)
+            .noLootTable()
+            .liquid()
+            .sound(SoundType.EMPTY)));
+
+    public static final RegistryObject<Block> COLORED_CANDLE_STICK = BLOCKS.register("colored_candle_stick",
+        () -> new ColoredCandleHolderBlock.FacingHolder(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(ColoredCandleHolderBlock.LIT) ? 12 : 0),
+            "candle_stick", 1, ColoredCandleHolderBlock.stickShape()));
+
+    public static final RegistryObject<Block> COLORED_WALL_CANDLE_STICK = BLOCKS.register("colored_wall_candle_stick",
+        () -> new ColoredCandleHolderBlock.FacingHolder(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(ColoredCandleHolderBlock.LIT) ? 12 : 0),
+            "candle_stick", 1, ColoredCandleHolderBlock.stickShape()));
+
+    public static final RegistryObject<Block> COLORED_CANDELABRA = BLOCKS.register("colored_candelabra",
+        () -> new ColoredCandleHolderBlock.FacingHolder(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(ColoredCandleHolderBlock.LIT) ? 14 : 0),
+            "candelabra", 4, ColoredCandleHolderBlock.candelabraShape()));
+
+    public static final RegistryObject<Block> COLORED_WALL_CANDELABRA = BLOCKS.register("colored_wall_candelabra",
+        () -> new ColoredCandleHolderBlock.FacingHolder(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(ColoredCandleHolderBlock.LIT) ? 14 : 0),
+            "candelabra", 4, ColoredCandleHolderBlock.candelabraShape()));
+
+    public static final RegistryObject<Block> COLORED_CHANDELIER = BLOCKS.register("colored_chandelier",
+        () -> new ColoredCandleHolderBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(ColoredCandleHolderBlock.LIT) ? 15 : 0),
+            false, "chandelier", 4, ColoredCandleHolderBlock.chandelierShape()));
 
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);

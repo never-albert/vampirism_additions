@@ -5,6 +5,7 @@ import com.never_albert.vampirismadditions.registry.ModActions;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
 import com.never_albert.vampirismadditions.registry.ModBlockEntities;
 import com.never_albert.vampirismadditions.registry.ModBlocks;
+import com.never_albert.vampirismadditions.registry.ModFluids;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import com.never_albert.vampirismadditions.registry.ModSkills;
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,7 @@ public class VampirismAdditions {
 
     public VampirismAdditions(IEventBus modEventBus) {
         ModAttachments.register(modEventBus);
+        ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);

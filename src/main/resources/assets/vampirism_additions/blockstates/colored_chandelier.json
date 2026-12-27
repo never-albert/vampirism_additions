@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "color=white,lit=false": {
+      "model": "vampirism_additions:block/chandelier_white"
+    },
+    "color=white,lit=true": {
+      "model": "vampirism_additions:block/chandelier_white_lit"
+    },
+    "color=orange,lit=false": {
+      "model": "vampirism_additions:block/chandelier_orange"
+    },
+    "color=orange,lit=true": {
+      "model": "vampirism_additions:block/chandelier_orange_lit"
+    },
+    "color=magenta,lit=false": {
+      "model": "vampirism_additions:block/chandelier_magenta"
+    },
+    "color=magenta,lit=true": {
+      "model": "vampirism_additions:block/chandelier_magenta_lit"
+    },
+    "color=light_blue,lit=false": {
+      "model": "vampirism_additions:block/chandelier_light_blue"
+    },
+    "color=light_blue,lit=true": {
+      "model": "vampirism_additions:block/chandelier_light_blue_lit"
+    },
+    "color=yellow,lit=false": {
+      "model": "vampirism_additions:block/chandelier_yellow"
+    },
+    "color=yellow,lit=true": {
+      "model": "vampirism_additions:block/chandelier_yellow_lit"
+    },
+    "color=lime,lit=false": {
+      "model": "vampirism_additions:block/chandelier_lime"
+    },
+    "color=lime,lit=true": {
+      "model": "vampirism_additions:block/chandelier_lime_lit"
+    },
+    "color=pink,lit=false": {
+      "model": "vampirism_additions:block/chandelier_pink"
+    },
+    "color=pink,lit=true": {
+      "model": "vampirism_additions:block/chandelier_pink_lit"
+    },
+    "color=gray,lit=false": {
+      "model": "vampirism_additions:block/chandelier_gray"
+    },
+    "color=gray,lit=true": {
+      "model": "vampirism_additions:block/chandelier_gray_lit"
+    },
+    "color=light_gray,lit=false": {
+      "model": "vampirism_additions:block/chandelier_light_gray"
+    },
+    "color=light_gray,lit=true": {
+      "model": "vampirism_additions:block/chandelier_light_gray_lit"
+    },
+    "color=cyan,lit=false": {
+      "model": "vampirism_additions:block/chandelier_cyan"
+    },
+    "color=cyan,lit=true": {
+      "model": "vampirism_additions:block/chandelier_cyan_lit"
+    },
+    "color=purple,lit=false": {
+      "model": "vampirism_additions:block/chandelier_purple"
+    },
+    "color=purple,lit=true": {
+      "model": "vampirism_additions:block/chandelier_purple_lit"
+    },
+    "color=blue,lit=false": {
+      "model": "vampirism_additions:block/chandelier_blue"
+    },
+    "color=blue,lit=true": {
+      "model": "vampirism_additions:block/chandelier_blue_lit"
+    },
+    "color=brown,lit=false": {
+      "model": "vampirism_additions:block/chandelier_brown"
+    },
+    "color=brown,lit=true": {
+      "model": "vampirism_additions:block/chandelier_brown_lit"
+    },
+    "color=green,lit=false": {
+      "model": "vampirism_additions:block/chandelier_green"
+    },
+    "color=green,lit=true": {
+      "model": "vampirism_additions:block/chandelier_green_lit"
+    },
+    "color=red,lit=false": {
+      "model": "vampirism_additions:block/chandelier_red"
+    },
+    "color=red,lit=true": {
+      "model": "vampirism_additions:block/chandelier_red_lit"
+    },
+    "color=black,lit=false": {
+      "model": "vampirism_additions:block/chandelier_black"
+    },
+    "color=black,lit=true": {
+      "model": "vampirism_additions:block/chandelier_black_lit"
+    }
+  }
+}

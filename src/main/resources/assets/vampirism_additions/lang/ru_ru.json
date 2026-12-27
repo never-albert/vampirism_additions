@@ -32,5 +32,15 @@
   "block.vampirism_additions.chalice": "Чаша",
   "block.vampirism_additions.end_altar_pillar": "Столб алтаря (эндерняковый кирпич)",
   "block.vampirism_additions.blood_altar": "Алтарь жертвоприношения",
+  "block.vampirism_additions.vampire_soul_lantern": "Вампирский фонарь душ",
+  "block.vampirism_additions.blood_infused_refined_iron_block": "Блок пропитанного кровью железа",
+  "block.vampirism_additions.blood": "Кровь",
+  "block.vampirism_additions.colored_candle_stick": "Подсвечник с цветной свечой",
+  "block.vampirism_additions.colored_wall_candle_stick": "Настенный подсвечник с цветной свечой",
+  "block.vampirism_additions.colored_candelabra": "Канделябр с цветными свечами",
+  "block.vampirism_additions.colored_wall_candelabra": "Настенный канделябр с цветными свечами",
+  "block.vampirism_additions.colored_chandelier": "Люстра с цветными свечами",
+  "item.vampirism_additions.pourable_blood_bucket": "Ведро разливаемой крови",
+  "fluid_type.vampirism_additions.blood": "Кровь",
   "message.vampirism_additions.chalice.no_blood": "Недостаточно крови, чтобы наполнить чашу."
 }

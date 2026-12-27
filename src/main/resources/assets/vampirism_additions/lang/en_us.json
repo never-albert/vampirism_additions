@@ -32,5 +32,15 @@
   "block.vampirism_additions.chalice": "Chalice",
   "block.vampirism_additions.end_altar_pillar": "Altar Pillar (End Stone Bricks)",
   "block.vampirism_additions.blood_altar": "Altar of Sacrifice",
+  "block.vampirism_additions.vampire_soul_lantern": "Vampire Soul Lantern",
+  "block.vampirism_additions.blood_infused_refined_iron_block": "Blood-Infused Refined Iron Block",
+  "block.vampirism_additions.blood": "Blood",
+  "block.vampirism_additions.colored_candle_stick": "Colored Candle Stick",
+  "block.vampirism_additions.colored_wall_candle_stick": "Colored Wall Candle Stick",
+  "block.vampirism_additions.colored_candelabra": "Colored Candelabra",
+  "block.vampirism_additions.colored_wall_candelabra": "Colored Wall Candelabra",
+  "block.vampirism_additions.colored_chandelier": "Colored Chandelier",
+  "item.vampirism_additions.pourable_blood_bucket": "Pourable Blood Bucket",
+  "fluid_type.vampirism_additions.blood": "Blood",
   "message.vampirism_additions.chalice.no_blood": "Not enough blood to fill the chalice."
 }

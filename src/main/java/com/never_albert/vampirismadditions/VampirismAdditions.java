@@ -5,6 +5,7 @@ import com.never_albert.vampirismadditions.network.ModNetwork;
 import com.never_albert.vampirismadditions.registry.ModActions;
 import com.never_albert.vampirismadditions.registry.ModBlockEntities;
 import com.never_albert.vampirismadditions.registry.ModBlocks;
+import com.never_albert.vampirismadditions.registry.ModFluids;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import com.never_albert.vampirismadditions.registry.ModSkills;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -20,6 +21,7 @@ public class VampirismAdditions {
 
     public VampirismAdditions(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
+        ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);

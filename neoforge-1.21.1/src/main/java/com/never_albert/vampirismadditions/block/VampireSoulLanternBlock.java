@@ -1,0 +1,85 @@
+package com.never_albert.vampirismadditions.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
+
+/**
+ * Backport of Vampirism 26.x VampireSoulLanternBlock (NeoForge 1.21.1).
+ */
+public class VampireSoulLanternBlock extends LanternBlock {
+    public static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    private static final VoxelShape SHAPE = Shapes.or(
+        Block.box(5.0D, 0.0D, 5.0D, 11.0D, 2.0D, 11.0D),
+        Block.box(5.0D, 5.0D, 5.0D, 11.0D, 7.0D, 11.0D),
+        Block.box(6.0D, 2.0D, 6.0D, 10.0D, 8.0D, 10.0D)
+    );
+    private static final VoxelShape SHAPE_HANGING = Shapes.or(
+        Block.box(5.0D, 2.0D, 5.0D, 11.0D, 4.0D, 11.0D),
+        Block.box(5.0D, 7.0D, 5.0D, 11.0D, 9.0D, 11.0D),
+        Block.box(6.0D, 4.0D, 6.0D, 10.0D, 10.0D, 10.0D)
+    );
+
+    public VampireSoulLanternBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any()
+            .setValue(HANGING, false)
+            .setValue(WATERLOGGED, false)
+            .setValue(HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        FluidState fluidstate = context.getLevel().getFluidState(context.getClickedPos());
+        for (Direction direction : context.getNearestLookingDirections()) {
+            if (direction.getAxis() == Direction.Axis.Y) {
+                BlockState state = this.defaultBlockState()
+                    .setValue(HANGING, direction == Direction.UP)
+                    .setValue(HORIZONTAL_FACING, context.getHorizontalDirection());
+                if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
+                    return state.setValue(WATERLOGGED, fluidstate.getType() == Fluids.WATER);
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+        return getConnectedDirection(state).getOpposite() == direction && !state.canSurvive(level, pos)
+            ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(HORIZONTAL_FACING);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(HANGING) ? SHAPE_HANGING : SHAPE;
+    }
+}

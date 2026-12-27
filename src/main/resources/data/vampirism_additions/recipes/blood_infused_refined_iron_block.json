@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "vampirism:blood_bottle"
+    }
+  ],
+  "result": {
+    "item": "vampirism_additions:blood_infused_refined_iron_block"
+  }
+}

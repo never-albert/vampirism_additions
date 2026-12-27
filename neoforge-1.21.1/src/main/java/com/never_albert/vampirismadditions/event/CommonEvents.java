@@ -2,17 +2,26 @@ package com.never_albert.vampirismadditions.event;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.block.ChaliceBlock;
+import com.never_albert.vampirismadditions.block.ColoredCandleHolderBlock;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.network.ModNetwork;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
 import com.never_albert.vampirismadditions.registry.ModBlocks;
 import de.teamlapen.vampirism.blocks.AltarPillarBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
@@ -44,6 +53,41 @@ public class CommonEvents {
             }
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
             event.setCanceled(true);
+            return;
+        }
+        DyeColor candleColor = ColoredCandleHolderBlock.getCandleColor(stack.getItem());
+        if (candleColor != null) {
+            ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            if ("vampirism".equals(blockId.getNamespace())) {
+                Block target = switch (blockId.getPath()) {
+                    case "candle_stick" -> ModBlocks.COLORED_CANDLE_STICK.get();
+                    case "wall_candle_stick" -> ModBlocks.COLORED_WALL_CANDLE_STICK.get();
+                    case "candelabra" -> ModBlocks.COLORED_CANDELABRA.get();
+                    case "candelabra_wall" -> ModBlocks.COLORED_WALL_CANDELABRA.get();
+                    case "chandelier" -> ModBlocks.COLORED_CHANDELIER.get();
+                    default -> null;
+                };
+                if (target != null) {
+                    if (!event.getLevel().isClientSide) {
+                        BlockState placed = target.defaultBlockState()
+                            .setValue(ColoredCandleHolderBlock.COLOR, candleColor)
+                            .setValue(ColoredCandleHolderBlock.LIT, false);
+                        if (placed.hasProperty(ColoredCandleHolderBlock.FACING)) {
+                            Direction dir = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                                ? state.getValue(BlockStateProperties.HORIZONTAL_FACING)
+                                : event.getEntity().getDirection().getOpposite();
+                            placed = placed.setValue(ColoredCandleHolderBlock.FACING, dir);
+                        }
+                        if (!event.getEntity().getAbilities().instabuild) {
+                            stack.shrink(1);
+                        }
+                        event.getLevel().setBlockAndUpdate(event.getPos(), placed);
+                        event.getLevel().playSound(null, event.getPos(), SoundEvents.CANDLE_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    }
+                    event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+                    event.setCanceled(true);
+                }
+            }
         }
     }
 
