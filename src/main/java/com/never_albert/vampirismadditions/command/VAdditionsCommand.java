@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions.command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.BatWingsProvider;
 import com.never_albert.vampirismadditions.capability.WingStyle;
 import com.never_albert.vampirismadditions.network.ModNetwork;
@@ -54,6 +55,9 @@ public class VAdditionsCommand {
                             }
                             BatWingsProvider.get(player).ifPresent(data -> {
                                 data.setWingStyle(style);
+                                if (data.canUseWings(player) && data.getWingsState() == BatWingsData.WingsState.CLOSED) {
+                                    data.openWings(player);
+                                }
                                 ModNetwork.syncToTrackingAndSelf(player);
                             });
                             String controls = style.isWingsReborn()

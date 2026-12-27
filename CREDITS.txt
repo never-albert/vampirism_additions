@@ -9,7 +9,7 @@ Credits & Licenses
    - Project: https://github.com/Teamlapen/Vampirism
 
 2. Wings (Paul Fulham / pau101)
-   - Skill icon (`textures/skills/bat_wings.png` derived from `mob_effect/wings.png`):
+   - Wing textures (`textures/entity/wings/*`), skill icon (`textures/skills/bat_wings.png` derived from `mob_effect/wings.png`), Avian & Insectoid wing models, and flight physics:
      MIT License — Copyright (c) 2018 Paul Fulham.
    - Project: https://github.com/pau101/Wings
 

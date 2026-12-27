@@ -55,6 +55,9 @@ public class VAdditionsCommand {
                             }
                             BatWingsData data = ModAttachments.getBatWings(player);
                             data.setWingStyle(style);
+                            if (data.canUseWings(player) && data.getWingsState() == BatWingsData.WingsState.CLOSED) {
+                                data.openWings(player);
+                            }
                             ModNetwork.syncToTrackingAndSelf(player);
                             String controls = style.isWingsReborn()
                                 ? " (',' toggle wings, Left Alt fly)"

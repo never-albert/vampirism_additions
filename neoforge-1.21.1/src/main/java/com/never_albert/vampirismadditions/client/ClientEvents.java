@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,6 +29,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
@@ -83,6 +85,20 @@ public class ClientEvents {
         if (!data.getWingStyle().isWingsReborn() && jumpPressed && !player.onGround() && !player.isInWater() && data.wingsFunctionalOpen() && data.canUseWings(player)) {
             data.swingWings(player);
             PacketDistributor.sendToServer(new ModNetwork.SwingWingsPacket());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (Minecraft.getInstance().cameraEntity instanceof net.minecraft.world.entity.player.Player player) {
+            BatWingsData data = ModAttachments.getBatWings(player);
+            if (!data.getWingStyle().isWingsReborn()) return;
+            float delta = (float) event.getPartialTick();
+            float amt = data.getFlyingAmount(delta);
+            if (amt > 0.0F) {
+                float roll = Mth.rotLerp(delta, player.yBodyRotO - player.yRotO, player.yBodyRot - player.getYRot());
+                event.setRoll(Mth.rotLerp(amt, 0.0F, -roll * 0.25F));
+            }
         }
     }
 

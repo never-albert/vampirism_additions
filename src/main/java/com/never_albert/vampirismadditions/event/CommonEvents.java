@@ -80,9 +80,10 @@ public class CommonEvents {
             BatWingsProvider.get(player).ifPresent(data -> {
                 boolean wasEnabled = data.isWingsEnabled();
                 BatWingsData.WingsState wasState = data.getWingsState();
+                boolean wasRebornFlying = data.isWingsRebornFlying();
                 data.tick(player);
                 if (!player.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-                    if (wasEnabled != data.isWingsEnabled() || wasState != data.getWingsState()) {
+                    if (wasEnabled != data.isWingsEnabled() || wasState != data.getWingsState() || wasRebornFlying != data.isWingsRebornFlying()) {
                         ModNetwork.syncToTrackingAndSelf(serverPlayer);
                     }
                 }

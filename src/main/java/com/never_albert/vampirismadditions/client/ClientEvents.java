@@ -19,10 +19,12 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -84,6 +86,21 @@ public class ClientEvents {
                 ModNetwork.CHANNEL.sendToServer(new ModNetwork.SwingWingsPacket());
             }
         });
+    }
+
+    @SubscribeEvent
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (Minecraft.getInstance().cameraEntity instanceof net.minecraft.world.entity.player.Player player) {
+            BatWingsProvider.get(player).ifPresent(data -> {
+                if (!data.getWingStyle().isWingsReborn()) return;
+                float delta = (float) event.getPartialTick();
+                float amt = data.getFlyingAmount(delta);
+                if (amt > 0.0F) {
+                    float roll = Mth.rotLerp(delta, player.yBodyRotO - player.yRotO, player.yBodyRot - player.getYRot());
+                    event.setRoll(Mth.rotLerp(amt, 0.0F, -roll * 0.25F));
+                }
+            });
+        }
     }
 
     @SubscribeEvent

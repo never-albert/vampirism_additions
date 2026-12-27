@@ -191,16 +191,22 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
 
     public boolean openWings(Player player) {
         if (!canUseWings(player)) return false;
-        setWingsState(WingsState.OPENING, player.tickCount);
-        if (!this.wingStyle.isWingsReborn() && !player.onGround() && !player.isInWater() && !player.horizontalCollision) {
-            player.startFallFlying();
+        if (this.wingStyle.isWingsReborn()) {
+            setWingsState(WingsState.OPEN, player.tickCount);
+        } else {
+            setWingsState(WingsState.OPENING, player.tickCount);
+            if (!player.onGround() && !player.isInWater() && !player.horizontalCollision) {
+                player.startFallFlying();
+            }
         }
         return true;
     }
 
     public void closeWings(Player player, boolean force) {
         this.wingsRebornFlying = false;
-        setWingsState(force ? WingsState.CLOSED : WingsState.CLOSING, player.tickCount);
+        this.timeFlying = 0;
+        this.prevTimeFlying = 0;
+        setWingsState((force || this.wingStyle.isWingsReborn()) ? WingsState.CLOSED : WingsState.CLOSING, player.tickCount);
     }
 
     public void toggleWings(Player player) {
@@ -286,7 +292,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         if (this.wingStyle.isWingsReborn()) {
             this.prevTimeFlying = this.timeFlying;
             if (this.wingsRebornFlying) {
-                if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || (player.onGround() && this.timeFlying > 4)) {
+                if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || (player.onGround() && this.timeFlying >= 20)) {
                     this.wingsRebornFlying = false;
                     if (wingsFunctionalOpen()) {
                         setWingsState(WingsState.OPEN, player.tickCount);
@@ -307,6 +313,10 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
                             vy * speed + 0.05F * (player.getXRot() > 0.0F ? elevationBoost : 1.0D),
                             vz * vxz * speed
                         ));
+                        Vec3 mot = player.getDeltaMovement();
+                        if (mot.y < 0.0D) {
+                            player.setDeltaMovement(mot.x, mot.y * 0.9D, mot.z);
+                        }
                     }
                     player.fallDistance = 0.0F;
                     if (!player.level().isClientSide && player.tickCount % 14 == 0 && player.getDeltaMovement().y > -0.08D) {
