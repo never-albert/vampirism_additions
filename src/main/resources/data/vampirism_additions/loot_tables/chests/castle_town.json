@@ -1,0 +1,82 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 } }
+          ],
+          "name": "vampirism_additions:weak_vampire_fang",
+          "weight": 25
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 } }
+          ],
+          "name": "vampirism:vampire_fang",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2.0, "max": 5.0 } }
+          ],
+          "name": "minecraft:bone",
+          "weight": 25
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 4.0 } }
+          ],
+          "name": "minecraft:rotten_flesh",
+          "weight": 20
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 } }
+          ],
+          "name": "minecraft:iron_ingot",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 } }
+          ],
+          "name": "minecraft:gold_ingot",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 4.0 } }
+          ],
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "name": "vampirism_additions:vampire_soul_lantern",
+          "weight": 6
+        }
+      ],
+      "rolls": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 }
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        { "type": "minecraft:empty", "weight": 85 },
+        { "type": "minecraft:item", "name": "vampirism_additions:chalice", "weight": 8 },
+        { "type": "minecraft:item", "name": "vampirism_additions:vampire_cloak_red", "weight": 4 },
+        { "type": "minecraft:item", "name": "vampirism_additions:vampire_cloak_black", "weight": 3 }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}
