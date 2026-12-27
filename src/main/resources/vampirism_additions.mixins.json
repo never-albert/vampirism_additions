@@ -10,7 +10,8 @@
     "LivingEntityMixin",
     "MedChairBlockMixin",
     "PlayableFactionMixin",
-    "VampireFangItemMixin"
+    "VampireFangItemMixin",
+    "VampireLevelingMixin"
   ],
   "client": [],
   "injectors": {
