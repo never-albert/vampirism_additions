@@ -6,6 +6,7 @@
   "mixins": [
     "AltarInfusionBlockEntityMixin",
     "AltarInfusionMenuMixin",
+    "FactionPlayerHandlerMixin",
     "LivingEntityMixin",
     "MedChairBlockMixin",
     "PlayableFactionMixin",
