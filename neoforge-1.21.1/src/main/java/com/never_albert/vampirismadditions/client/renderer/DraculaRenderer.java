@@ -56,6 +56,7 @@ public class DraculaRenderer extends MobRenderer<DraculaEntity, DraculaModel> {
     @Override
     public void render(DraculaEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (entity.getState() == DraculaState.MIST) {
+            DraculaMistRenderer.submitMistCloud(entity, partialTicks, poseStack);
             return;
         }
         this.model = switch (entity.getStage()) {

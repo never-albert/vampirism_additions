@@ -433,19 +433,6 @@ public class DraculaAiController {
     }
 
     private void tickPhase3(ServerLevel level, List<LivingEntity> attackables, long now) {
-        // Nearby Knockback (radius 2, strength 0.5)
-        if (now >= this.knockbackCooldownUntil) {
-            List<LivingEntity> close = attackables.stream()
-                .filter(e -> e.distanceToSqr(this.dracula) < 4.0D && this.dracula.hasLineOfSight(e))
-                .toList();
-            if (!close.isEmpty()) {
-                for (LivingEntity e : close) {
-                    e.knockback(0.5D, e.getX() - this.dracula.getX(), e.getZ() - this.dracula.getZ());
-                }
-                this.knockbackCooldownUntil = now + 40;
-            }
-        }
-
         // Try Phase 3 actions
         if (now >= this.actionCooldownUntil) {
             List<Integer> candidates = new ArrayList<>(List.of(0, 1, 2, 3));
@@ -457,12 +444,13 @@ public class DraculaAiController {
             }
         }
 
-        // Chase & Animated Melee Attack (15 tick cooldown)
+        // Chase & Animated Melee Attack (15 tick cooldown) — checked BEFORE NearbyKnockback so hits land reliably!
         LivingEntity target = attackables.isEmpty() ? null : attackables.get(0);
         if (target != null) {
             this.dracula.setTarget(target);
             this.dracula.getLookControl().setLookAt(target, 30.0F, 30.0F);
-            if (this.dracula.isWithinMeleeAttackRange(target) && this.dracula.hasLineOfSight(target)) {
+            boolean inMelee = this.dracula.isWithinMeleeAttackRange(target) || this.dracula.distanceToSqr(target) <= 3.0 * 3.0;
+            if (inMelee && this.dracula.hasLineOfSight(target)) {
                 this.dracula.getNavigation().stop();
                 if (now >= this.meleeCooldownUntil) {
                     this.dracula.swing(InteractionHand.MAIN_HAND);
@@ -470,12 +458,25 @@ public class DraculaAiController {
                     this.dracula.doHurtTarget(target);
                     this.meleeCooldownUntil = now + 15;
                 }
-            } else {
+            } else if (this.dracula.getNavigation().isDone() || now % 4 == 0) {
                 this.dracula.getNavigation().moveTo(target, 1.0D);
             }
         } else {
             this.dracula.setTarget(null);
             tickIdle(attackables, now, 0.4F);
+        }
+
+        // Nearby Knockback (radius 2, strength 0.5)
+        if (now >= this.knockbackCooldownUntil) {
+            List<LivingEntity> close = attackables.stream()
+                .filter(e -> e.distanceToSqr(this.dracula) < 4.0D && this.dracula.hasLineOfSight(e))
+                .toList();
+            if (!close.isEmpty()) {
+                for (LivingEntity e : close) {
+                    e.knockback(0.5D, e.getX() - this.dracula.getX(), e.getZ() - this.dracula.getZ());
+                }
+                this.knockbackCooldownUntil = now + 40;
+            }
         }
     }
 

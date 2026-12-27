@@ -159,25 +159,6 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
 
     private void tickMistForm() {
         if (this.level().isClientSide()) {
-            // Client-side dark crimson mist particles
-            if (this.tickCount % 2 == 0) {
-                for (int i = 0; i < 3; i++) {
-                    double ox = (this.random.nextDouble() - 0.5) * 1.4;
-                    double oy = this.random.nextDouble() * this.getBbHeight();
-                    double oz = (this.random.nextDouble() - 0.5) * 1.4;
-                    this.level().addParticle(
-                        new DustColorTransitionOptions(new Vector3f(0.46F, 0.0F, 0.08F), new Vector3f(0.08F, 0.0F, 0.02F), 2.2F),
-                        this.getX() + ox, this.getY() + oy, this.getZ() + oz, 0, 0.03, 0
-                    );
-                }
-                this.level().addParticle(
-                    ParticleTypes.LARGE_SMOKE,
-                    this.getX() + (this.random.nextDouble() - 0.5) * 0.8,
-                    this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.8,
-                    0, 0.02, 0
-                );
-            }
             return;
         }
         if (this.mistStartTime == -1) {

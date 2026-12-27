@@ -55,6 +55,7 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
+        com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.tickClient();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
@@ -107,6 +108,15 @@ public class ClientEvents {
             && player.level().getBlockState(fluidHit.getBlockPos()).is(com.never_albert.vampirismadditions.registry.ModBlocks.BLOOD.get())
             && player.level().getFluidState(fluidHit.getBlockPos()).isSource()) {
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.DrinkBloodBlockPacket(fluidHit.getBlockPos().asLong()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderLevelStage(net.minecraftforge.client.event.RenderLevelStageEvent event) {
+        if (event.getStage() == net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.renderSubmitted(
+                event.getPoseStack().last().pose(), event.getProjectionMatrix()
+            );
         }
     }
 
@@ -217,6 +227,18 @@ public class ClientEvents {
             event.registerEntityRenderer(
                 com.never_albert.vampirismadditions.registry.ModEntities.BLOOD_PROJECTILE.get(),
                 de.teamlapen.vampirism.client.renderer.entity.DarkBloodProjectileRenderer::new
+            );
+        }
+
+        @SubscribeEvent
+        public static void onRegisterShaders(net.minecraftforge.client.event.RegisterShadersEvent event) throws java.io.IOException {
+            event.registerShader(
+                new net.minecraft.client.renderer.ShaderInstance(
+                    event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "dracula_mist"),
+                    com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION
+                ),
+                com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer::setMistShader
             );
         }
 
