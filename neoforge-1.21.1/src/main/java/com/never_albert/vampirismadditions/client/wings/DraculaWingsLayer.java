@@ -58,7 +58,7 @@ public final class DraculaWingsLayer extends RenderLayer<AbstractClientPlayer, P
         if (style.isWingsReborn()) {
             WingsRebornModel rebornModel = style.isInsectoid() ? this.insectoidModel : this.avianModel;
             rebornModel.setupAnim(data, ageInTicks, partialTick);
-            poseStack.translate(0.0D, -0.22D, 0.0D);
+            poseStack.translate(0.0D, -0.22D, 0.08D);
             rebornModel.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         } else {
             DraculaWingsModel model = (style == WingStyle.DRACULA) ? this.classicModel : this.gothicModel;
