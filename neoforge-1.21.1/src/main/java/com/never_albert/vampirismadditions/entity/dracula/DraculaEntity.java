@@ -55,7 +55,7 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
     private static final int MIST_COOLDOWN = 30 * 20;
     private static final float HEALTH_SCALE_PER_PLAYER = 0.5F;
     private static final double BOSS_BAR_RANGE_SQ = 64.0 * 64.0;
-    private static final byte ANIM_EVENT_BASE = 60;
+    private static final byte ANIM_EVENT_BASE = 90;
 
     private final DraculaAiController aiController = new DraculaAiController(this);
     private final List<Pair<Long, Float>> recentDamage = new ArrayList<>();
