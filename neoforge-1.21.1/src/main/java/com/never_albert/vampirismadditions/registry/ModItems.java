@@ -1,6 +1,7 @@
 package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.item.ColoredVampireCloakItem;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
 import com.never_albert.vampirismadditions.item.WeakVampireFangItem;
@@ -9,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,6 +19,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS =
@@ -52,6 +57,15 @@ public class ModItems {
     public static final DeferredItem<BucketItem> POURABLE_BLOOD_BUCKET = ITEMS.register("pourable_blood_bucket",
         () -> new BucketItem(ModFluids.BLOOD.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    public static final Map<DyeColor, DeferredItem<Item>> COLORED_VAMPIRE_CLOAKS = new EnumMap<>(DyeColor.class);
+
+    static {
+        for (DyeColor color : DyeColor.values()) {
+            COLORED_VAMPIRE_CLOAKS.put(color, ITEMS.register("vampire_cloak_" + color.getName(),
+                () -> new ColoredVampireCloakItem(color)));
+        }
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register("main",
         () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vampirism_additions"))
@@ -66,6 +80,9 @@ public class ModItems {
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(POURABLE_BLOOD_BUCKET.get());
+                for (DeferredItem<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {
+                    output.accept(cloak.get());
+                }
             })
             .build());
 

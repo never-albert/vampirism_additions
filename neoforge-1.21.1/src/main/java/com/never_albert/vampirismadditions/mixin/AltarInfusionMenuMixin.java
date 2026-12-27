@@ -25,9 +25,12 @@ public abstract class AltarInfusionMenuMixin extends ItemCombinerMenu {
     @Inject(method = "getRequirement", at = @At("RETURN"), cancellable = true)
     private void vampirismAdditions$hideLevel15WithoutCloak(CallbackInfoReturnable<Optional<VampireLeveling.AltarInfusionRequirements>> cir) {
         Optional<VampireLeveling.AltarInfusionRequirements> req = cir.getReturnValue();
-        if (req.isPresent() && req.get().targetLevel() == 15
-            && !this.player.getItemBySlot(EquipmentSlot.CHEST).is(ModTags.Items.VAMPIRE_CLOAK)) {
-            cir.setReturnValue(Optional.empty());
+        if (req.isPresent() && req.get().targetLevel() == 15) {
+            net.minecraft.world.item.ItemStack chest = this.player.getItemBySlot(EquipmentSlot.CHEST);
+            if (!chest.is(ModTags.Items.VAMPIRE_CLOAK)
+                && !(chest.getItem() instanceof com.never_albert.vampirismadditions.item.ColoredVampireCloakItem)) {
+                cir.setReturnValue(Optional.empty());
+            }
         }
     }
 }

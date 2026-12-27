@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "vampirism_additions:vampire_cloak_white",
+    "vampirism_additions:vampire_cloak_orange",
+    "vampirism_additions:vampire_cloak_magenta",
+    "vampirism_additions:vampire_cloak_light_blue",
+    "vampirism_additions:vampire_cloak_yellow",
+    "vampirism_additions:vampire_cloak_lime",
+    "vampirism_additions:vampire_cloak_pink",
+    "vampirism_additions:vampire_cloak_gray",
+    "vampirism_additions:vampire_cloak_light_gray",
+    "vampirism_additions:vampire_cloak_cyan",
+    "vampirism_additions:vampire_cloak_purple",
+    "vampirism_additions:vampire_cloak_blue",
+    "vampirism_additions:vampire_cloak_brown",
+    "vampirism_additions:vampire_cloak_green",
+    "vampirism_additions:vampire_cloak_red",
+    "vampirism_additions:vampire_cloak_black"
+  ]
+}

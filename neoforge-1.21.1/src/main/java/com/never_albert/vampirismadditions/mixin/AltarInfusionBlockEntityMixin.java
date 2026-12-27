@@ -70,7 +70,8 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
         }
 
         ItemStack chest = activatingPlayer.getItemBySlot(EquipmentSlot.CHEST);
-        if (!chest.is(ModTags.Items.VAMPIRE_CLOAK)) {
+        if (!chest.is(ModTags.Items.VAMPIRE_CLOAK)
+            && !(chest.getItem() instanceof com.never_albert.vampirismadditions.item.ColoredVampireCloakItem)) {
             cir.setReturnValue(AltarInfusionBlockEntity.Result.WRONGLEVEL);
             return;
         }
