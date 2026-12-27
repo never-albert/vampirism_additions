@@ -20,11 +20,6 @@ public class PureBlood6Item extends Item {
     }
 
     @Override
-    public boolean isFoil(ItemStack stack) {
-        return true;
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.vampirism_additions.pure_blood_5.purity")
             .withStyle(ChatFormatting.DARK_RED));
