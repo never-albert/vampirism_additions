@@ -1,24 +1,36 @@
 package com.never_albert.vampirismadditions.item;
 
+import de.teamlapen.vampirism.api.entity.vampire.IVampire;
+import de.teamlapen.vampirism.core.ModEffects;
+import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
+import de.teamlapen.vampirism.entity.vampire.DrinkBloodContext;
 import de.teamlapen.vampirism.items.VampirismItemBloodFoodItem;
+import de.teamlapen.vampirism.util.Helper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 /**
- * Blood Burger — behaves exactly like Vampirism's Human Heart.
+ * Blood Burger — restores 5 blood to vampires, inflicts Toxicant (Vampirism poison) on humans.
  */
 public class BloodBurgerItem extends VampirismItemBloodFoodItem {
-    public static final int BLOOD_RESTORED = 20;
+    public static final int BLOOD_RESTORED = 5;
+    public static final float BLOOD_SATURATION = 0.8F;
 
     public static final FoodProperties VAMPIRE_FOOD = new FoodProperties.Builder()
         .nutrition(BLOOD_RESTORED)
-        .saturationModifier(1.5F)
+        .saturationModifier(BLOOD_SATURATION)
         .build();
 
     public static final FoodProperties HUMAN_FOOD = new FoodProperties.Builder()
@@ -28,6 +40,26 @@ public class BloodBurgerItem extends VampirismItemBloodFoodItem {
 
     public BloodBurgerItem(Properties properties) {
         super(properties.food(HUMAN_FOOD), VAMPIRE_FOOD);
+    }
+
+    @NotNull
+    @Override
+    public ItemStack finishUsingItem(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity) {
+        if (entity instanceof Player player) {
+            VampirePlayer.getOpt(player).ifPresent(v ->
+                v.drinkBlood(VAMPIRE_FOOD.nutrition(), VAMPIRE_FOOD.saturation(), new DrinkBloodContext(stack)));
+        }
+        if (entity instanceof IVampire vampire) {
+            vampire.drinkBlood(VAMPIRE_FOOD.nutrition(), VAMPIRE_FOOD.saturation(), new DrinkBloodContext(stack));
+            stack.shrink(1);
+        } else {
+            entity.eat(level, stack);
+        }
+        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
+        if (!level.isClientSide && !Helper.isVampire(entity)) {
+            entity.addEffect(new MobEffectInstance(ModEffects.POISON, 20 * 20, 0));
+        }
+        return stack;
     }
 
     @Override
