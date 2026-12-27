@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions;
 import com.mojang.logging.LogUtils;
 import com.never_albert.vampirismadditions.network.ModNetwork;
 import com.never_albert.vampirismadditions.registry.ModActions;
+import com.never_albert.vampirismadditions.registry.ModBlockEntities;
 import com.never_albert.vampirismadditions.registry.ModBlocks;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import com.never_albert.vampirismadditions.registry.ModSkills;
@@ -20,6 +21,7 @@ public class VampirismAdditions {
     public VampirismAdditions(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
         ModBlocks.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);

@@ -1,6 +1,7 @@
 package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.block.BloodAltarBlock;
 import com.never_albert.vampirismadditions.block.ChaliceBlock;
 import com.never_albert.vampirismadditions.block.EndAltarPillarBlock;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +29,14 @@ public class ModBlocks {
         () -> new EndAltarPillarBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE)
             .strength(0.9F)
+            .noOcclusion()));
+
+    public static final RegistryObject<Block> BLOOD_ALTAR = BLOCKS.register("blood_altar",
+        () -> new BloodAltarBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .strength(8.0F, 1200.0F)
+            .sound(SoundType.STONE)
+            .lightLevel(s -> s.getValue(BloodAltarBlock.ACTIVE) ? 12 : 0)
             .noOcclusion()));
 
     public static void register(IEventBus modEventBus) {

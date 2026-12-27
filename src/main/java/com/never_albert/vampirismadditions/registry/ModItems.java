@@ -38,6 +38,9 @@ public class ModItems {
     public static final RegistryObject<Item> END_ALTAR_PILLAR_ITEM = ITEMS.register("end_altar_pillar",
         () -> new BlockItem(ModBlocks.END_ALTAR_PILLAR.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> BLOOD_ALTAR_ITEM = ITEMS.register("blood_altar",
+        () -> new BlockItem(ModBlocks.BLOOD_ALTAR.get(), new Item.Properties().rarity(Rarity.RARE)));
+
     public static final RegistryObject<CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register("main",
         () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.vampirism_additions"))
@@ -48,6 +51,7 @@ public class ModItems {
                 output.accept(PURE_BLOOD_5.get());
                 output.accept(CHALICE_ITEM.get());
                 output.accept(END_ALTAR_PILLAR_ITEM.get());
+                output.accept(BLOOD_ALTAR_ITEM.get());
             })
             .build());
 
