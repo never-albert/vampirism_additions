@@ -79,27 +79,31 @@ public class BatWingsData {
         return wingsRebornFlying;
     }
 
+    public int getTimeFlying() {
+        return timeFlying;
+    }
+
     public void setWingsRebornFlying(boolean flying) {
         this.wingsRebornFlying = flying;
     }
 
     public float getFlyingAmount(float partialTick) {
-        return Mth.clamp(Mth.lerp(partialTick, this.prevTimeFlying, this.timeFlying) / 20.0F, 0.0F, 1.0F);
+        float t = Mth.clamp(Mth.lerp(partialTick, this.prevTimeFlying, this.timeFlying) / 20.0F, 0.0F, 1.0F);
+        return t * t * (3.0F - 2.0F * t);
     }
 
-    public void toggleWingsRebornFlight(Player player) {
-        if (!this.wingStyle.isWingsReborn() || !wingsFunctionalOpen() || !canUseWings(player) || player.isInWater()) {
+    public void setWingsRebornFlight(Player player, boolean next) {
+        if (next && (!this.wingStyle.isWingsReborn() || !wingsFunctionalOpen() || !canUseWings(player) || player.isInWater())) {
             this.wingsRebornFlying = false;
             return;
         }
-        boolean next = !this.wingsRebornFlying;
+        if (this.wingsRebornFlying == next) return;
         this.wingsRebornFlying = next;
         if (next) {
             setWingsState(WingsState.FLYING, player.tickCount);
-            if (player.onGround()) {
+            if (player.isEffectiveAi() && player.onGround()) {
                 Vec3 mot = player.getDeltaMovement();
-                player.setDeltaMovement(mot.x, Math.max(mot.y, 0.45D), mot.z);
-                player.hurtMarked = true;
+                player.setDeltaMovement(mot.x, Math.max(mot.y, 0.42D), mot.z);
             }
             if (!player.level().isClientSide) {
                 player.level().playSound(
@@ -118,6 +122,10 @@ public class BatWingsData {
                 setWingsState(WingsState.OPEN, player.tickCount);
             }
         }
+    }
+
+    public void toggleWingsRebornFlight(Player player) {
+        setWingsRebornFlight(player, !this.wingsRebornFlying);
     }
 
     public int getFlyStartTick() {
@@ -294,16 +302,19 @@ public class BatWingsData {
         if (this.wingStyle.isWingsReborn()) {
             this.prevTimeFlying = this.timeFlying;
             if (this.wingsRebornFlying) {
-                if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater() || (player.onGround() && this.timeFlying >= 20)) {
+                if (!wingsFunctionalOpen() || !canUseWings(player) || player.isInWater()) {
                     this.wingsRebornFlying = false;
                     if (wingsFunctionalOpen()) {
                         setWingsState(WingsState.OPEN, player.tickCount);
                     }
                 } else {
-                    if (this.timeFlying < 20) this.timeFlying++;
+                    if (this.timeFlying < 20) {
+                        this.timeFlying++;
+                    }
                     if (player.isEffectiveAi()) {
                         float speed = (float) Mth.clampedLerp(0.03F, 0.0715F, player.zza);
-                        float elevationBoost = Mth.clamp((90.0F - Math.abs(player.getXRot())) / 45.0F, 0.0F, 1.0F);
+                        float absPitch = Math.abs(player.getXRot());
+                        float elevationBoost = Mth.clamp((90.0F - absPitch) / 45.0F, 0.0F, 1.0F);
                         float pitch = -Mth.DEG_TO_RAD * (player.getXRot() - 30.0F * elevationBoost);
                         float yaw = -Mth.DEG_TO_RAD * player.getYRot() - Mth.PI;
                         float vxz = -Mth.cos(pitch);

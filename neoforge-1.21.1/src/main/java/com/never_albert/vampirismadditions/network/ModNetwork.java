@@ -89,7 +89,7 @@ public class ModNetwork {
     private static void handleToggleWingsFlight(ToggleWingsFlightPacket msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer player)) return;
-            ModAttachments.getBatWings(player).toggleWingsRebornFlight(player);
+            ModAttachments.getBatWings(player).setWingsRebornFlight(player, msg.flying());
             syncToTrackingAndSelf(player);
         });
     }
@@ -147,11 +147,13 @@ public class ModNetwork {
         }
     }
 
-    public record ToggleWingsFlightPacket() implements CustomPacketPayload {
+    public record ToggleWingsFlightPacket(boolean flying) implements CustomPacketPayload {
         public static final Type<ToggleWingsFlightPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "toggle_wings_flight"));
-        public static final StreamCodec<ByteBuf, ToggleWingsFlightPacket> STREAM_CODEC =
-            StreamCodec.unit(new ToggleWingsFlightPacket());
+        public static final StreamCodec<ByteBuf, ToggleWingsFlightPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL, ToggleWingsFlightPacket::flying,
+            ToggleWingsFlightPacket::new
+        );
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

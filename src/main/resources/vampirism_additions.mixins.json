@@ -13,6 +13,7 @@
     "LordCommandMixin",
     "MedChairBlockMixin",
     "PlayableFactionMixin",
+    "PlayerPoseMixin",
     "VampireFangItemMixin",
     "VampireLevelingMixin"
   ],

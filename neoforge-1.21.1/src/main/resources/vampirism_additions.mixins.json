@@ -10,6 +10,7 @@
     "LivingEntityMixin",
     "MedChairBlockMixin",
     "PlayableFactionMixin",
+    "PlayerPoseMixin",
     "VampireFangItemMixin",
     "VampireLevelingMixin"
   ],

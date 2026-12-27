@@ -12,7 +12,7 @@ public enum WingStyle {
     ANGEL(6, "angel", "Wings: Angel", true, false, "textures/entity/wings/angel_wings.png"),
     FIRE(7, "fire", "Wings: Fire", true, false, "textures/entity/wings/fire_wings.png"),
     PARROT(8, "parrot", "Wings: Parrot", true, false, "textures/entity/wings/parrot_wings.png"),
-    SLIME(9, "slime", "Wings: Slime", true, false, "textures/entity/wings/slime_wings.png"),
+    SLIME(9, "slime", "Wings: Slime", true, true, "textures/entity/wings/slime_wings.png"),
     FAIRY(10, "fairy", "Wings: Fairy", true, true, "textures/entity/wings/fairy_wings.png"),
     MONARCH(11, "monarch", "Wings: Monarch Butterfly", true, true, "textures/entity/wings/monarch_butterfly_wings.png"),
     BLUE_BUTTERFLY(12, "blue_butterfly", "Wings: Blue Butterfly", true, true, "textures/entity/wings/blue_butterfly_wings.png");

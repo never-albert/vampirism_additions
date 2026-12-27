@@ -78,8 +78,13 @@ public class ClientEvents {
         while (WINGS_FLY_KEY.consumeClick()) {
             if (mc.screen == null && data.getWingStyle().isWingsReborn() && data.wingsFunctionalOpen() && data.canUseWings(player)) {
                 data.toggleWingsRebornFlight(player);
-                PacketDistributor.sendToServer(new ModNetwork.ToggleWingsFlightPacket());
+                PacketDistributor.sendToServer(new ModNetwork.ToggleWingsFlightPacket(data.isWingsRebornFlying()));
             }
+        }
+
+        if (data.getWingStyle().isWingsReborn() && data.isWingsRebornFlying() && data.getTimeFlying() >= 20 && player.onGround()) {
+            data.setWingsRebornFlight(player, false);
+            PacketDistributor.sendToServer(new ModNetwork.ToggleWingsFlightPacket(false));
         }
 
         if (!data.getWingStyle().isWingsReborn() && jumpPressed && !player.onGround() && !player.isInWater() && data.wingsFunctionalOpen() && data.canUseWings(player)) {

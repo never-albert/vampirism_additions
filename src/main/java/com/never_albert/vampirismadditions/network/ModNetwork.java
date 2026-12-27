@@ -121,15 +121,26 @@ public class ModNetwork {
     }
 
     public static class ToggleWingsFlightPacket {
-        public static void encode(ToggleWingsFlightPacket msg, FriendlyByteBuf buf) {}
-        public static ToggleWingsFlightPacket decode(FriendlyByteBuf buf) { return new ToggleWingsFlightPacket(); }
+        private final boolean flying;
+
+        public ToggleWingsFlightPacket(boolean flying) {
+            this.flying = flying;
+        }
+
+        public static void encode(ToggleWingsFlightPacket msg, FriendlyByteBuf buf) {
+            buf.writeBoolean(msg.flying);
+        }
+
+        public static ToggleWingsFlightPacket decode(FriendlyByteBuf buf) {
+            return new ToggleWingsFlightPacket(buf.readBoolean());
+        }
 
         public static void handle(ToggleWingsFlightPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer player = ctx.get().getSender();
                 if (player == null) return;
                 BatWingsProvider.get(player).ifPresent(data -> {
-                    data.toggleWingsRebornFlight(player);
+                    data.setWingsRebornFlight(player, msg.flying);
                     syncToTrackingAndSelf(player);
                 });
             });
