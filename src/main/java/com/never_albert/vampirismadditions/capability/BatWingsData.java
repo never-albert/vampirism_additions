@@ -4,6 +4,8 @@ import com.never_albert.vampirismadditions.mixin.AnimationStateAccessor;
 import com.never_albert.vampirismadditions.registry.ModSkills;
 import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -183,6 +185,18 @@ public class BatWingsData {
         player.setDeltaMovement(newDeltaMovement);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
+        if (!player.level().isClientSide) {
+            player.level().playSound(
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                SoundEvents.ENDER_DRAGON_FLAP,
+                SoundSource.PLAYERS,
+                0.75F,
+                0.9F + player.getRandom().nextFloat() * 0.2F
+            );
+        }
         if (this.flyAnimationState.isStarted()) {
             ((AnimationStateAccessor) (Object) this.flyAnimationState)
                 .vampirismAdditionsSetAccumulatedTime(this.flyAnimationState.getAccumulatedTime() + 250L);
