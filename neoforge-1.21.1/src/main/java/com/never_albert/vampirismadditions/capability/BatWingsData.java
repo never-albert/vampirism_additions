@@ -103,23 +103,6 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
         this.wingsRebornFlying = next;
         if (next) {
             setWingsState(WingsState.FLYING, player.tickCount);
-            if (player.isEffectiveAi()) {
-                Vec3 look = player.getLookAngle();
-                Vec3 mot = player.getDeltaMovement();
-                if (player.onGround()) {
-                    player.setDeltaMovement(
-                        mot.x + look.x * 0.35D,
-                        Math.max(mot.y, 0.52D),
-                        mot.z + look.z * 0.35D
-                    );
-                } else {
-                    player.setDeltaMovement(
-                        mot.x + look.x * 0.25D,
-                        Math.max(mot.y + 0.25D, 0.28D),
-                        mot.z + look.z * 0.25D
-                    );
-                }
-            }
             if (!player.level().isClientSide) {
                 player.level().playSound(
                     null,
@@ -324,7 +307,7 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
                         this.timeFlying++;
                     }
                     if (player.isEffectiveAi()) {
-                        float speed = (float) Mth.clampedLerp(0.042F, 0.085F, player.zza);
+                        float speed = (float) Mth.clampedLerp(0.03F, 0.0715F, player.zza);
                         float absPitch = Math.abs(player.getXRot());
                         float elevationBoost = Mth.clamp((90.0F - absPitch) / 45.0F, 0.0F, 1.0F);
                         float pitch = -Mth.DEG_TO_RAD * (player.getXRot() - 30.0F * elevationBoost);
@@ -335,14 +318,11 @@ public class BatWingsData implements INBTSerializable<CompoundTag> {
                         float vx = Mth.sin(yaw);
                         Vec3 nextMot = player.getDeltaMovement().add(
                             vx * vxz * speed,
-                            vy * speed + 0.068F * (player.getXRot() > 0.0F ? elevationBoost : 1.0D),
+                            vy * speed + 0.05F * (player.getXRot() > 0.0F ? elevationBoost : 1.0D),
                             vz * vxz * speed
                         );
                         if (nextMot.y < 0.0D) {
                             nextMot = new Vec3(nextMot.x, nextMot.y * 0.9D, nextMot.z);
-                        }
-                        if (nextMot.lengthSqr() > 2.25D) {
-                            nextMot = nextMot.normalize().scale(1.5D);
                         }
                         player.setDeltaMovement(nextMot);
                     }
