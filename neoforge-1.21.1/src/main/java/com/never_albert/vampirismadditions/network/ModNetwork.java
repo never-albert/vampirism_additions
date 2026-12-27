@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -46,7 +46,23 @@ public class ModNetwork {
         registrar.playToServer(SetFaceCustomizationPacket.TYPE, SetFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSetFaceCustomization);
         registrar.playToClient(SyncBatWingsPacket.TYPE, SyncBatWingsPacket.STREAM_CODEC, ModNetwork::handleSyncBatWings);
         registrar.playToClient(SyncFaceCustomizationPacket.TYPE, SyncFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSyncFaceCustomization);
+        registrar.playToClient(SyncBloodMoonPacket.TYPE, SyncBloodMoonPacket.STREAM_CODEC, ModNetwork::handleSyncBloodMoon);
         registrar.playToClient(DraculaEventPacket.TYPE, DraculaEventPacket.STREAM_CODEC, ModNetwork::handleDraculaEvent);
+    }
+
+    public static void sendBloodMoon(ServerPlayer player, boolean active) {
+        PacketDistributor.sendToPlayer(player, new SyncBloodMoonPacket(active));
+    }
+
+    public static void sendBloodMoonToAll(net.minecraft.server.MinecraftServer server, boolean active) {
+        SyncBloodMoonPacket pkt = new SyncBloodMoonPacket(active);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            PacketDistributor.sendToPlayer(player, pkt);
+        }
+    }
+
+    private static void handleSyncBloodMoon(SyncBloodMoonPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.setActive(msg.active()));
     }
 
     public static void sendDraculaEventAdd(ServerPlayer player, java.util.UUID id, float pct, com.never_albert.vampirismadditions.entity.dracula.FightStage stage, boolean invulnerable) {
@@ -347,6 +363,20 @@ public class ModNetwork {
             ByteBufCodecs.BOOL, SyncFaceCustomizationPacket::hideEyes,
             ByteBufCodecs.BOOL, SyncFaceCustomizationPacket::hideFangs,
             SyncFaceCustomizationPacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SyncBloodMoonPacket(boolean active) implements CustomPacketPayload {
+        public static final Type<SyncBloodMoonPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_blood_moon"));
+        public static final StreamCodec<ByteBuf, SyncBloodMoonPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL, SyncBloodMoonPacket::active,
+            SyncBloodMoonPacket::new
         );
 
         @Override

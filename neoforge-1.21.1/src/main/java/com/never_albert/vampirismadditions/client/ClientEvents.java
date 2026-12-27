@@ -60,6 +60,7 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.tickClient();
+        com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.tick();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
@@ -114,13 +115,67 @@ public class ClientEvents {
         }
     }
 
+    private static final ResourceLocation BLOOD_MOON_TEXTURE =
+        ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "textures/environment/bloodmoon.png");
+
+    @SubscribeEvent
+    public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
+        float progress = com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.getProgress((float) event.getPartialTick());
+        if (progress <= 0.001F) return;
+        float targetR = 0.35F;
+        float targetG = 0.03F;
+        float targetB = 0.04F;
+        event.setRed(Mth.lerp(progress * 0.85F, event.getRed(), targetR));
+        event.setGreen(Mth.lerp(progress * 0.85F, event.getGreen(), targetG));
+        event.setBlue(Mth.lerp(progress * 0.85F, event.getBlue(), targetB));
+    }
+
     @SubscribeEvent
     public static void onRenderLevelStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
-        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+        if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) {
+            renderBloodMoonSky(event);
+        } else if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER) {
             com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.renderSubmitted(
                 event.getModelViewMatrix(), event.getProjectionMatrix()
             );
         }
+    }
+
+    private static void renderBloodMoonSky(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !mc.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) return;
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float progress = com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.getProgress(partialTick);
+        if (progress <= 0.01F) return;
+
+        com.mojang.blaze3d.vertex.PoseStack poseStack = event.getPoseStack();
+        poseStack.pushPose();
+        poseStack.mulPose(new org.joml.Matrix4f(event.getModelViewMatrix()));
+        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-90.0F));
+        poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(mc.level.getTimeOfDay(partialTick) * 360.0F));
+
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexShader);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, BLOOD_MOON_TEXTURE);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, progress);
+
+        float size = 20.0F * (1.0F + 0.85F * progress);
+        float y = -100.0F;
+        org.joml.Matrix4f mat = poseStack.last().pose();
+        com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance()
+            .begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX);
+        builder.addVertex(mat, -size, y, size).setUv(0.0F, 1.0F);
+        builder.addVertex(mat, size, y, size).setUv(1.0F, 1.0F);
+        builder.addVertex(mat, size, y, -size).setUv(1.0F, 0.0F);
+        builder.addVertex(mat, -size, y, -size).setUv(0.0F, 0.0F);
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(builder.buildOrThrow());
+
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        poseStack.popPose();
     }
 
     @SubscribeEvent

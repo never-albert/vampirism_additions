@@ -162,6 +162,9 @@ public class CommonEvents {
         com.never_albert.vampirismadditions.compat.JerCompat.register();
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
+            if (serverPlayer.serverLevel().getServer().overworld() != null) {
+                ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
+            }
         }
     }
 
@@ -169,6 +172,7 @@ public class CommonEvents {
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
+            ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
         }
     }
 
@@ -193,6 +197,7 @@ public class CommonEvents {
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
+            ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
         }
     }
 }
