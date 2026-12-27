@@ -21,6 +21,8 @@
   "tooltip.vampirism_additions.weak_vampire_fang.duration": "Turns into a vampire in 35 minutes",
   "item.vampirism_additions.pure_blood_5": "Pure Blood",
   "tooltip.vampirism_additions.pure_blood_5.purity": "Purity: 6/5",
+  "item.vampirism_additions.blood_burger": "Blood Burger",
+  "tooltip.vampirism_additions.blood_burger.blood": "Restores blood: %s",
   "action.vampirism_additions.change_weather": "Change Weather",
   "action.vampirism_additions.change_weather.desc": "Call or banish the rain using blood.",
   "skill.vampirism_additions.change_weather": "Change Weather",

@@ -1,6 +1,7 @@
 package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.item.BloodBurgerItem;
 import com.never_albert.vampirismadditions.item.ColoredVampireCloakItem;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
@@ -37,6 +38,9 @@ public class ModItems {
     public static final DeferredItem<Item> PURE_BLOOD_5 = ITEMS.register("pure_blood_5",
         () -> new PureBlood6Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> BLOOD_BURGER = ITEMS.register("blood_burger",
+        () -> new BloodBurgerItem(new Item.Properties()));
+
     public static final DeferredItem<BlockItem> CHALICE_ITEM = ITEMS.register("chalice",
         () -> new BlockItem(ModBlocks.CHALICE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
@@ -72,6 +76,7 @@ public class ModItems {
                 output.accept(LEECH_SWORD.get());
                 output.accept(WEAK_VAMPIRE_FANG.get());
                 output.accept(PURE_BLOOD_5.get());
+                output.accept(BLOOD_BURGER.get());
                 output.accept(CHALICE_ITEM.get());
                 output.accept(END_ALTAR_PILLAR_ITEM.get());
                 output.accept(BLOOD_ALTAR_ITEM.get());

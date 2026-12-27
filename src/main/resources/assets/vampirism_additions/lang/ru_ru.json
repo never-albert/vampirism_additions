@@ -21,6 +21,8 @@
   "tooltip.vampirism_additions.weak_vampire_fang.duration": "Превращает в вампира за 35 минут",
   "item.vampirism_additions.pure_blood_5": "Чистая кровь",
   "tooltip.vampirism_additions.pure_blood_5.purity": "Чистота: 6/5",
+  "item.vampirism_additions.blood_burger": "Кровавый бургер",
+  "tooltip.vampirism_additions.blood_burger.blood": "Восстанавливает кровь: %s",
   "action.vampirism_additions.change_weather": "Смена погоды",
   "action.vampirism_additions.change_weather.desc": "Вызывает или разгоняет дождь за кровь.",
   "skill.vampirism_additions.change_weather": "Смена погоды",
