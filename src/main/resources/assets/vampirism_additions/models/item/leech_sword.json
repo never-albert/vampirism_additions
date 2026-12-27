@@ -1,7 +1,8 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "vampirism_additions:item/leech_sword_3d_base",
   "textures": {
-    "layer0": "vampirism_additions:item/leech_sword_unused"
+    "0": "vampirism_additions:item/leech_sword_unused_3d",
+    "particle": "vampirism_additions:item/leech_sword_unused_3d"
   },
   "overrides": [
     {

@@ -145,9 +145,22 @@ public class ColoredCandleHolderBlock extends Block {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(LIT)) return;
-        double y = (shape == SHAPE_CHANDELIER) ? pos.getY() + 0.55D : pos.getY() + 0.85D;
+        if (shape == SHAPE_CHANDELIER) {
+            double[][] offsets = {
+                {3.0 / 16.0, 11.75 / 16.0, 3.0 / 16.0},
+                {13.0 / 16.0, 11.75 / 16.0, 3.0 / 16.0},
+                {13.0 / 16.0, 11.75 / 16.0, 13.0 / 16.0},
+                {3.0 / 16.0, 11.75 / 16.0, 13.0 / 16.0}
+            };
+            for (double[] off : offsets) {
+                if (random.nextFloat() < 0.35F) {
+                    level.addParticle(ParticleTypes.SMALL_FLAME, pos.getX() + off[0], pos.getY() + off[1], pos.getZ() + off[2], 0.0D, 0.0D, 0.0D);
+                }
+            }
+            return;
+        }
         if (random.nextFloat() < 0.5F) {
-            level.addParticle(ParticleTypes.SMALL_FLAME, pos.getX() + 0.5D, y, pos.getZ() + 0.5D, 0.0D, 0.0D, 0.0D);
+            level.addParticle(ParticleTypes.SMALL_FLAME, pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D, 0.0D, 0.0D, 0.0D);
         }
     }
 
