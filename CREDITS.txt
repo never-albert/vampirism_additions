@@ -2,9 +2,9 @@ Credits & Licenses
 ==================
 
 1. Vampirism (Teamlapen)
-   - Source code portions/ports (e.g., Dracula's Wings model/animations, classic mechanics):
+   - Source code portions/ports (e.g., Dracula's Wings, Dracula boss, appearance screen & face editor, classic mechanics):
      GNU Lesser General Public License (LGPL) v3.0.
-   - Select textures and models (classic item textures, Dracula's Wings texture, Altar Pillar parent model):
+   - Select textures and models (classic item textures, Dracula's Wings texture, Altar Pillar parent model, Chandelier model, Pure Blood 5 base, GUI sprites):
      Vampirism Asset License v1.0 (permits non-commercial use and remixing in Vampirism addon mods with attribution).
    - Project: https://github.com/Teamlapen/Vampirism
 
@@ -16,3 +16,7 @@ Credits & Licenses
 3. Bloodmoon (Foufakirby)
    - Blood Moon nocturnal event mechanics and buff scaling inspired by/adapted from Bloodmoon:
      MIT License — Copyright (c) Foufakirby.
+
+4. Farmer's Delight (vectorwing)
+   - Blood Burger item texture silhouette and shading inspired by/remixed from Farmer's Delight's hamburger sprite.
+   - Project: https://github.com/vectorwing/FarmersDelight
