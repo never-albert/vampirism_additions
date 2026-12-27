@@ -43,6 +43,29 @@ public class ModNetwork {
         registrar.playToServer(ToggleWingsFlightPacket.TYPE, ToggleWingsFlightPacket.STREAM_CODEC, ModNetwork::handleToggleWingsFlight);
         registrar.playToServer(DrinkBloodBlockPacket.TYPE, DrinkBloodBlockPacket.STREAM_CODEC, ModNetwork::handleDrinkBloodBlock);
         registrar.playToClient(SyncBatWingsPacket.TYPE, SyncBatWingsPacket.STREAM_CODEC, ModNetwork::handleSyncBatWings);
+        registrar.playToClient(DraculaEventPacket.TYPE, DraculaEventPacket.STREAM_CODEC, ModNetwork::handleDraculaEvent);
+    }
+
+    public static void sendDraculaEventAdd(ServerPlayer player, java.util.UUID id, float pct, com.never_albert.vampirismadditions.entity.dracula.FightStage stage, boolean invulnerable) {
+        PacketDistributor.sendToPlayer(player, new DraculaEventPacket(0, id.getMostSignificantBits(), id.getLeastSignificantBits(), pct, stage.ordinal(), invulnerable));
+    }
+
+    public static void sendDraculaEventUpdate(ServerPlayer player, java.util.UUID id, float pct, com.never_albert.vampirismadditions.entity.dracula.FightStage stage, boolean invulnerable) {
+        PacketDistributor.sendToPlayer(player, new DraculaEventPacket(1, id.getMostSignificantBits(), id.getLeastSignificantBits(), pct, stage.ordinal(), invulnerable));
+    }
+
+    public static void sendDraculaEventRemove(ServerPlayer player, java.util.UUID id) {
+        PacketDistributor.sendToPlayer(player, new DraculaEventPacket(2, id.getMostSignificantBits(), id.getLeastSignificantBits(), 0.0F, 0, false));
+    }
+
+    private static void handleDraculaEvent(DraculaEventPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.client.DraculaEventOverlay.handlePacket(
+            msg.op(),
+            new java.util.UUID(msg.idMost(), msg.idLeast()),
+            msg.percentage(),
+            com.never_albert.vampirismadditions.entity.dracula.FightStage.byOrdinal(msg.stageOrdinal()),
+            msg.invulnerable()
+        ));
     }
 
     public static void syncToTrackingAndSelf(ServerPlayer player) {
@@ -223,6 +246,25 @@ public class ModNetwork {
             ByteBufCodecs.VAR_INT, SyncBatWingsPacket::styleOrdinal,
             ByteBufCodecs.BOOL, SyncBatWingsPacket::wingsRebornFlying,
             SyncBatWingsPacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record DraculaEventPacket(int op, long idMost, long idLeast, float percentage, int stageOrdinal, boolean invulnerable) implements CustomPacketPayload {
+        public static final Type<DraculaEventPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "dracula_event"));
+        public static final StreamCodec<ByteBuf, DraculaEventPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, DraculaEventPacket::op,
+            ByteBufCodecs.VAR_LONG, DraculaEventPacket::idMost,
+            ByteBufCodecs.VAR_LONG, DraculaEventPacket::idLeast,
+            ByteBufCodecs.FLOAT, DraculaEventPacket::percentage,
+            ByteBufCodecs.VAR_INT, DraculaEventPacket::stageOrdinal,
+            ByteBufCodecs.BOOL, DraculaEventPacket::invulnerable,
+            DraculaEventPacket::new
         );
 
         @Override

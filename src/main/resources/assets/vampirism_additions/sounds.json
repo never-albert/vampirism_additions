@@ -1,0 +1,83 @@
+{
+  "entity.dracula.ambient": {
+    "sounds": [
+      {
+        "name": "vampirism_additions:dracula/vampire_scream",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.ambient"
+  },
+  "entity.dracula.death": {
+    "sounds": [
+      {
+        "name": "vampirism_additions:dracula/mother_death",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.death"
+  },
+  "entity.dracula.hurt": {
+    "sounds": [
+      { "name": "minecraft:mob/endermen/hit1", "pitch": 0.6 },
+      { "name": "minecraft:mob/endermen/hit2", "pitch": 0.6 },
+      { "name": "minecraft:mob/endermen/hit3", "pitch": 0.6 },
+      { "name": "minecraft:mob/endermen/hit4", "pitch": 0.6 }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.hurt"
+  },
+  "entity.dracula.siphon": {
+    "sounds": [
+      {
+        "name": "vampirism_additions:dracula/beam_enter_player",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.siphon"
+  },
+  "entity.dracula.teleport": {
+    "sounds": [
+      {
+        "name": "vampirism_additions:dracula/teleport1",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.teleport"
+  },
+  "entity.dracula.transform": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/wither/spawn",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.transform"
+  },
+  "entity.dracula.transform_end": {
+    "sounds": [
+      { "name": "minecraft:random/explode1", "pitch": 0.7 },
+      { "name": "minecraft:random/explode2", "pitch": 0.7 },
+      { "name": "minecraft:random/explode3", "pitch": 0.7 },
+      { "name": "minecraft:random/explode4", "pitch": 0.7 }
+    ],
+    "subtitle": "subtitles.vampirism_additions.entity.dracula.transform"
+  },
+  "fx.bat_swarm": {
+    "sounds": [
+      {
+        "name": "vampirism_additions:dracula/bat_swarm"
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.bat_swarm"
+  },
+  "fx.blood_projectile_hit": {
+    "sounds": [
+      {
+        "name": "vampirism_additions:dracula/blood_projectile_hit"
+      }
+    ],
+    "subtitle": "subtitles.vampirism_additions.blood_projectile_hit"
+  }
+}

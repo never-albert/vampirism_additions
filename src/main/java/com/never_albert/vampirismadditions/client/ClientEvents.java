@@ -181,11 +181,48 @@ public class ClientEvents {
                 com.never_albert.vampirismadditions.client.model.ColoredCloakModel.LAYER_LOCATION,
                 com.never_albert.vampirismadditions.client.model.ColoredCloakModel::createLayer
             );
+            event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase1Model.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase1Model::createBodyLayer
+            );
+            event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase2Model.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase2Model::createBodyLayer
+            );
+            event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase3Model.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase3Model::createBodyLayer
+            );
+            event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.dracula.FlyingNeedleModel.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.dracula.FlyingNeedleModel::createBodyLayer
+            );
         }
 
         @SubscribeEvent
         public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.BLOOD_ALTAR.get(), BloodAltarRenderer::new);
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.DRACULA.get(),
+                com.never_albert.vampirismadditions.client.renderer.DraculaRenderer::new
+            );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.FLYING_SWORD.get(),
+                com.never_albert.vampirismadditions.client.renderer.FlyingSwordRenderer::new
+            );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.FLYING_NEEDLE.get(),
+                com.never_albert.vampirismadditions.client.renderer.FlyingNeedleRenderer::new
+            );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.BLOOD_PROJECTILE.get(),
+                de.teamlapen.vampirism.client.renderer.entity.DarkBloodProjectileRenderer::new
+            );
+        }
+
+        @SubscribeEvent
+        public static void onRegisterGuiOverlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
+            event.registerAboveAll("dracula_boss_bar", DraculaEventOverlay::render);
         }
 
         @SubscribeEvent

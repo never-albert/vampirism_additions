@@ -53,6 +53,20 @@ public class ModNetwork {
             DrinkBloodBlockPacket::encode, DrinkBloodBlockPacket::decode, DrinkBloodBlockPacket::handle);
         CHANNEL.registerMessage(id++, SyncBatWingsPacket.class,
             SyncBatWingsPacket::encode, SyncBatWingsPacket::decode, SyncBatWingsPacket::handle);
+        CHANNEL.registerMessage(id++, DraculaEventPacket.class,
+            DraculaEventPacket::encode, DraculaEventPacket::decode, DraculaEventPacket::handle);
+    }
+
+    public static void sendDraculaEventAdd(ServerPlayer player, java.util.UUID id, float pct, com.never_albert.vampirismadditions.entity.dracula.FightStage stage, boolean invulnerable) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DraculaEventPacket(0, id.getMostSignificantBits(), id.getLeastSignificantBits(), pct, stage.ordinal(), invulnerable));
+    }
+
+    public static void sendDraculaEventUpdate(ServerPlayer player, java.util.UUID id, float pct, com.never_albert.vampirismadditions.entity.dracula.FightStage stage, boolean invulnerable) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DraculaEventPacket(1, id.getMostSignificantBits(), id.getLeastSignificantBits(), pct, stage.ordinal(), invulnerable));
+    }
+
+    public static void sendDraculaEventRemove(ServerPlayer player, java.util.UUID id) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DraculaEventPacket(2, id.getMostSignificantBits(), id.getLeastSignificantBits(), 0.0F, 0, false));
     }
 
     public static void syncToTrackingAndSelf(ServerPlayer player) {
@@ -251,6 +265,57 @@ public class ModNetwork {
                     });
                 }
             }));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class DraculaEventPacket {
+        private final int op;
+        private final long idMost;
+        private final long idLeast;
+        private final float percentage;
+        private final int stageOrdinal;
+        private final boolean invulnerable;
+
+        public DraculaEventPacket(int op, long idMost, long idLeast, float percentage, int stageOrdinal, boolean invulnerable) {
+            this.op = op;
+            this.idMost = idMost;
+            this.idLeast = idLeast;
+            this.percentage = percentage;
+            this.stageOrdinal = stageOrdinal;
+            this.invulnerable = invulnerable;
+        }
+
+        public static void encode(DraculaEventPacket msg, FriendlyByteBuf buf) {
+            buf.writeVarInt(msg.op);
+            buf.writeLong(msg.idMost);
+            buf.writeLong(msg.idLeast);
+            buf.writeFloat(msg.percentage);
+            buf.writeVarInt(msg.stageOrdinal);
+            buf.writeBoolean(msg.invulnerable);
+        }
+
+        public static DraculaEventPacket decode(FriendlyByteBuf buf) {
+            return new DraculaEventPacket(
+                buf.readVarInt(),
+                buf.readLong(),
+                buf.readLong(),
+                buf.readFloat(),
+                buf.readVarInt(),
+                buf.readBoolean()
+            );
+        }
+
+        public static void handle(DraculaEventPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.client.DraculaEventOverlay.handlePacket(
+                    msg.op,
+                    new java.util.UUID(msg.idMost, msg.idLeast),
+                    msg.percentage,
+                    com.never_albert.vampirismadditions.entity.dracula.FightStage.byOrdinal(msg.stageOrdinal),
+                    msg.invulnerable
+                )
+            ));
             ctx.get().setPacketHandled(true);
         }
     }

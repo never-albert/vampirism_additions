@@ -6,9 +6,11 @@ import com.never_albert.vampirismadditions.network.ModNetwork;
 import com.never_albert.vampirismadditions.registry.ModActions;
 import com.never_albert.vampirismadditions.registry.ModBlockEntities;
 import com.never_albert.vampirismadditions.registry.ModBlocks;
+import com.never_albert.vampirismadditions.registry.ModEntities;
 import com.never_albert.vampirismadditions.registry.ModFluids;
 import com.never_albert.vampirismadditions.registry.ModItems;
 import com.never_albert.vampirismadditions.registry.ModSkills;
+import com.never_albert.vampirismadditions.registry.ModSounds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +41,8 @@ public class VampirismAdditions {
 
     public VampirismAdditions(FMLJavaModLoadingContext context) {
         IEventBus modEventBus = context.getModEventBus();
+        ModSounds.register(modEventBus);
+        ModEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);

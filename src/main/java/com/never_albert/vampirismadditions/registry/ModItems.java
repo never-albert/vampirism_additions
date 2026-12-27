@@ -52,6 +52,9 @@ public class ModItems {
     public static final RegistryObject<Item> BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM = ITEMS.register("blood_infused_refined_iron_block",
         () -> new BlockItem(ModBlocks.BLOOD_INFUSED_REFINED_IRON_BLOCK.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> DRACULA_SPAWN_EGG = ITEMS.register("dracula_spawn_egg",
+        () -> new net.minecraftforge.common.ForgeSpawnEggItem(ModEntities.DRACULA, 0x1A0005, 0x99001A, new Item.Properties()));
+
     public static final Map<DyeColor, RegistryObject<Item>> COLORED_VAMPIRE_CLOAKS = new EnumMap<>(DyeColor.class);
 
     static {
@@ -74,6 +77,7 @@ public class ModItems {
                 output.accept(BLOOD_ALTAR_ITEM.get());
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
+                output.accept(DRACULA_SPAWN_EGG.get());
                 for (RegistryObject<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {
                     output.accept(cloak.get());
                 }
