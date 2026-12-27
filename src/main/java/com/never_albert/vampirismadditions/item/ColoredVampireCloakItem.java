@@ -25,4 +25,19 @@ public class ColoredVampireCloakItem extends VampireClothingItem {
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, @Nullable String type) {
         return this.armorTexturePath;
     }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel<?> getHumanoidArmorModel(
+                net.minecraft.world.entity.LivingEntity livingEntity,
+                ItemStack itemStack,
+                EquipmentSlot equipmentSlot,
+                net.minecraft.client.model.HumanoidModel<?> original
+            ) {
+                return com.never_albert.vampirismadditions.client.model.ColoredCloakModel.getAdjustedInstance(original, livingEntity);
+            }
+        });
+    }
 }

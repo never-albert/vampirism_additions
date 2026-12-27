@@ -182,6 +182,14 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.ColoredCloakModel.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.ColoredCloakModel::createLayer
+            );
+        }
+
+        @SubscribeEvent
         public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
             event.registerFluidType(new IClientFluidTypeExtensions() {
                 @Override
@@ -194,6 +202,22 @@ public class ClientEvents {
                     return ModFluids.BLOOD_FLOW_TEX;
                 }
             }, ModFluids.BLOOD_TYPE.get());
+
+            net.neoforged.neoforge.client.extensions.common.IClientItemExtensions cloakExt =
+                new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                    @Override
+                    public net.minecraft.client.model.HumanoidModel<?> getHumanoidArmorModel(
+                        net.minecraft.world.entity.LivingEntity livingEntity,
+                        net.minecraft.world.item.ItemStack itemStack,
+                        net.minecraft.world.entity.EquipmentSlot equipmentSlot,
+                        net.minecraft.client.model.HumanoidModel<?> original
+                    ) {
+                        return com.never_albert.vampirismadditions.client.model.ColoredCloakModel.getAdjustedInstance(original, livingEntity);
+                    }
+                };
+            for (var cloak : ModItems.COLORED_VAMPIRE_CLOAKS.values()) {
+                event.registerItem(cloakExt, cloak.get());
+            }
         }
 
         @SubscribeEvent

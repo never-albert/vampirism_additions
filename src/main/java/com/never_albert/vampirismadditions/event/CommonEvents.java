@@ -201,6 +201,23 @@ public class CommonEvents {
         }
     }
 
+    private static final ResourceLocation VAMPIRE_DUNGEON_LOOT =
+        new ResourceLocation("vampirism", "chests/dungeon/vampire_dungeon");
+
+    @SubscribeEvent
+    public static void onLootTableLoad(net.minecraftforge.event.LootTableLoadEvent event) {
+        if (VAMPIRE_DUNGEON_LOOT.equals(event.getName())) {
+            net.minecraft.world.level.storage.loot.LootPool pool = net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                .name("vampirism_additions_leech_sword")
+                .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
+                .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(
+                    com.never_albert.vampirismadditions.registry.ModItems.LEECH_SWORD.get()).setWeight(25))
+                .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(75))
+                .build();
+            event.getTable().addPool(pool);
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {

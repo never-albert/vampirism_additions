@@ -176,6 +176,14 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.ColoredCloakModel.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.ColoredCloakModel::createLayer
+            );
+        }
+
+        @SubscribeEvent
         public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.BLOOD_ALTAR.get(), BloodAltarRenderer::new);
         }
