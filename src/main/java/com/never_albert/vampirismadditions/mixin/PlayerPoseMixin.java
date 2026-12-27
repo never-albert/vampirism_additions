@@ -24,7 +24,7 @@ public abstract class PlayerPoseMixin extends LivingEntity {
     private void vampirismAdditions$wingsRebornPose(CallbackInfo ci) {
         Player self = (Player) (Object) this;
         BatWingsProvider.get(self).ifPresent(data -> {
-            if (data.getWingStyle().isWingsReborn() && data.isWingsRebornFlying() && !self.isPassenger() && !self.isSleeping()) {
+            if (data.getWingStyle().isWingsReborn() && data.isWingsRebornFlying() && data.getTimeFlying() >= 4 && !self.isPassenger() && !self.isSleeping()) {
                 this.setPose(Pose.FALL_FLYING);
             }
         });
