@@ -3,18 +3,24 @@ package com.never_albert.vampirismadditions.registry;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS =
         DeferredRegister.createItems(VampirismAdditions.MOD_ID);
+
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, VampirismAdditions.MOD_ID);
 
     public static final DeferredItem<Item> LEECH_SWORD = ITEMS.register("leech_sword",
         () -> new LeechSwordItem(new Item.Properties()));
@@ -28,19 +34,20 @@ public class ModItems {
     public static final DeferredItem<BlockItem> CHALICE_ITEM = ITEMS.register("chalice",
         () -> new BlockItem(ModBlocks.CHALICE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB = CREATIVE_TABS.register("main",
+        () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.vampirism_additions"))
+            .icon(() -> new ItemStack(LEECH_SWORD.get()))
+            .displayItems((params, output) -> {
+                output.accept(LEECH_SWORD.get());
+                output.accept(WEAK_VAMPIRE_FANG.get());
+                output.accept(PURE_BLOOD_5.get());
+                output.accept(CHALICE_ITEM.get());
+            })
+            .build());
+
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
-        modEventBus.addListener(ModItems::addToCreativeTabs);
-    }
-
-    private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(LEECH_SWORD);
-        } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(WEAK_VAMPIRE_FANG);
-            event.accept(PURE_BLOOD_5);
-        } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(CHALICE_ITEM);
-        }
+        CREATIVE_TABS.register(modEventBus);
     }
 }

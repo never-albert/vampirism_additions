@@ -13,6 +13,7 @@
   "command.vampirism_additions.bloodmoon.status": "Blood Moon: %s | Chance: %s%% | Ratio: %s",
   "command.vampirism_additions.bloodmoon.chance": "Blood Moon chance set to %s%%.",
   "command.vampirism_additions.bloodmoon.ratio": "Blood Moon effects ratio set to %s.",
+  "itemGroup.vampirism_additions": "Vampirism Additions",
   "item.vampirism_additions.leech_sword": "Leech Sword",
   "tooltip.vampirism_additions.leech_sword.blood": "Blood: %s/%s",
   "item.vampirism_additions.weak_vampire_fang": "Weak Vampire Fang",
