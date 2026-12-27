@@ -151,18 +151,18 @@ public class ModernVampireAppearanceScreen extends ModernAppearanceScreen<Player
 
     private TitlesTable buildTitles() {
         List<Component> male = List.of(
-            Component.translatable("text.vampirism.lord_title.vampire.male.1"),
-            Component.translatable("text.vampirism.lord_title.vampire.male.2"),
-            Component.translatable("text.vampirism.lord_title.vampire.male.3"),
-            Component.translatable("text.vampirism.lord_title.vampire.male.4"),
-            Component.translatable("text.vampirism.lord_title.vampire.male.5")
+            Component.translatable("text.vampirism.lord_title.vampire.male1"),
+            Component.translatable("text.vampirism.lord_title.vampire.male2"),
+            Component.translatable("text.vampirism.lord_title.vampire.male3"),
+            Component.translatable("text.vampirism.lord_title.vampire.male4"),
+            Component.translatable("text.vampirism.lord_title.vampire.male5")
         );
         List<Component> female = List.of(
-            Component.translatable("text.vampirism.lord_title.vampire.female.1"),
-            Component.translatable("text.vampirism.lord_title.vampire.female.2"),
-            Component.translatable("text.vampirism.lord_title.vampire.female.3"),
-            Component.translatable("text.vampirism.lord_title.vampire.female.4"),
-            Component.translatable("text.vampirism.lord_title.vampire.female.5")
+            Component.translatable("text.vampirism.lord_title.vampire.female1"),
+            Component.translatable("text.vampirism.lord_title.vampire.female2"),
+            Component.translatable("text.vampirism.lord_title.vampire.female3"),
+            Component.translatable("text.vampirism.lord_title.vampire.female4"),
+            Component.translatable("text.vampirism.lord_title.vampire.female5")
         );
         int level = FactionPlayerHandler.getOpt(this.entity).map(FactionPlayerHandler::getLordLevel).orElse(0);
         return new TitlesTable(male, female, level);

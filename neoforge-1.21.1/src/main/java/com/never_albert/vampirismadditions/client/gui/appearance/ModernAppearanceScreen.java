@@ -4,7 +4,6 @@ import com.never_albert.vampirismadditions.VampirismAdditions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -28,8 +27,11 @@ public abstract class ModernAppearanceScreen<T extends LivingEntity> extends Scr
     protected final T entity;
     @Nullable
     protected final Screen backScreen;
-    protected final GridLayout layout = new GridLayout();
-    private ImageWidget background;
+    protected GridLayout layout = new GridLayout();
+    private int panelX;
+    private int panelY;
+    private int panelW;
+    private int panelH;
 
     protected ModernAppearanceScreen(@NotNull Component title, T entity, @Nullable Screen backScreen) {
         super(title);
@@ -40,12 +42,13 @@ public abstract class ModernAppearanceScreen<T extends LivingEntity> extends Scr
     @Override
     protected void init() {
         this.clearWidgets();
-        this.background = this.layout.addChild(ImageWidget.sprite(0, 0, BACKGROUND), 0, 0);
-        GridLayout outer = this.layout.addChild(new GridLayout(), 0, 0);
-        outer.rowSpacing(10);
+        this.layout = new GridLayout();
 
-        GridLayout inner = outer.addChild(new GridLayout(), 0, 0);
-        inner.addChild(new StringWidget(this.title, this.font), 0, 0, 1, 2,
+        GridLayout inner = this.layout.addChild(new GridLayout(), 0, 0);
+        inner.rowSpacing(4);
+        StringWidget titleWidget = new StringWidget(this.title, this.font);
+        titleWidget.setColor(0x404040);
+        inner.addChild(titleWidget, 0, 0, 1, 2,
             inner.newCellSettings().paddingLeft(8).paddingTop(8));
 
         inner.addChild(createLayout(), 1, 0,
@@ -71,8 +74,12 @@ public abstract class ModernAppearanceScreen<T extends LivingEntity> extends Scr
             .bounds(0, 0, 80, 20).build(), 0, 1, buttons.newCellSettings().alignHorizontallyCenter());
 
         this.layout.arrangeElements();
+        this.panelW = this.layout.getWidth();
+        this.panelH = this.layout.getHeight();
+        this.panelX = (this.width - this.panelW) / 2;
+        this.panelY = (this.height - this.panelH) / 2;
+        FrameLayout.centerInRectangle(this.layout, this.panelX, this.panelY, this.panelW, this.panelH);
         this.layout.visitWidgets(this::addRenderableWidget);
-        fitLayout();
     }
 
     @Override
@@ -80,17 +87,10 @@ public abstract class ModernAppearanceScreen<T extends LivingEntity> extends Scr
         this.init();
     }
 
-    private void fitLayout() {
-        int layoutWidth = this.layout.getWidth();
-        int layoutHeight = this.layout.getHeight();
-        this.background.setWidth(layoutWidth);
-        this.background.setHeight(layoutHeight);
-        FrameLayout.centerInRectangle(this.layout, (this.width - layoutWidth) / 2, (this.height - layoutHeight) / 2, layoutWidth, layoutHeight);
-    }
-
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.blitSprite(BACKGROUND, this.panelX, this.panelY, this.panelW, this.panelH);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderOverlay(graphics, mouseX, mouseY, partialTick);
     }
@@ -117,6 +117,7 @@ public abstract class ModernAppearanceScreen<T extends LivingEntity> extends Scr
     private class EntityPreviewWidget extends AbstractWidget {
         EntityPreviewWidget(int width, int height) {
             super(0, 0, width, height, Component.empty());
+            this.active = false;
         }
 
         @Override
