@@ -176,11 +176,7 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
 
     @Unique
     private static boolean vampirismAdditions$isEndPillarBlock(Block block) {
-        return block == Blocks.END_STONE
-            || block == Blocks.END_STONE_BRICKS
-            || block == Blocks.PURPUR_BLOCK
-            || block == Blocks.PURPUR_PILLAR
-            || block == Blocks.OBSIDIAN;
+        return block == com.never_albert.vampirismadditions.registry.ModBlocks.END_ALTAR_PILLAR.get();
     }
 
     @Unique

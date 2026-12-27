@@ -29,5 +29,6 @@
   "advancement.vampirism_additions.elder.title": "Старейшина",
   "advancement.vampirism_additions.elder.desc": "Древняя кровь помнит то, что забыли смертные",
   "block.vampirism_additions.chalice": "Чаша",
+  "block.vampirism_additions.end_altar_pillar": "Столб алтаря (эндерняковый кирпич)",
   "message.vampirism_additions.chalice.no_blood": "Недостаточно крови, чтобы наполнить чашу."
 }

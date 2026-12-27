@@ -29,5 +29,6 @@
   "advancement.vampirism_additions.elder.title": "Elder",
   "advancement.vampirism_additions.elder.desc": "The ancient blood remembers what mortals forgot",
   "block.vampirism_additions.chalice": "Chalice",
+  "block.vampirism_additions.end_altar_pillar": "Altar Pillar (End Stone Bricks)",
   "message.vampirism_additions.chalice.no_blood": "Not enough blood to fill the chalice."
 }

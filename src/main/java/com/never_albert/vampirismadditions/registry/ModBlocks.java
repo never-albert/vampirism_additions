@@ -2,6 +2,7 @@ package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.block.ChaliceBlock;
+import com.never_albert.vampirismadditions.block.EndAltarPillarBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -21,6 +22,12 @@ public class ModBlocks {
             .strength(2.0F, 6.0F)
             .sound(SoundType.METAL)
             .lightLevel(s -> s.getValue(ChaliceBlock.FILLED) ? 7 : 0)
+            .noOcclusion()));
+
+    public static final RegistryObject<Block> END_ALTAR_PILLAR = BLOCKS.register("end_altar_pillar",
+        () -> new EndAltarPillarBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .strength(0.9F)
             .noOcclusion()));
 
     public static void register(IEventBus modEventBus) {

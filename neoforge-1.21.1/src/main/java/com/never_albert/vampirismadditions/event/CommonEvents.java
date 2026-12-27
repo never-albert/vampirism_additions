@@ -6,8 +6,12 @@ import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.network.ModNetwork;
 import com.never_albert.vampirismadditions.registry.ModAttachments;
 import com.never_albert.vampirismadditions.registry.ModBlocks;
+import de.teamlapen.vampirism.blocks.AltarPillarBlock;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,6 +30,20 @@ public class CommonEvents {
             && state.getValue(ChaliceBlock.FILLED)
             && event.getUseBlock() != TriState.FALSE) {
             event.setUseBlock(TriState.TRUE);
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (state.is(de.teamlapen.vampirism.core.ModBlocks.ALTAR_PILLAR.get())
+            && state.getValue(AltarPillarBlock.TYPE_PROPERTY) == AltarPillarBlock.EnumPillarType.NONE
+            && stack.is(Items.END_STONE_BRICKS)) {
+            if (!event.getLevel().isClientSide) {
+                if (!event.getEntity().getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                event.getLevel().setBlockAndUpdate(event.getPos(), ModBlocks.END_ALTAR_PILLAR.get().defaultBlockState());
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
         }
     }
 
