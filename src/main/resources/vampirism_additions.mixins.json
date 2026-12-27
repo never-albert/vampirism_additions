@@ -20,7 +20,8 @@
   "client": [
     "AltarInfusionScreenMixin",
     "PlayerModelMixin",
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "VampirePlayerHeadLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

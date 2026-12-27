@@ -39,6 +39,7 @@ public final class BloodMoonManager {
             player.sendSystemMessage(msg);
             player.playNotifySound(SoundEvents.WITHER_SPAWN, SoundSource.AMBIENT, 0.5F, 0.7F);
         }
+        com.never_albert.vampirismadditions.network.ModNetwork.sendBloodMoonToAll(level.getServer(), true);
     }
 
     public static void stop(ServerLevel level) {
@@ -51,6 +52,7 @@ public final class BloodMoonManager {
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             player.sendSystemMessage(msg);
         }
+        com.never_albert.vampirismadditions.network.ModNetwork.sendBloodMoonToAll(level.getServer(), false);
     }
 
     /**

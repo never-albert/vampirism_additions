@@ -40,6 +40,10 @@ public class CommonEvents {
             BatWingsProvider provider = new BatWingsProvider();
             event.addCapability(BatWingsProvider.ID, provider);
             event.addListener(provider::invalidate);
+            com.never_albert.vampirismadditions.capability.FaceCustomizationProvider faceProvider =
+                new com.never_albert.vampirismadditions.capability.FaceCustomizationProvider();
+            event.addCapability(com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.KEY, faceProvider);
+            event.addListener(faceProvider::invalidate);
         }
     }
 
@@ -158,6 +162,11 @@ public class CommonEvents {
                 }
             })
         );
+        com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(event.getOriginal()).ifPresent(oldFace ->
+            com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(event.getEntity()).ifPresent(newFace ->
+                newFace.copyFrom(oldFace)
+            )
+        );
         event.getOriginal().invalidateCaps();
     }
 
@@ -191,6 +200,7 @@ public class CommonEvents {
         com.never_albert.vampirismadditions.compat.JerCompat.register();
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
+            ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
         }
     }
 
@@ -198,6 +208,7 @@ public class CommonEvents {
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
+            ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
         }
     }
 
@@ -222,6 +233,7 @@ public class CommonEvents {
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
+            ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
         }
     }
 

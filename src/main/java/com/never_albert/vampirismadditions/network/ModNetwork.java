@@ -31,7 +31,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "main"),
         () -> PROTOCOL_VERSION,
@@ -55,6 +55,29 @@ public class ModNetwork {
             SyncBatWingsPacket::encode, SyncBatWingsPacket::decode, SyncBatWingsPacket::handle);
         CHANNEL.registerMessage(id++, DraculaEventPacket.class,
             DraculaEventPacket::encode, DraculaEventPacket::decode, DraculaEventPacket::handle);
+        CHANNEL.registerMessage(id++, SyncBloodMoonPacket.class,
+            SyncBloodMoonPacket::encode, SyncBloodMoonPacket::decode, SyncBloodMoonPacket::handle);
+        CHANNEL.registerMessage(id++, SetWingStylePacket.class,
+            SetWingStylePacket::encode, SetWingStylePacket::decode, SetWingStylePacket::handle);
+        CHANNEL.registerMessage(id++, SetFaceCustomizationPacket.class,
+            SetFaceCustomizationPacket::encode, SetFaceCustomizationPacket::decode, SetFaceCustomizationPacket::handle);
+        CHANNEL.registerMessage(id++, SyncFaceCustomizationPacket.class,
+            SyncFaceCustomizationPacket::encode, SyncFaceCustomizationPacket::decode, SyncFaceCustomizationPacket::handle);
+    }
+
+    public static void sendBloodMoon(ServerPlayer player, boolean active) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncBloodMoonPacket(active));
+    }
+
+    public static void sendBloodMoonToAll(net.minecraft.server.MinecraftServer server, boolean active) {
+        CHANNEL.send(PacketDistributor.ALL.noArg(), new SyncBloodMoonPacket(active));
+    }
+
+    public static void syncFaceToTrackingAndSelf(ServerPlayer player) {
+        com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(player).ifPresent(face ->
+            CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new SyncFaceCustomizationPacket(player.getId(), face.getEyePosition(), face.getFangPosition(), face.isHideEyes(), face.isHideFangs()))
+        );
     }
 
     public static void sendDraculaEventAdd(ServerPlayer player, java.util.UUID id, float pct, com.never_albert.vampirismadditions.entity.dracula.FightStage stage, boolean invulnerable) {
@@ -80,6 +103,7 @@ public class ModNetwork {
             );
             CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), pkt);
         });
+        syncFaceToTrackingAndSelf(player);
     }
 
     public static void syncTo(ServerPlayer target, ServerPlayer player) {
@@ -93,6 +117,10 @@ public class ModNetwork {
             );
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> target), pkt);
         });
+        com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(player).ifPresent(face ->
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> target),
+                new SyncFaceCustomizationPacket(player.getId(), face.getEyePosition(), face.getFangPosition(), face.isHideEyes(), face.isHideFangs()))
+        );
     }
 
     public static class ToggleBatWingsPacket {
@@ -316,6 +344,97 @@ public class ModNetwork {
                     msg.invulnerable
                 )
             ));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SyncBloodMoonPacket {
+        private final boolean active;
+        public SyncBloodMoonPacket(boolean active) { this.active = active; }
+        public static void encode(SyncBloodMoonPacket msg, FriendlyByteBuf buf) { buf.writeBoolean(msg.active); }
+        public static SyncBloodMoonPacket decode(FriendlyByteBuf buf) { return new SyncBloodMoonPacket(buf.readBoolean()); }
+        public static void handle(SyncBloodMoonPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.setActive(msg.active)
+            ));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SetWingStylePacket {
+        private final int styleOrdinal;
+        public SetWingStylePacket(int styleOrdinal) { this.styleOrdinal = styleOrdinal; }
+        public static void encode(SetWingStylePacket msg, FriendlyByteBuf buf) { buf.writeVarInt(msg.styleOrdinal); }
+        public static SetWingStylePacket decode(FriendlyByteBuf buf) { return new SetWingStylePacket(buf.readVarInt()); }
+        public static void handle(SetWingStylePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer player = ctx.get().getSender();
+                if (player == null) return;
+                WingStyle[] styles = WingStyle.values();
+                if (msg.styleOrdinal < 0 || msg.styleOrdinal >= styles.length) return;
+                BatWingsProvider.get(player).ifPresent(data -> {
+                    data.setWingStyle(styles[msg.styleOrdinal]);
+                    syncToTrackingAndSelf(player);
+                });
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SetFaceCustomizationPacket {
+        private final int eyePosition, fangPosition;
+        private final boolean hideEyes, hideFangs;
+        public SetFaceCustomizationPacket(int eyePosition, int fangPosition, boolean hideEyes, boolean hideFangs) {
+            this.eyePosition = eyePosition; this.fangPosition = fangPosition;
+            this.hideEyes = hideEyes; this.hideFangs = hideFangs;
+        }
+        public static void encode(SetFaceCustomizationPacket msg, FriendlyByteBuf buf) {
+            buf.writeVarInt(msg.eyePosition); buf.writeVarInt(msg.fangPosition);
+            buf.writeBoolean(msg.hideEyes); buf.writeBoolean(msg.hideFangs);
+        }
+        public static SetFaceCustomizationPacket decode(FriendlyByteBuf buf) {
+            return new SetFaceCustomizationPacket(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
+        }
+        public static void handle(SetFaceCustomizationPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer player = ctx.get().getSender();
+                if (player == null) return;
+                com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(player).ifPresent(face -> {
+                    face.setEyePosition(msg.eyePosition); face.setFangPosition(msg.fangPosition);
+                    face.setHideEyes(msg.hideEyes); face.setHideFangs(msg.hideFangs);
+                    syncFaceToTrackingAndSelf(player);
+                });
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SyncFaceCustomizationPacket {
+        private final int entityId, eyePosition, fangPosition;
+        private final boolean hideEyes, hideFangs;
+        public SyncFaceCustomizationPacket(int entityId, int eyePosition, int fangPosition, boolean hideEyes, boolean hideFangs) {
+            this.entityId = entityId; this.eyePosition = eyePosition; this.fangPosition = fangPosition;
+            this.hideEyes = hideEyes; this.hideFangs = hideFangs;
+        }
+        public static void encode(SyncFaceCustomizationPacket msg, FriendlyByteBuf buf) {
+            buf.writeVarInt(msg.entityId); buf.writeVarInt(msg.eyePosition); buf.writeVarInt(msg.fangPosition);
+            buf.writeBoolean(msg.hideEyes); buf.writeBoolean(msg.hideFangs);
+        }
+        public static SyncFaceCustomizationPacket decode(FriendlyByteBuf buf) {
+            return new SyncFaceCustomizationPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
+        }
+        public static void handle(SyncFaceCustomizationPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                var level = Minecraft.getInstance().level;
+                if (level == null) return;
+                Entity entity = level.getEntity(msg.entityId);
+                if (entity instanceof Player target) {
+                    com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(target).ifPresent(face -> {
+                        face.setEyePosition(msg.eyePosition); face.setFangPosition(msg.fangPosition);
+                        face.setHideEyes(msg.hideEyes); face.setHideFangs(msg.hideFangs);
+                    });
+                }
+            }));
             ctx.get().setPacketHandled(true);
         }
     }
