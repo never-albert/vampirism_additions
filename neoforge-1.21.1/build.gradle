@@ -81,6 +81,7 @@ tasks.named('processResources', ProcessResources).configure {
         exclude 'data/vampirism_additions/advancements/**'
         exclude 'data/vampirism_additions/loot_tables/**'
         exclude 'data/vampirism_additions/recipes/**'
+        exclude 'data/vampirism_additions/structures/**'
         exclude 'data/vampirism_additions/vampirismskillnodes/**'
         exclude 'data/vampirism/tags/items/**'
     }
