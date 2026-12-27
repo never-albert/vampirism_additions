@@ -72,11 +72,7 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
         // Require wearing a Vampire Cloak
         ItemStack chest = activatingPlayer.getItemBySlot(EquipmentSlot.CHEST);
         if (!chest.is(ModTags.Items.VAMPIRE_CLOAK)) {
-            if (!activatingPlayer.level().isClientSide) {
-                activatingPlayer.displayClientMessage(
-                    Component.translatable("message.vampirism_additions.altar.cloak_required"), true);
-            }
-            cir.setReturnValue(AltarInfusionBlockEntity.Result.INVMISSING);
+            cir.setReturnValue(AltarInfusionBlockEntity.Result.WRONGLEVEL);
             return;
         }
 

@@ -5,13 +5,16 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AltarInfusionBlockEntityMixin",
+    "AltarInfusionMenuMixin",
     "LivingEntityMixin",
     "MedChairBlockMixin",
     "PlayableFactionMixin",
     "VampireFangItemMixin",
     "VampireLevelingMixin"
   ],
-  "client": [],
+  "client": [
+    "AltarInfusionScreenMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

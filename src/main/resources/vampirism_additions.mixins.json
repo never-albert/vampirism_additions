@@ -6,6 +6,7 @@
   "refmap": "vampirism_additions.refmap.json",
   "mixins": [
     "AltarInfusionBlockEntityMixin",
+    "AltarInfusionMenuMixin",
     "AnimationStateAccessor",
     "LivingEntityMixin",
     "MedChairBlockMixin",
@@ -13,7 +14,9 @@
     "VampireFangItemMixin",
     "VampireLevelingMixin"
   ],
-  "client": [],
+  "client": [
+    "AltarInfusionScreenMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
