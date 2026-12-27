@@ -114,7 +114,7 @@ public class BloodAltarBlockEntity extends BlockEntity {
             if (isVampire) {
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 0, true, false));
                 player.addEffect(new MobEffectInstance(ModEffects.SATURATION.get(), 120, 1, true, false));
-                player.addEffect(new MobEffectInstance(ModEffects.SUNSCREEN.get(), 120, 0, true, false));
+                player.addEffect(new MobEffectInstance(ModEffects.SUNSCREEN.get(), 160, 5, true, false));
             }
         }
     }
