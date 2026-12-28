@@ -101,6 +101,7 @@
   "tooltip.vampirism_additions.power_injection.owner": "Owner: %s",
   "tooltip.vampirism_additions.power_injection.level": "Level: %s",
   "tooltip.vampirism_additions.power_injection.lord_level": "Lord Level: %s",
+  "tooltip.vampirism_additions.power_injection.bloodline": "Bloodline: %s (Rank %s)",
   "tooltip.vampirism_additions.power_injection.skills": "Skills saved: %s",
   "tooltip.vampirism_additions.power_injection.use_hint": "Hold right-click to restore power",
   "message.vampirism_additions.power_injection.no_faction": "You don't belong to any faction.",

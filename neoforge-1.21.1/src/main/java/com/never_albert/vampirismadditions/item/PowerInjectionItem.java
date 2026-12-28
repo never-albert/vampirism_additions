@@ -182,6 +182,8 @@ public class PowerInjectionItem extends Item {
                 });
             }
 
+            com.never_albert.vampirismadditions.compat.BloodlinesCompat.saveBloodline(player, data);
+
             setPowerData(stack, data);
             handler.leaveFaction(false);
 
@@ -238,6 +240,8 @@ public class PowerInjectionItem extends Item {
                 });
             }
 
+            com.never_albert.vampirismadditions.compat.BloodlinesCompat.restoreBloodline(player, data);
+
             setPowerData(stack, null);
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 0.9F);
             player.displayClientMessage(Component.translatable("message.vampirism_additions.power_injection.restored")
@@ -265,6 +269,13 @@ public class PowerInjectionItem extends Item {
         if (lordLevel > 0) {
             tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.lord_level", lordLevel)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        if (data.contains(com.never_albert.vampirismadditions.compat.BloodlinesCompat.TAG_BLOODLINE_ID)) {
+            String blId = data.getString(com.never_albert.vampirismadditions.compat.BloodlinesCompat.TAG_BLOODLINE_ID);
+            String shortName = blId.contains(":") ? blId.substring(blId.indexOf(':') + 1) : blId;
+            int blRank = data.getInt(com.never_albert.vampirismadditions.compat.BloodlinesCompat.TAG_BLOODLINE_RANK);
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.bloodline", shortName, blRank)
+                .withStyle(ChatFormatting.DARK_PURPLE));
         }
         int skillCount = data.getList(TAG_SKILLS, Tag.TAG_STRING).size();
         tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.skills", skillCount)
