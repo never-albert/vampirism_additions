@@ -246,6 +246,28 @@ public class CommonEvents {
         }
     }
 
+    private static boolean isRawMeat(ItemStack stack) {
+        return stack.is(Items.BEEF)
+            || stack.is(Items.PORKCHOP)
+            || stack.is(Items.CHICKEN)
+            || stack.is(Items.MUTTON)
+            || stack.is(Items.RABBIT)
+            || stack.is(Items.COD)
+            || stack.is(Items.SALMON)
+            || stack.is(Items.TROPICAL_FISH);
+    }
+
+    @SubscribeEvent
+    public static void onFinishUsingItem(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!isRawMeat(event.getItem())) return;
+        de.teamlapen.vampirism.entity.player.vampire.VampirePlayer.getOpt(player).ifPresent(vp -> {
+            if (vp.getLevel() > 0 && vp.getBloodStats().needsBlood()) {
+                vp.drinkBlood(1, 0.2F, false, de.teamlapen.vampirism.entity.vampire.DrinkBloodContext.none());
+            }
+        });
+    }
+
     @Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
         @SubscribeEvent
