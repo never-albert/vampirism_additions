@@ -9,6 +9,7 @@ public class BloodMoonData extends SavedData {
     private static final String DATA_NAME = "vampirism_additions_bloodmoon";
 
     private boolean active = false;
+    private boolean pendingNextNight = false;
     private double chance = 15.0D;
     private double effectsRatio = 1.0D;
     private double lootMultiplier = 2.0D;
@@ -27,6 +28,7 @@ public class BloodMoonData extends SavedData {
     public static BloodMoonData load(CompoundTag tag) {
         BloodMoonData data = new BloodMoonData();
         data.active = tag.getBoolean("Active");
+        data.pendingNextNight = tag.getBoolean("PendingNextNight");
         if (tag.contains("Chance")) data.chance = tag.getDouble("Chance");
         if (tag.contains("EffectsRatio")) data.effectsRatio = tag.getDouble("EffectsRatio");
         if (tag.contains("LootMultiplier")) data.lootMultiplier = tag.getDouble("LootMultiplier");
@@ -39,6 +41,7 @@ public class BloodMoonData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.putBoolean("Active", active);
+        tag.putBoolean("PendingNextNight", pendingNextNight);
         tag.putDouble("Chance", chance);
         tag.putDouble("EffectsRatio", effectsRatio);
         tag.putDouble("LootMultiplier", lootMultiplier);
@@ -54,6 +57,15 @@ public class BloodMoonData extends SavedData {
 
     public void setActive(boolean active) {
         this.active = active;
+        setDirty();
+    }
+
+    public boolean isPendingNextNight() {
+        return pendingNextNight;
+    }
+
+    public void setPendingNextNight(boolean pendingNextNight) {
+        this.pendingNextNight = pendingNextNight;
         setDirty();
     }
 

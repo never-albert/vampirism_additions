@@ -54,7 +54,11 @@ public class BloodMoonEvents {
 
         if (isNight && !data.isActive()) {
             long currentDay = Math.floorDiv(overworld.getDayTime(), 24000L);
-            if (data.getLastNightChecked() != currentDay) {
+            if (data.isPendingNextNight()) {
+                data.setPendingNextNight(false);
+                data.setLastNightChecked(currentDay);
+                BloodMoonManager.start(overworld);
+            } else if (data.getLastNightChecked() != currentDay) {
                 data.setLastNightChecked(currentDay);
                 if (overworld.getRandom().nextDouble() * 100.0D < data.getChance()) {
                     BloodMoonManager.start(overworld);

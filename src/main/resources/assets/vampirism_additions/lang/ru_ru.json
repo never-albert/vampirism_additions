@@ -139,5 +139,10 @@
   "skill.vampirism_additions.master_alchemist": "Мастер-алхимик",
   "skill.vampirism_additions.master_alchemist.desc": "Позволяет пропитывать предметы и масла суверенной кровью",
   "skill.vampirism_additions.ultimate_brewer": "Великий зельевар",
-  "skill.vampirism_additions.ultimate_brewer.desc": "Усиливает выпитые положительные зелья (+50% к длительности и +1 к уровню эффекта)"
+  "skill.vampirism_additions.ultimate_brewer.desc": "Усиливает выпитые положительные зелья (+50% к длительности и +1 к уровню эффекта)",
+  "item.vampirism_additions.blood_moon_seal": "Печать кровавой луны",
+  "tooltip.vampirism_additions.blood_moon_seal": "ПКМ — призывает Кровавую луну сразу (если ночь) или на ближайшую ночь",
+  "message.vampirism_additions.blood_moon_seal.scheduled": "Печать вспыхнула алым — Кровавая луна взойдёт ближайшей ночью!",
+  "message.vampirism_additions.blood_moon_seal.already_active": "Кровавая луна уже взошла!",
+  "message.vampirism_additions.blood_moon_seal.already_scheduled": "Кровавая луна уже призвана на ближайшую ночь."
 }

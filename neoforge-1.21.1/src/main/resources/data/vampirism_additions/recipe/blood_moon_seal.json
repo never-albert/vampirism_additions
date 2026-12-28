@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "SPS",
+    " S "
+  ],
+  "key": {
+    "S": { "item": "vampirism:soul_orb_vampire" },
+    "P": [
+      { "item": "vampirism:pure_blood_0" },
+      { "item": "vampirism:pure_blood_1" },
+      { "item": "vampirism:pure_blood_2" },
+      { "item": "vampirism:pure_blood_3" },
+      { "item": "vampirism:pure_blood_4" },
+      { "item": "vampirism_additions:pure_blood_5" }
+    ]
+  },
+  "result": {
+    "id": "vampirism_additions:blood_moon_seal",
+    "count": 1
+  }
+}
