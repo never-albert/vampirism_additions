@@ -57,6 +57,9 @@ public class ModItems {
     public static final RegistryObject<Item> VAMPIRE_SOUL_LANTERN_ITEM = ITEMS.register("vampire_soul_lantern",
         () -> new BlockItem(ModBlocks.VAMPIRE_SOUL_LANTERN.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> BLOOD_HOURGLASS_ITEM = ITEMS.register("blood_hourglass",
+        () -> new BlockItem(ModBlocks.BLOOD_HOURGLASS.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM = ITEMS.register("blood_infused_refined_iron_block",
         () -> new BlockItem(ModBlocks.BLOOD_INFUSED_REFINED_IRON_BLOCK.get(), new Item.Properties()));
 
@@ -86,6 +89,7 @@ public class ModItems {
                 output.accept(END_ALTAR_PILLAR_ITEM.get());
                 output.accept(BLOOD_ALTAR_ITEM.get());
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
+                output.accept(BLOOD_HOURGLASS_ITEM.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(DRACULA_SPAWN_EGG.get());
                 for (RegistryObject<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {

@@ -126,5 +126,6 @@
   "text.vampirism_additions.lord_title.vampire.male.king": "King",
   "text.vampirism_additions.lord_title.vampire.female.king": "Queen",
   "message.vampirism_additions.become_king": "Long live the King!",
-  "message.vampirism_additions.become_queen": "Long live the Queen!"
+  "message.vampirism_additions.become_queen": "Long live the Queen!",
+  "block.vampirism_additions.blood_hourglass": "Blood Hourglass"
 }

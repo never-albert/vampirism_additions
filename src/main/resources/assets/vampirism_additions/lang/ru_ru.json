@@ -126,5 +126,6 @@
   "text.vampirism_additions.lord_title.vampire.male.king": "Король",
   "text.vampirism_additions.lord_title.vampire.female.king": "Королева",
   "message.vampirism_additions.become_king": "Да здравствует Король!",
-  "message.vampirism_additions.become_queen": "Да здравствует Королева!"
+  "message.vampirism_additions.become_queen": "Да здравствует Королева!",
+  "block.vampirism_additions.blood_hourglass": "Кровавые песочные часы"
 }

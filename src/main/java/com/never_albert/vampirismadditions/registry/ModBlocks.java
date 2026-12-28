@@ -2,6 +2,7 @@ package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.block.BloodAltarBlock;
+import com.never_albert.vampirismadditions.block.BloodHourglassBlock;
 import com.never_albert.vampirismadditions.block.ChaliceBlock;
 import com.never_albert.vampirismadditions.block.ColoredCandleHolderBlock;
 import com.never_albert.vampirismadditions.block.EndAltarPillarBlock;
@@ -100,6 +101,13 @@ public class ModBlocks {
             .mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion()
             .lightLevel(s -> s.getValue(ColoredCandleHolderBlock.LIT) ? 15 : 0),
             false, "chandelier", 4, ColoredCandleHolderBlock.chandelierShape()));
+
+    public static final RegistryObject<Block> BLOOD_HOURGLASS = BLOCKS.register("blood_hourglass",
+        () -> new BloodHourglassBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .strength(1.5F, 4.0F)
+            .sound(SoundType.GLASS)
+            .noOcclusion()));
 
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
