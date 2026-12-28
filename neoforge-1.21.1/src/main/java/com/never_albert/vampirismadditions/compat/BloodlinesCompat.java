@@ -76,4 +76,23 @@ public final class BloodlinesCompat {
             // Bloodlines not installed
         } catch (Throwable ignored) {}
     }
+
+    /**
+     * Returns the player's remaining Bloodlines perk/skill points, or null if Bloodlines is not installed.
+     */
+    public static Integer getRemainingSkillPoints(net.minecraft.world.entity.player.Player player) {
+        if (player == null) return null;
+        try {
+            Class<?> mgrCls = Class.forName("com.thedrofdoctoring.bloodlines.capabilities.bloodlines.BloodlineManager");
+            Object mgr = mgrCls.getMethod("get", net.minecraft.world.entity.player.Player.class).invoke(null, player);
+            if (mgr == null) return null;
+            Object skillHandler = mgrCls.getMethod("getSkillHandler").invoke(mgr);
+            if (skillHandler == null) return null;
+            return (Integer) skillHandler.getClass().getMethod("getRemainingSkillPoints").invoke(skillHandler);
+        } catch (ClassNotFoundException ignored) {
+            return null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
 }

@@ -18,6 +18,7 @@
     "AltarInfusionScreenMixin",
     "PlayerModelMixin",
     "PlayerRendererMixin",
+    "SkillsTabScreenMixin",
     "VampirePlayerHeadLayerMixin"
   ],
   "injectors": {
