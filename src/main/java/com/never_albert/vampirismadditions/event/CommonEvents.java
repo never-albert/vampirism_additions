@@ -283,6 +283,72 @@ public class CommonEvents {
         });
     }
 
+    private static final String BARON_MINIONS_SPAWNED_TAG = "va_baron_minions_spawned";
+    private static final String BARON_MINION_TAG = "va_baron_minion";
+    public static final java.util.UUID BARON_MINION_SPEED_UUID =
+        java.util.UUID.fromString("7a4c2d10-8e3b-4f91-9b2a-5c6d8e0f1a2b");
+
+    @SubscribeEvent
+    public static void onEntityJoinLevel(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (!(event.getEntity() instanceof de.teamlapen.vampirism.entity.vampire.VampireBaronEntity baron)) return;
+        if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
+        if (baron.getTags().contains(BARON_MINIONS_SPAWNED_TAG)) return;
+
+        baron.addTag(BARON_MINIONS_SPAWNED_TAG);
+        serverLevel.getServer().execute(() -> {
+            if (!baron.isAlive() || baron.isRemoved()) return;
+            int count = 2 + Math.min(2, Math.max(0, baron.getEntityLevel()));
+            for (int i = 0; i < count; i++) {
+                double angle = (Math.PI * 2.0 * i) / count + baron.getRandom().nextDouble() * 0.5;
+                double dist = 1.5 + baron.getRandom().nextDouble() * 2.0;
+                net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(
+                    baron.getX() + Math.cos(angle) * dist,
+                    baron.getY() + 0.5,
+                    baron.getZ() + Math.sin(angle) * dist
+                );
+                net.minecraft.util.SpawnUtil.trySpawnMob(
+                    de.teamlapen.vampirism.core.ModEntities.VAMPIRE.get(),
+                    net.minecraft.world.entity.MobSpawnType.EVENT,
+                    serverLevel, pos, 5, 3, 2,
+                    net.minecraft.util.SpawnUtil.Strategy.ON_TOP_OF_COLLIDER
+                ).ifPresent(minion -> {
+                    minion.addTag(BARON_MINION_TAG);
+                    minion.setAdvancedLeader(baron);
+                    var speedAttr = minion.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+                    if (speedAttr != null && speedAttr.getModifier(BARON_MINION_SPEED_UUID) == null) {
+                        speedAttr.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                            BARON_MINION_SPEED_UUID, "Baron Minion Speed", 0.38D,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL
+                        ));
+                    }
+                    var hpAttr = minion.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                    if (hpAttr != null) {
+                        hpAttr.setBaseValue(14.0D + baron.getEntityLevel() * 2.0D);
+                        minion.setHealth(minion.getMaxHealth());
+                    }
+                    if (baron.getTarget() != null && baron.getTarget().isAlive()) {
+                        minion.setTarget(baron.getTarget());
+                    }
+                });
+            }
+        });
+    }
+
+    @SubscribeEvent
+    public static void onLivingChangeTarget(net.minecraftforge.event.entity.living.LivingChangeTargetEvent event) {
+        if (!(event.getEntity() instanceof de.teamlapen.vampirism.entity.vampire.VampireBaronEntity baron)) return;
+        net.minecraft.world.entity.LivingEntity target = event.getNewTarget();
+        if (target == null || baron.level().isClientSide()) return;
+        for (de.teamlapen.vampirism.entity.vampire.BasicVampireEntity minion : baron.level().getEntitiesOfClass(
+            de.teamlapen.vampirism.entity.vampire.BasicVampireEntity.class,
+            baron.getBoundingBox().inflate(20.0D),
+            v -> v.isAlive() && v.getTags().contains(BARON_MINION_TAG) && v.getTarget() == null
+        )) {
+            minion.setTarget(target);
+        }
+    }
+
     @Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
         @SubscribeEvent

@@ -232,6 +232,27 @@ public class ClientEvents {
         return Component.translatable(enabled ? "gui.vampirism_additions.wings.on" : "gui.vampirism_additions.wings.off");
     }
 
+    private static boolean isBaronMinion(net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity instanceof de.teamlapen.vampirism.entity.vampire.BasicVampireEntity)) return false;
+        var speedAttr = entity.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        return speedAttr != null && speedAttr.getModifier(com.never_albert.vampirismadditions.event.CommonEvents.BARON_MINION_SPEED_UUID) != null;
+    }
+
+    @SubscribeEvent
+    public static void onRenderLivingPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        if (isBaronMinion(event.getEntity())) {
+            event.getPoseStack().pushPose();
+            event.getPoseStack().scale(0.62F, 0.62F, 0.62F);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderLivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+        if (isBaronMinion(event.getEntity())) {
+            event.getPoseStack().popPose();
+        }
+    }
+
     @Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
         @SubscribeEvent
