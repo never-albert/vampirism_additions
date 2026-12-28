@@ -148,5 +148,9 @@
   "entity.vampirism_additions.ghost": "Ghost",
   "item.vampirism_additions.ghost_spawn_egg": "Ghost Spawn Egg",
   "dialogue.vampirism_additions.hunter_trainer.marshall": "An honor to see you, Marshall! You have long surpassed everything I could teach.",
-  "dialogue.vampirism_additions.hunter_trainer.max_level": "You have already reached the peak of hunter mastery — there is nothing left for me to teach you."
+  "dialogue.vampirism_additions.hunter_trainer.max_level": "You have already reached the peak of hunter mastery — there is nothing left for me to teach you.",
+  "item.vampirism_additions.golden_heart": "Golden Heart",
+  "item.vampirism_additions.enchanted_golden_heart": "Enchanted Golden Heart",
+  "item.vampirism_additions.serum_injection": "Serum Injection",
+  "tooltip.vampirism_additions.serum_injection": "Right-click to inject instantly (25% duration, returns empty syringe)"
 }

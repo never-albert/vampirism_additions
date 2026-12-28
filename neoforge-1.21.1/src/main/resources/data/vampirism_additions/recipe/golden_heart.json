@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:gold_ingot"
+    },
+    "X": {
+      "item": "vampirism:human_heart"
+    }
+  },
+  "result": {
+    "id": "vampirism_additions:golden_heart",
+    "count": 1
+  }
+}

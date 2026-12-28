@@ -272,6 +272,14 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onRegisterItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
+            event.register((stack, tintIndex) -> {
+                if (tintIndex != 0) return -1;
+                return net.minecraft.world.item.alchemy.PotionUtils.getColor(stack);
+            }, ModItems.SERUM_INJECTION.get());
+        }
+
+        @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(TOGGLE_WINGS_KEY);
             event.register(WINGS_FLY_KEY);

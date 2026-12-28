@@ -46,6 +46,15 @@ public class ModItems {
     public static final RegistryObject<Item> BLOOD_BURGER = ITEMS.register("blood_burger",
         () -> new BloodBurgerItem(new Item.Properties()));
 
+    public static final RegistryObject<Item> GOLDEN_HEART = ITEMS.register("golden_heart",
+        () -> new com.never_albert.vampirismadditions.item.GoldenHeartItem(new Item.Properties().rarity(Rarity.RARE), false));
+
+    public static final RegistryObject<Item> ENCHANTED_GOLDEN_HEART = ITEMS.register("enchanted_golden_heart",
+        () -> new com.never_albert.vampirismadditions.item.GoldenHeartItem(new Item.Properties().rarity(Rarity.EPIC), true));
+
+    public static final RegistryObject<Item> SERUM_INJECTION = ITEMS.register("serum_injection",
+        () -> new com.never_albert.vampirismadditions.item.SerumInjectionItem(new Item.Properties()));
+
     public static final RegistryObject<Item> POWER_INJECTION = ITEMS.register("power_injection",
         () -> new PowerInjectionItem(new Item.Properties()));
 
@@ -95,6 +104,20 @@ public class ModItems {
                 output.accept(PURE_BLOOD_5.get());
                 output.accept(SOVEREIGN_BLOOD.get());
                 output.accept(BLOOD_BURGER.get());
+                output.accept(GOLDEN_HEART.get());
+                output.accept(ENCHANTED_GOLDEN_HEART.get());
+                for (var potion : java.util.List.of(
+                    net.minecraft.world.item.alchemy.Potions.HEALING,
+                    net.minecraft.world.item.alchemy.Potions.STRONG_HEALING,
+                    net.minecraft.world.item.alchemy.Potions.REGENERATION,
+                    net.minecraft.world.item.alchemy.Potions.STRENGTH,
+                    net.minecraft.world.item.alchemy.Potions.SWIFTNESS,
+                    net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE,
+                    net.minecraft.world.item.alchemy.Potions.NIGHT_VISION,
+                    net.minecraft.world.item.alchemy.Potions.INVISIBILITY
+                )) {
+                    output.accept(net.minecraft.world.item.alchemy.PotionUtils.setPotion(new ItemStack(SERUM_INJECTION.get()), potion));
+                }
                 output.accept(POWER_INJECTION.get());
                 output.accept(BLOOD_MOON_SEAL.get());
                 output.accept(CHALICE_ITEM.get());

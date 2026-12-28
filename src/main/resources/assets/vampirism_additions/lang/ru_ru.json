@@ -148,5 +148,9 @@
   "entity.vampirism_additions.ghost": "Призрак",
   "item.vampirism_additions.ghost_spawn_egg": "Яйцо призыва призрака",
   "dialogue.vampirism_additions.hunter_trainer.marshall": "Честь видеть вас, Маршал! Вы давно превзошли всё, чему я могу научить.",
-  "dialogue.vampirism_additions.hunter_trainer.max_level": "Ты уже достиг вершины мастерства охотника — мне больше нечему тебя учить."
+  "dialogue.vampirism_additions.hunter_trainer.max_level": "Ты уже достиг вершины мастерства охотника — мне больше нечему тебя учить.",
+  "item.vampirism_additions.golden_heart": "Золотое сердце",
+  "item.vampirism_additions.enchanted_golden_heart": "Зачарованное золотое сердце",
+  "item.vampirism_additions.serum_injection": "Инъекция сыворотки",
+  "tooltip.vampirism_additions.serum_injection": "ПКМ — мгновенное введение зелья (25% длительности, возвращает пустой шприц)"
 }

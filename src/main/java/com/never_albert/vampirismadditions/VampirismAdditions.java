@@ -49,6 +49,7 @@ public class VampirismAdditions {
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModRecipes.register(modEventBus);
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);
         ModKingContent.register(modEventBus);

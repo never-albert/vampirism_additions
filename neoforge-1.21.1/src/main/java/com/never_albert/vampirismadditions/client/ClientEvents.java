@@ -253,6 +253,16 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onRegisterItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+            event.register((stack, tintIndex) -> {
+                if (tintIndex != 0) return -1;
+                var contents = stack.getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                    net.minecraft.world.item.alchemy.PotionContents.EMPTY);
+                return net.minecraft.util.FastColor.ARGB32.opaque(contents.getColor());
+            }, ModItems.SERUM_INJECTION.get());
+        }
+
+        @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(TOGGLE_WINGS_KEY);
             event.register(WINGS_FLY_KEY);

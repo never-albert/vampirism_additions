@@ -232,7 +232,9 @@ public class CommonEvents {
                 .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1.0F))
                 .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(
                     com.never_albert.vampirismadditions.registry.ModItems.LEECH_SWORD.get()).setWeight(25))
-                .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(75))
+                .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(
+                    com.never_albert.vampirismadditions.registry.ModItems.ENCHANTED_GOLDEN_HEART.get()).setWeight(10))
+                .add(net.minecraft.world.level.storage.loot.entries.EmptyLootItem.emptyItem().setWeight(65))
                 .build();
             event.getTable().addPool(pool);
         }
