@@ -64,12 +64,31 @@ public class ModEntities {
             .updateInterval(1)
             .build("blood_projectile"));
 
+    public static final RegistryObject<EntityType<com.never_albert.vampirismadditions.entity.GhostEntity>> GHOST =
+        ENTITY_TYPES.register("ghost", () -> EntityType.Builder.<com.never_albert.vampirismadditions.entity.GhostEntity>of(
+                com.never_albert.vampirismadditions.entity.GhostEntity::new, MobCategory.MONSTER)
+            .sized(0.7F, 1.9F)
+            .clientTrackingRange(8)
+            .build("ghost"));
+
     public static void register(IEventBus modEventBus) {
         ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::onRegisterAttributes);
+        modEventBus.addListener(ModEntities::onRegisterSpawnPlacements);
     }
 
     private static void onRegisterAttributes(EntityAttributeCreationEvent event) {
         event.put(DRACULA.get(), DraculaEntity.createAttributes().build());
+        event.put(GHOST.get(), com.never_albert.vampirismadditions.entity.GhostEntity.createAttributes().build());
+    }
+
+    private static void onRegisterSpawnPlacements(net.minecraftforge.event.entity.SpawnPlacementRegisterEvent event) {
+        event.register(
+            GHOST.get(),
+            net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
+            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            com.never_albert.vampirismadditions.entity.GhostEntity::checkGhostSpawnRules,
+            net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
     }
 }

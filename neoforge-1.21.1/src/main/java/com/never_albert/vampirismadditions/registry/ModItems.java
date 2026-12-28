@@ -73,6 +73,9 @@ public class ModItems {
     public static final DeferredItem<Item> DRACULA_SPAWN_EGG = ITEMS.register("dracula_spawn_egg",
         () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.DRACULA, 0x1A0005, 0x99001A, new Item.Properties()));
 
+    public static final DeferredItem<Item> GHOST_SPAWN_EGG = ITEMS.register("ghost_spawn_egg",
+        () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(ModEntities.GHOST, 0x263544, 0x8EC8D8, new Item.Properties()));
+
     public static final Map<DyeColor, DeferredItem<Item>> COLORED_VAMPIRE_CLOAKS = new EnumMap<>(DyeColor.class);
 
     static {
@@ -101,6 +104,7 @@ public class ModItems {
                 output.accept(BLOOD_HOURGLASS_ITEM.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(DRACULA_SPAWN_EGG.get());
+                output.accept(GHOST_SPAWN_EGG.get());
                 for (DeferredItem<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {
                     output.accept(cloak.get());
                 }

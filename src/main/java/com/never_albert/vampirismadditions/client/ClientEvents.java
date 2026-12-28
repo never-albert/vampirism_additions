@@ -284,6 +284,10 @@ public class ClientEvents {
                 com.never_albert.vampirismadditions.client.model.ColoredCloakModel::createLayer
             );
             event.registerLayerDefinition(
+                com.never_albert.vampirismadditions.client.model.GhostModel.LAYER_LOCATION,
+                com.never_albert.vampirismadditions.client.model.GhostModel::createBodyLayer
+            );
+            event.registerLayerDefinition(
                 com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase1Model.LAYER_LOCATION,
                 com.never_albert.vampirismadditions.client.model.dracula.DraculaPhase1Model::createBodyLayer
             );
@@ -319,6 +323,10 @@ public class ClientEvents {
             event.registerEntityRenderer(
                 com.never_albert.vampirismadditions.registry.ModEntities.BLOOD_PROJECTILE.get(),
                 de.teamlapen.vampirism.client.renderer.entity.DarkBloodProjectileRenderer::new
+            );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.GHOST.get(),
+                com.never_albert.vampirismadditions.client.renderer.GhostRenderer::new
             );
         }
 

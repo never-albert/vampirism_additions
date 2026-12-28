@@ -144,5 +144,7 @@
   "tooltip.vampirism_additions.blood_moon_seal": "ПКМ — призывает Кровавую луну сразу (если ночь) или на ближайшую ночь",
   "message.vampirism_additions.blood_moon_seal.scheduled": "Печать вспыхнула алым — Кровавая луна взойдёт ближайшей ночью!",
   "message.vampirism_additions.blood_moon_seal.already_active": "Кровавая луна уже взошла!",
-  "message.vampirism_additions.blood_moon_seal.already_scheduled": "Кровавая луна уже призвана на ближайшую ночь."
+  "message.vampirism_additions.blood_moon_seal.already_scheduled": "Кровавая луна уже призвана на ближайшую ночь.",
+  "entity.vampirism_additions.ghost": "Призрак",
+  "item.vampirism_additions.ghost_spawn_egg": "Яйцо призыва призрака"
 }

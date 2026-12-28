@@ -144,5 +144,7 @@
   "tooltip.vampirism_additions.blood_moon_seal": "Right-click to summon a Blood Moon immediately at night, or schedule it for the upcoming night",
   "message.vampirism_additions.blood_moon_seal.scheduled": "The seal burns crimson — a Blood Moon will rise on the upcoming night!",
   "message.vampirism_additions.blood_moon_seal.already_active": "A Blood Moon is already rising!",
-  "message.vampirism_additions.blood_moon_seal.already_scheduled": "A Blood Moon is already summoned for the upcoming night."
+  "message.vampirism_additions.blood_moon_seal.already_scheduled": "A Blood Moon is already summoned for the upcoming night.",
+  "entity.vampirism_additions.ghost": "Ghost",
+  "item.vampirism_additions.ghost_spawn_egg": "Ghost Spawn Egg"
 }
