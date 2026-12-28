@@ -101,7 +101,7 @@
   "tooltip.vampirism_additions.power_injection.owner": "Владелец: %s",
   "tooltip.vampirism_additions.power_injection.level": "Уровень: %s",
   "tooltip.vampirism_additions.power_injection.lord_level": "Уровень лорда: %s",
-  "tooltip.vampirism_additions.power_injection.bloodline": "Родословная: %s (ранг %s)",
+  "tooltip.vampirism_additions.power_injection.bloodline": "%s (ранг %s)",
   "tooltip.vampirism_additions.power_injection.age_rank": "Ранг возраста: %s",
   "tooltip.vampirism_additions.power_injection.skills": "Навыков сохранено: %s",
   "tooltip.vampirism_additions.power_injection.use_hint": "Зажмите ПКМ, чтобы вернуть силу",

@@ -276,7 +276,8 @@ public class PowerInjectionItem extends Item {
             String blId = data.getString(com.never_albert.vampirismadditions.compat.BloodlinesCompat.TAG_BLOODLINE_ID);
             String shortName = blId.contains(":") ? blId.substring(blId.indexOf(':') + 1) : blId;
             int blRank = data.getInt(com.never_albert.vampirismadditions.compat.BloodlinesCompat.TAG_BLOODLINE_RANK);
-            tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.bloodline", shortName, blRank)
+            Component blName = Component.translatableWithFallback("skill.bloodlines." + shortName, shortName);
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.bloodline", blName, blRank)
                 .withStyle(ChatFormatting.DARK_PURPLE));
         }
         if (data.contains(com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.TAG_AGE_RANK)) {
