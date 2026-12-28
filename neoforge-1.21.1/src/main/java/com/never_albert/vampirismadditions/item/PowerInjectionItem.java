@@ -183,6 +183,7 @@ public class PowerInjectionItem extends Item {
             }
 
             com.never_albert.vampirismadditions.compat.BloodlinesCompat.saveBloodline(player, data);
+            com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.saveAge(player, data);
 
             setPowerData(stack, data);
             handler.leaveFaction(false);
@@ -241,6 +242,7 @@ public class PowerInjectionItem extends Item {
             }
 
             com.never_albert.vampirismadditions.compat.BloodlinesCompat.restoreBloodline(player, data);
+            com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.restoreAge(player, data);
 
             setPowerData(stack, null);
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 0.9F);
@@ -276,6 +278,11 @@ public class PowerInjectionItem extends Item {
             int blRank = data.getInt(com.never_albert.vampirismadditions.compat.BloodlinesCompat.TAG_BLOODLINE_RANK);
             tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.bloodline", shortName, blRank)
                 .withStyle(ChatFormatting.DARK_PURPLE));
+        }
+        if (data.contains(com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.TAG_AGE_RANK)) {
+            int ageRank = data.getInt(com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.TAG_AGE_RANK);
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.age_rank", ageRank)
+                .withStyle(ChatFormatting.DARK_AQUA));
         }
         int skillCount = data.getList(TAG_SKILLS, Tag.TAG_STRING).size();
         tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.skills", skillCount)
