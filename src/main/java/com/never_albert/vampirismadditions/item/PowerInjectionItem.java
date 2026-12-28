@@ -171,7 +171,7 @@ public class PowerInjectionItem extends Item {
             }
 
             setPowerData(stack, data);
-            handler.leaveFaction(true);
+            handler.leaveFaction(false);
 
             level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL_DRAGONBREATH, SoundSource.PLAYERS, 1.0F, 0.85F);
             player.displayClientMessage(Component.translatable("message.vampirism_additions.power_injection.extracted")
