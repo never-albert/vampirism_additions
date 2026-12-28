@@ -119,8 +119,17 @@ public class DraculaAiController {
 
     public void recordHurtBy(ServerLevel level, LivingEntity attacker) {
         if (attacker == this.dracula) return;
+        long now = level.getGameTime();
         this.aggressors.add(attacker.getUUID());
-        this.hurtByTimes.put(attacker.getUUID(), level.getGameTime());
+        this.hurtByTimes.put(attacker.getUUID(), now);
+        // Regeneration channel can be interrupted by attacking Dracula
+        if (this.activeAction == ActiveAction.REGENERATION) {
+            this.activeAction = ActiveAction.NONE;
+            this.actionTicks = 0;
+            this.regenerationCooldownUntil = now + 30 * 20;
+            this.actionCooldownUntil = now + CROSS_ACTION_COOLDOWN;
+            level.sendParticles(ParticleTypes.SMOKE, this.dracula.getX(), this.dracula.getY() + 1.4, this.dracula.getZ(), 12, 0.4, 0.5, 0.4, 0.04);
+        }
     }
 
     public void stopAll(ServerLevel level) {
@@ -218,8 +227,9 @@ public class DraculaAiController {
     private void tickPhase1(ServerLevel level, List<LivingEntity> attackables, long now) {
         tickIdle(attackables, now, 0.3F);
         if (now >= this.actionCooldownUntil && now >= this.summonProtectorCooldownUntil) {
+            int maxSummons = MAX_SUMMONS + 2 * (this.dracula.getFightScalePlayers() - 1);
             int aliveSummons = countAliveSummons(level);
-            if (aliveSummons < MAX_SUMMONS * 0.7) {
+            if (aliveSummons < maxSummons * 0.7) {
                 performSummonProtectors(level);
                 this.summonProtectorCooldownUntil = now + 20 * 10;
                 this.actionCooldownUntil = now + CROSS_ACTION_COOLDOWN;
@@ -296,7 +306,7 @@ public class DraculaAiController {
         List<LivingEntity> veryClose = attackables.stream()
             .filter(e -> e.distanceToSqr(this.dracula) < 16.0D)
             .toList();
-        if (!veryClose.isEmpty() && veryClose.get(0).distanceToSqr(this.dracula) < 4.0D) {
+        if (veryClose.size() >= 2) {
             if (this.surroundedSince == -1) {
                 this.surroundedSince = now;
             }
@@ -316,7 +326,7 @@ public class DraculaAiController {
         if (now >= this.knockbackCooldownUntil && !veryClose.isEmpty()) {
             for (LivingEntity e : veryClose) {
                 if (this.dracula.hasLineOfSight(e)) {
-                    e.knockback(1.2D, e.getX() - this.dracula.getX(), e.getZ() - this.dracula.getZ());
+                    e.knockback(1.2D, this.dracula.getX() - e.getX(), this.dracula.getZ() - e.getZ());
                 }
             }
             this.knockbackCooldownUntil = now + 40;
@@ -349,7 +359,7 @@ public class DraculaAiController {
     private void performSurroundedEscape(ServerLevel level, List<LivingEntity> entities, long now) {
         double avgX = 0, avgY = 0, avgZ = 0;
         for (LivingEntity e : entities) {
-            e.knockback(1.5D, e.getX() - this.dracula.getX(), e.getZ() - this.dracula.getZ());
+            e.knockback(1.5D, this.dracula.getX() - e.getX(), this.dracula.getZ() - e.getZ());
             e.addEffect(new MobEffectInstance(ModEffects.FREEZE, 40, 1));
             avgX += e.getX();
             avgY += e.getY();
@@ -361,6 +371,8 @@ public class DraculaAiController {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, this.dracula.getX(), this.dracula.getY() + 1.0, this.dracula.getZ(), 20, 0.5, 1.0, 0.5, 0.02);
             level.playSound(null, this.dracula.blockPosition(), ModSounds.DRACULA_TELEPORT.get(), SoundSource.HOSTILE, 1.5F, 1.0F);
             this.dracula.teleportTo(safePos.x, safePos.y, safePos.z);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, safePos.x, safePos.y + 1.0, safePos.z, 20, 0.5, 1.0, 0.5, 0.02);
+            level.playSound(null, this.dracula.blockPosition(), ModSounds.DRACULA_TELEPORT.get(), SoundSource.HOSTILE, 1.5F, 1.0F);
         }
         this.surroundedSince = -1;
         this.surroundedCooldownUntil = now + 20 * 10;
@@ -397,7 +409,7 @@ public class DraculaAiController {
                 if (now >= this.backstabCooldownUntil) {
                     LivingEntity target = findBackstabTarget(level);
                     if (target != null) {
-                        startBackstab(target);
+                        startBackstab(level, target);
                         yield true;
                     }
                 }
@@ -424,10 +436,10 @@ public class DraculaAiController {
     // ==================== PHASE 3 (RAGED & MIST) ====================
 
     private void tickMist(List<LivingEntity> attackables) {
-        if (!attackables.isEmpty()) {
+        if (!attackables.isEmpty() && (this.dracula.getNavigation().isDone() || this.dracula.tickCount % 10 == 0)) {
             Vec3 safePos = DefaultRandomPos.getPosAway(this.dracula, 16, 7, attackables.get(0).position());
-            if (safePos != null && this.dracula.getNavigation().isDone()) {
-                this.dracula.getNavigation().moveTo(safePos.x, safePos.y, safePos.z, 0.6D);
+            if (safePos != null) {
+                this.dracula.getNavigation().moveTo(safePos.x, safePos.y, safePos.z, 0.7D);
             }
         }
     }
@@ -473,7 +485,7 @@ public class DraculaAiController {
                 .toList();
             if (!close.isEmpty()) {
                 for (LivingEntity e : close) {
-                    e.knockback(0.5D, e.getX() - this.dracula.getX(), e.getZ() - this.dracula.getZ());
+                    e.knockback(0.5D, this.dracula.getX() - e.getX(), this.dracula.getZ() - e.getZ());
                 }
                 this.knockbackCooldownUntil = now + 40;
             }
@@ -534,9 +546,9 @@ public class DraculaAiController {
         switch (this.activeAction) {
             case FLYING_SWORD -> tickFlyingSword(level, attackables, now);
             case FLYING_NEEDLE -> tickFlyingNeedle(level, attackables, now);
-            case BACKSTAB -> tickBackstab(now);
-            case REGENERATION -> tickRegeneration(now);
-            case BLOOD_PROJECTILES -> tickBloodProjectiles(level, now);
+            case BACKSTAB -> tickBackstab(level, now);
+            case REGENERATION -> tickRegeneration(level, now);
+            case BLOOD_PROJECTILES -> tickBloodProjectiles(level, attackables, now);
             case BLOOD_SIPHON -> tickBloodSiphon(level, now);
             default -> this.activeAction = ActiveAction.NONE;
         }
@@ -708,20 +720,32 @@ public class DraculaAiController {
         return null;
     }
 
-    private void startBackstab(LivingEntity target) {
+    private void startBackstab(ServerLevel level, LivingEntity target) {
         this.activeAction = ActiveAction.BACKSTAB;
         this.actionTicks = 0;
         this.backstabOrigin = this.dracula.position();
-        Vec3 behind = target.position().add(target.getLookAngle().scale(-1.5));
-        this.dracula.teleportTo(behind.x, behind.y, behind.z);
+        Vec3 lookFlat = new Vec3(target.getLookAngle().x, 0.0, target.getLookAngle().z);
+        Vec3 preferred = lookFlat.lengthSqr() > 1.0E-4
+            ? target.position().add(lookFlat.normalize().scale(-1.5))
+            : target.position().add(target.getLookAngle().scale(-1.5));
+        Vec3 safeDest = findDashDestination(level, preferred, target.position());
+
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, this.dracula.getX(), this.dracula.getY() + 1.0, this.dracula.getZ(), 12, 0.3, 0.8, 0.3, 0.02);
+        level.playSound(null, this.dracula.blockPosition(), ModSounds.DRACULA_TELEPORT.get(), SoundSource.HOSTILE, 1.2F, 1.1F);
+        this.dracula.teleportTo(safeDest.x, safeDest.y, safeDest.z);
+        this.dracula.lookAt(target, 360.0F, 360.0F);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, safeDest.x, safeDest.y + 1.0, safeDest.z, 12, 0.3, 0.8, 0.3, 0.02);
         this.dracula.doHurtTarget(target);
         this.dracula.swing(InteractionHand.MAIN_HAND);
     }
 
-    private void tickBackstab(long now) {
+    private void tickBackstab(ServerLevel level, long now) {
         if (this.actionTicks >= 20) {
             if (this.backstabOrigin != null) {
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, this.dracula.getX(), this.dracula.getY() + 1.0, this.dracula.getZ(), 12, 0.3, 0.8, 0.3, 0.02);
+                level.playSound(null, this.dracula.blockPosition(), ModSounds.DRACULA_TELEPORT.get(), SoundSource.HOSTILE, 1.2F, 1.1F);
                 this.dracula.teleportTo(this.backstabOrigin.x, this.backstabOrigin.y, this.backstabOrigin.z);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, this.backstabOrigin.x, this.backstabOrigin.y + 1.0, this.backstabOrigin.z, 12, 0.3, 0.8, 0.3, 0.02);
             }
             this.backstabOrigin = null;
             this.activeAction = ActiveAction.NONE;
@@ -780,9 +804,13 @@ public class DraculaAiController {
         return fallback;
     }
 
-    // --- Regeneration ---
-    private void tickRegeneration(long now) {
+    // --- Regeneration (interruptible by damage) ---
+    private void tickRegeneration(ServerLevel level, long now) {
+        this.dracula.getNavigation().stop();
         this.dracula.heal(this.dracula.getMaxHealth() * 0.2F / 200.0F);
+        if (this.actionTicks % 10 == 0) {
+            level.sendParticles(ParticleTypes.HEART, this.dracula.getX(), this.dracula.getY() + 2.2, this.dracula.getZ(), 2, 0.5, 0.3, 0.5, 0.02);
+        }
         if (this.actionTicks >= 200) {
             this.activeAction = ActiveAction.NONE;
             this.regenerationCooldownUntil = now + 60 * 20;
@@ -799,7 +827,7 @@ public class DraculaAiController {
         this.dracula.getNavigation().stop();
     }
 
-    private void tickBloodProjectiles(ServerLevel level, long now) {
+    private void tickBloodProjectiles(ServerLevel level, List<LivingEntity> attackables, long now) {
         this.dracula.getNavigation().stop();
         if (this.actionTicks <= 100 && this.actionTicks % 10 == 0) {
             double angle = (this.actionTicks / 10.0) * (Math.PI * 2.0 / 10.0);
@@ -815,10 +843,17 @@ public class DraculaAiController {
             this.spawnedProjectiles.add(projectile);
         }
         if (this.actionTicks == 100) {
+            double yAdjust = 0.0;
+            if (!attackables.isEmpty()) {
+                LivingEntity nearest = attackables.get(0);
+                double dist = Math.max(4.0, Math.sqrt(nearest.distanceToSqr(this.dracula)));
+                yAdjust = Mth.clamp((nearest.getY() + nearest.getBbHeight() * 0.5 - (this.dracula.getY() + 1.5)) / dist, -0.35, 0.35);
+            }
             for (BloodProjectileEntity projectile : this.spawnedProjectiles) {
                 if (projectile.isAlive()) {
-                    Vec3 direction = projectile.position().subtract(this.dracula.position().add(0, 1.5, 0)).normalize();
-                    projectile.setDeltaMovement(direction.scale(0.5));
+                    Vec3 radial = projectile.position().subtract(this.dracula.position().add(0, 1.5, 0)).normalize();
+                    Vec3 direction = new Vec3(radial.x, radial.y + yAdjust, radial.z).normalize();
+                    projectile.setDeltaMovement(direction.scale(0.55));
                     projectile.setMotionFactor(1.0F);
                 }
             }

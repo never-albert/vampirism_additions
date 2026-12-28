@@ -7,6 +7,7 @@ import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.entity.IEntityLeader;
 import de.teamlapen.vampirism.api.entity.factions.IFaction;
 import de.teamlapen.vampirism.api.entity.factions.IFactionEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -33,9 +35,12 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -195,13 +200,38 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             return true;
         }
         if (damageSource.is(DamageTypeTags.IS_PROJECTILE) && (state == DraculaState.PASSIVE || state == DraculaState.DEFAULT)) {
-            if (damageSource.getDirectEntity() instanceof AbstractArrow arrow) {
-                arrow.setDeltaMovement(arrow.getDeltaMovement().scale(-1.0));
-                arrow.setYRot(arrow.getYRot() + 180.0F);
+            if (damageSource.getDirectEntity() instanceof Projectile projectile && !this.level().isClientSide()) {
+                this.reflectProjectile(projectile);
             }
             return true;
         }
         return false;
+    }
+
+    private void reflectProjectile(Projectile projectile) {
+        Entity originalOwner = projectile.getOwner();
+        Vec3 motion = projectile.getDeltaMovement();
+        double speed = Math.max(1.25D, motion.length());
+        Vec3 reflected;
+        if (originalOwner != null && originalOwner != this && originalOwner.isAlive()) {
+            Vec3 toShooter = originalOwner.getEyePosition().subtract(projectile.position());
+            reflected = toShooter.lengthSqr() > 1.0E-4 ? toShooter.normalize().scale(speed) : motion.scale(-1.0);
+        } else {
+            reflected = motion.scale(-1.0);
+        }
+        projectile.setOwner(this);
+        projectile.setDeltaMovement(reflected);
+        projectile.hurtMarked = true;
+        if (reflected.lengthSqr() > 1.0E-6) {
+            projectile.setYRot((float) (Mth.atan2(reflected.x, reflected.z) * (180.0 / Math.PI)));
+            projectile.setXRot((float) (Mth.atan2(reflected.y, reflected.horizontalDistance()) * (180.0 / Math.PI)));
+            projectile.yRotO = projectile.getYRot();
+            projectile.xRotO = projectile.getXRot();
+        }
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.CRIT, projectile.getX(), projectile.getY(), projectile.getZ(), 6, 0.2, 0.2, 0.2, 0.1);
+        }
+        this.level().playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.9F, 1.3F);
     }
 
     @Override
@@ -542,7 +572,7 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 1.0, this.getZ(), 4, 0.5, 0.5, 0.5, 0.0);
             for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(10.0))) {
                 if (entity != this) {
-                    entity.knockback(1.0, entity.getX() - this.getX(), entity.getZ() - this.getZ());
+                    entity.knockback(1.0, this.getX() - entity.getX(), this.getZ() - entity.getZ());
                 }
             }
         }
@@ -556,16 +586,62 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             default -> DraculaState.TRANSFORMING_TO_RAGED;
         };
 
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.aiController.stopAll(serverLevel);
+            this.teleportForTransformation(serverLevel);
+        }
         this.setTransformationStart(this.level().getGameTime());
         this.setState(nextStage);
         this.updateAttributes(this.getStage());
-        if (this.level() instanceof ServerLevel serverLevel) {
-            this.aiController.stopAll(serverLevel);
-            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0, this.getZ(), 30, 0.5, 1.0, 0.5, 0.02);
-        }
         this.level().playSound(null, this.blockPosition(), ModSounds.DRACULA_TRANSFORM.get(), SoundSource.HOSTILE, 2.0F, 1.0F);
         this.broadcastBossMessage(Component.translatable("message.vampirism_additions.dracula.transformation"));
         this.syncBossBar(true);
+    }
+
+    private void teleportForTransformation(ServerLevel serverLevel) {
+        Vec3 origin = this.position();
+        ServerPlayer nearest = serverLevel.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(32.0D),
+            p -> p.isAlive() && !p.isCreative() && !p.isSpectator())
+            .stream().min((a, b) -> Double.compare(a.distanceToSqr(this), b.distanceToSqr(this))).orElse(null);
+
+        Vec3 dest = null;
+        if (nearest != null) {
+            for (int i = 0; i < 6; i++) {
+                Vec3 candidate = DefaultRandomPos.getPosAway(this, 16, 6, nearest.position());
+                if (candidate != null && candidate.distanceToSqr(origin) >= 36.0D) {
+                    dest = candidate;
+                    break;
+                }
+            }
+        }
+        if (dest == null) {
+            for (int i = 0; i < 10; i++) {
+                double angle = this.random.nextDouble() * Math.PI * 2.0;
+                double dist = 8.0D + this.random.nextDouble() * 8.0D;
+                BlockPos.MutableBlockPos pos = BlockPos.containing(origin.x + Math.cos(angle) * dist, origin.y, origin.z + Math.sin(angle) * dist).mutable();
+                for (int dy = 0; dy < 6 && serverLevel.noCollision(this, this.getBoundingBox().move(Vec3.atBottomCenterOf(pos.below()).subtract(origin))); dy++) {
+                    pos.move(0, -1, 0);
+                }
+                for (int dy = 0; dy < 6 && !serverLevel.noCollision(this, this.getBoundingBox().move(Vec3.atBottomCenterOf(pos).subtract(origin))); dy++) {
+                    pos.move(0, 1, 0);
+                }
+                Vec3 candidate = Vec3.atBottomCenterOf(pos);
+                if (serverLevel.noCollision(this, this.getBoundingBox().move(candidate.subtract(origin)))
+                    && !serverLevel.getBlockState(pos.below()).isAir()) {
+                    dest = candidate;
+                    break;
+                }
+            }
+        }
+
+        serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, origin.x, origin.y + 1.0, origin.z, 30, 0.5, 1.0, 0.5, 0.02);
+        if (dest != null) {
+            serverLevel.playSound(null, this.blockPosition(), ModSounds.DRACULA_TELEPORT.get(), SoundSource.HOSTILE, 2.0F, 1.0F);
+            this.getNavigation().stop();
+            this.teleportTo(dest.x, dest.y, dest.z);
+            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, dest.x, dest.y + 1.0, dest.z, 30, 0.5, 1.0, 0.5, 0.02);
+            serverLevel.playSound(null, this.blockPosition(), ModSounds.DRACULA_TELEPORT.get(), SoundSource.HOSTILE, 2.0F, 1.0F);
+        }
     }
 
     @Override
@@ -623,6 +699,7 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             ModNetwork.sendDraculaEventAdd(player, this.bossBarId, this.getHealth() / this.getMaxHealth(), this.getStage(), this.isInvulnerable());
         }
         if (this.getState() == DraculaState.DEFAULT) {
+            float oldMax = this.getMaxHealth();
             if (this.level() instanceof ServerLevel serverLevel) {
                 int playersNearby = serverLevel.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(64.0D),
                     p -> p.isAlive() && !p.isCreative() && !p.isSpectator()).size();
@@ -630,11 +707,14 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             }
             this.setState(DraculaState.PASSIVE);
             this.updateAttributes(this.getStage());
+            if (this.getMaxHealth() > oldMax && oldMax > 0.0F) {
+                super.setHealth(Math.min(this.getMaxHealth(), this.getHealth() * (this.getMaxHealth() / oldMax)));
+            }
             this.announceSummonIfNeeded();
         }
 
         if (this.getState() == DraculaState.PASSIVE && damageSource.getEntity() instanceof LivingEntity attacker) {
-            attacker.knockback(0.5D, attacker.getX() - this.getX(), attacker.getZ() - this.getZ());
+            attacker.knockback(0.5D, this.getX() - attacker.getX(), this.getZ() - attacker.getZ());
         }
 
         if (this.getState() == DraculaState.RAGED) {
@@ -653,11 +733,17 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             total += p.getSecond();
         }
         if (total > this.getMaxHealth() * 0.2F) {
+            if (this.level() instanceof ServerLevel serverLevel) {
+                this.aiController.stopAll(serverLevel);
+                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0, this.getZ(), 24, 0.6, 1.0, 0.6, 0.02);
+                serverLevel.playSound(null, this.blockPosition(), ModSounds.BAT_SWARM.get(), SoundSource.HOSTILE, 1.5F, 0.9F);
+            }
             this.setState(DraculaState.MIST);
             this.setTarget(null);
             this.mistStartTime = gameTime;
             this.mistCooldownUntil = gameTime + MIST_COOLDOWN;
             this.recentDamage.clear();
+            this.syncBossBar(true);
         }
     }
 
@@ -666,15 +752,16 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
         super.die(damageSource);
         if (!this.level().isClientSide()) {
             this.broadcastBossMessage(Component.translatable("message.vampirism_additions.dracula.defeated"));
+            Set<ServerPlayer> participants = this.collectParticipants(damageSource);
             this.clearBossBar();
-            this.grantMarshallToHunters(damageSource);
+            this.grantVictoryRewards(participants);
             int sovereignCount = 15 + this.random.nextInt(34);
             this.spawnAtLocation(new net.minecraft.world.item.ItemStack(com.never_albert.vampirismadditions.registry.ModItems.SOVEREIGN_BLOOD.get(), sovereignCount));
         }
     }
 
-    private void grantMarshallToHunters(DamageSource damageSource) {
-        java.util.Set<ServerPlayer> candidates = new java.util.HashSet<>();
+    private Set<ServerPlayer> collectParticipants(DamageSource damageSource) {
+        Set<ServerPlayer> candidates = new HashSet<>(this.bossBarPlayers);
         if (damageSource.getEntity() instanceof ServerPlayer sp) {
             candidates.add(sp);
         }
@@ -684,7 +771,12 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
         for (ServerPlayer sp : this.level().getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(48.0D))) {
             candidates.add(sp);
         }
+        return candidates;
+    }
+
+    private void grantVictoryRewards(Set<ServerPlayer> candidates) {
         for (ServerPlayer sp : candidates) {
+            sp.giveExperiencePoints(500);
             de.teamlapen.vampirism.entity.factions.FactionPlayerHandler.getOpt(sp).ifPresent(handler -> {
                 if (handler.getCurrentFaction() == de.teamlapen.vampirism.api.VReference.HUNTER_FACTION) {
                     if (handler.getCurrentLevel() < 14) {
