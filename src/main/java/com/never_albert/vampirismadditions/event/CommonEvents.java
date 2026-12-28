@@ -62,7 +62,7 @@ public class CommonEvents {
             return;
         }
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
+        if (event.getEntity().isShiftKeyDown() && stack.isEmpty() && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
             net.minecraft.world.phys.Vec3 eye = event.getEntity().getEyePosition();
             net.minecraft.world.phys.Vec3 look = event.getEntity().getLookAngle();
             net.minecraft.world.phys.BlockHitResult fluidHit = event.getLevel().clip(

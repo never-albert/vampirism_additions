@@ -99,6 +99,7 @@ public class ClientEvents {
     public static void onRightClickEmpty(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickEmpty event) {
         if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         net.minecraft.world.entity.player.Player player = event.getEntity();
+        if (!player.isShiftKeyDown()) return;
         net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
         net.minecraft.world.phys.Vec3 look = player.getLookAngle();
         net.minecraft.world.phys.BlockHitResult fluidHit = player.level().clip(

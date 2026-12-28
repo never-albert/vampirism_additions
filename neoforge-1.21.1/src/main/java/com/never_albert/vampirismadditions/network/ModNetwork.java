@@ -223,6 +223,7 @@ public class ModNetwork {
     }
 
     public static boolean tryDrinkBloodBlock(ServerPlayer player, BlockPos pos) {
+        if (!player.isShiftKeyDown()) return false;
         if (pos.distToCenterSqr(player.position()) > 36.0D) return false;
         ServerLevel level = player.serverLevel();
         BlockState state = level.getBlockState(pos);
