@@ -2,8 +2,9 @@ package com.never_albert.vampirismadditions.compat;
 
 import com.mojang.datafixers.util.Either;
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import de.teamlapen.vampirism.api.VReference;
+import de.teamlapen.vampirism.api.items.IFactionExclusiveItem;
 import de.teamlapen.vampirism.items.VampirismItemBloodFoodItem;
-import de.teamlapen.vampirism.util.Helper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,23 +18,30 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 
+import java.lang.reflect.Constructor;
+
 /**
- * Optional AppleSkin-style blood drop tooltip overlay for vampires (NeoForge 1.21.1).
- * Compatible with Vampirism blood foods (incl. Human Heart & Blood Burger),
- * Vampires Delight (vampiresdelight:vampire_food component), and raw meat/fish (+1 blood).
- * Only renders when AppleSkin is loaded and the local player is a vampire.
+ * AppleSkin + Vampires Delight + Werewolves blood drop tooltip integration (NeoForge 1.21.1).
+ * - Shows blood drop icons for ALL players on blood-restoring foods:
+ *   Vampirism blood foods (Human Heart, Blood Burger, etc.), Vampires Delight (vampiresdelight:vampire_food),
+ *   Werewolves Liver (werewolves:liver = 6 blood), and raw meat/fish (1 blood).
+ * - On vampire-only foods, removes AppleSkin drumsticks so ONLY blood drops are shown.
+ * - On universal foods (usable by humans/werewolves too), ensures AppleSkin drumsticks are shown
+ *   alongside blood drops (even when Vampires Delight hides them for vampires).
  */
 public final class AppleSkinBloodTooltip {
     private static final ResourceLocation BLOOD_BG = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/background");
     private static final ResourceLocation BLOOD_HALF = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/half");
     private static final ResourceLocation BLOOD_FULL = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/full");
     private static final ResourceLocation VD_VAMPIRE_FOOD_ID = ResourceLocation.fromNamespaceAndPath("vampiresdelight", "vampire_food");
+    private static final ResourceLocation WEREWOLVES_LIVER_ID = ResourceLocation.fromNamespaceAndPath("werewolves", "liver");
 
     private AppleSkinBloodTooltip() {}
 
@@ -59,7 +67,14 @@ public final class AppleSkinBloodTooltip {
             }
         }
 
-        // 3. Raw meat / fish (our CommonEvents feature restores +1 blood)
+        // 3. Werewolves Liver (werewolves:liver restores 6 blood to vampires)
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (WEREWOLVES_LIVER_ID.equals(itemId)) {
+            FoodProperties props = stack.getFoodProperties(player);
+            return props != null && props.nutrition() > 0 ? props.nutrition() : 6;
+        }
+
+        // 4. Raw meat / fish (CommonEvents restores +1 blood to vampires)
         if (stack.is(Items.BEEF)
             || stack.is(Items.PORKCHOP)
             || stack.is(Items.CHICKEN)
@@ -72,6 +87,30 @@ public final class AppleSkinBloodTooltip {
         }
 
         return 0;
+    }
+
+    public static boolean isVampireOnlyFood(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (stack.getItem() instanceof VampirismItemBloodFoodItem) {
+            return true;
+        }
+        if (stack.getItem() instanceof IFactionExclusiveItem exclusive) {
+            return exclusive.getExclusiveFaction(stack) == VReference.VAMPIRE_FACTION;
+        }
+        return false;
+    }
+
+    private static TooltipComponent createAppleSkinFoodTooltip(ItemStack stack, FoodProperties props, Player player) {
+        try {
+            Class<?> cls = Class.forName("squeek.appleskin.client.TooltipOverlayHandler$FoodTooltip");
+            Constructor<?> ctor = cls.getDeclaredConstructor(ItemStack.class, FoodProperties.class, FoodProperties.class, Player.class);
+            ctor.setAccessible(true);
+            Object instance = ctor.newInstance(stack, props, props, player);
+            if (instance instanceof TooltipComponent tc) {
+                return tc;
+            }
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     public record BloodTooltipData(int blood) implements TooltipComponent {}
@@ -113,12 +152,38 @@ public final class AppleSkinBloodTooltip {
 
     @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, value = Dist.CLIENT)
     public static final class GameEvents {
-        @SubscribeEvent
+        @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onGatherTooltipComponents(RenderTooltipEvent.GatherComponents event) {
             if (!ModList.get().isLoaded("appleskin")) return;
             Player player = Minecraft.getInstance().player;
-            if (player == null || !Helper.isVampire(player)) return;
-            int blood = getBloodValue(event.getItemStack(), player);
+            if (player == null) return;
+
+            ItemStack stack = event.getItemStack();
+            int blood = getBloodValue(stack, player);
+            boolean vampireOnly = isVampireOnlyFood(stack);
+
+            if (vampireOnly) {
+                // Remove AppleSkin drumsticks on vampire-only food so only blood drops are shown
+                event.getTooltipElements().removeIf(el ->
+                    el.right().map(c -> c.getClass().getName().startsWith("squeek.appleskin.")).orElse(false)
+                );
+            } else {
+                // On universal food (edible by humans/werewolves too), ensure AppleSkin drumsticks appear
+                // even if Vampires Delight canceled them for vampire players
+                FoodProperties props = stack.getFoodProperties(player);
+                if (props != null && props.nutrition() > 0) {
+                    boolean hasAppleSkin = event.getTooltipElements().stream().anyMatch(el ->
+                        el.right().map(c -> c.getClass().getName().startsWith("squeek.appleskin.")).orElse(false)
+                    );
+                    if (!hasAppleSkin) {
+                        TooltipComponent appleSkinTip = createAppleSkinFoodTooltip(stack, props, player);
+                        if (appleSkinTip != null) {
+                            event.getTooltipElements().add(Either.right(appleSkinTip));
+                        }
+                    }
+                }
+            }
+
             if (blood > 0) {
                 event.getTooltipElements().add(Either.right(new BloodTooltipData(blood)));
             }
