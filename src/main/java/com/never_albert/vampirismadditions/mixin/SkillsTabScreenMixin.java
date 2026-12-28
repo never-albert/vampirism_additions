@@ -24,7 +24,8 @@ public abstract class SkillsTabScreenMixin {
     @Inject(method = "getRemainingPoints", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$showKingPoints(CallbackInfoReturnable<Integer> cir) {
         if (this.minecraft == null || this.minecraft.player == null || this.title == null) return;
-        if (this.title.equals(Component.translatable("gui.vampirism_additions.skills.king"))) {
+        if (this.title.equals(Component.translatable("gui.vampirism_additions.skills.king"))
+            || this.title.equals(Component.translatable("gui.vampirism_additions.skills.marshall"))) {
             cir.setReturnValue(KingProvider.getOrDefault(this.minecraft.player).getRoyalSkillPoints());
         }
     }

@@ -40,6 +40,24 @@ public abstract class SkillsScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void vampirismAdditions$addKingTab(CallbackInfo ci) {
         if (this.minecraft == null || this.minecraft.player == null || this.factionPlayer == null) return;
+        if (this.factionPlayer.getFaction() == VReference.HUNTER_FACTION) {
+            if (!KingProvider.getOrDefault(this.minecraft.player).isMarshall()) return;
+            SkillNode root = new SkillNode(
+                VReference.HUNTER_FACTION,
+                ModSkills.MARSHALL_ROOT.get(),
+                SkillType.LORD
+            );
+            this.tabs.add(new SkillsTabScreen(
+                this.minecraft,
+                (SkillsScreen) (Object) this,
+                this.tabs.size(),
+                new ItemStack(ModItems.STAKE.get()),
+                root,
+                this.factionPlayer.getSkillHandler(),
+                Component.translatable("gui.vampirism_additions.skills.marshall")
+            ));
+            return;
+        }
         if (this.factionPlayer.getFaction() != VReference.VAMPIRE_FACTION) return;
         if (!KingProvider.getOrDefault(this.minecraft.player).isKing()) return;
 

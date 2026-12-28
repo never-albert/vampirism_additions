@@ -17,6 +17,7 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
  */
 public class KingData implements INBTSerializable<CompoundTag> {
     private boolean isKing = false;
+    private boolean isMarshall = false;
     private int royalSkillPoints = 0;
     private int extraRegularSkillPoints = 0;
 
@@ -26,6 +27,14 @@ public class KingData implements INBTSerializable<CompoundTag> {
 
     public void setKing(boolean king) {
         this.isKing = king;
+    }
+
+    public boolean isMarshall() {
+        return isMarshall;
+    }
+
+    public void setMarshall(boolean marshall) {
+        this.isMarshall = marshall;
     }
 
     public int getRoyalSkillPoints() {
@@ -73,10 +82,31 @@ public class KingData implements INBTSerializable<CompoundTag> {
         ModNetwork.syncKingToTrackingAndSelf(player);
     }
 
+    public static void becomeMarshall(ServerPlayer player) {
+        KingData data = ModAttachments.getKingData(player);
+        boolean wasMarshall = data.isMarshall();
+        data.setKing(false);
+        data.setMarshall(true);
+        if (!wasMarshall) {
+            data.addRoyalSkillPoints(1);
+            data.setExtraRegularSkillPoints(data.getExtraRegularSkillPoints() + 1);
+            de.teamlapen.vampirism.entity.factions.FactionPlayerHandler.getOpt(player)
+                .ifPresent(de.teamlapen.vampirism.entity.factions.FactionPlayerHandler::checkSkillTreeLocks);
+            de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player).ifPresent(hp -> {
+                var handler = hp.getSkillHandler();
+                if (!handler.isSkillEnabled(ModSkills.MARSHALL_ROOT.get())) {
+                    handler.enableSkill(ModSkills.MARSHALL_ROOT.get(), true);
+                }
+            });
+        }
+        ModNetwork.syncKingToTrackingAndSelf(player);
+    }
+
     public static void leaveKing(Player player) {
         KingData data = ModAttachments.getKingData(player);
-        if (data.isKing() || data.getRoyalSkillPoints() > 0 || data.getExtraRegularSkillPoints() > 0) {
+        if (data.isKing() || data.isMarshall() || data.getRoyalSkillPoints() > 0 || data.getExtraRegularSkillPoints() > 0) {
             data.setKing(false);
+            data.setMarshall(false);
             data.setRoyalSkillPoints(0);
             data.setExtraRegularSkillPoints(0);
             if (player instanceof ServerPlayer sp) {
@@ -89,6 +119,7 @@ public class KingData implements INBTSerializable<CompoundTag> {
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("IsKing", this.isKing);
+        tag.putBoolean("IsMarshall", this.isMarshall);
         tag.putInt("RoyalSkillPoints", this.royalSkillPoints);
         tag.putInt("ExtraRegularSkillPoints", this.extraRegularSkillPoints);
         return tag;
@@ -97,6 +128,7 @@ public class KingData implements INBTSerializable<CompoundTag> {
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         this.isKing = tag.getBoolean("IsKing");
+        this.isMarshall = tag.getBoolean("IsMarshall");
         this.royalSkillPoints = Math.max(0, Math.min(2, tag.getInt("RoyalSkillPoints")));
         this.extraRegularSkillPoints = Math.max(0, tag.getInt("ExtraRegularSkillPoints"));
     }

@@ -30,19 +30,27 @@ public abstract class FactionPlayerHandlerMixin {
 
     @Inject(method = "getLordLevel", at = @At("RETURN"), cancellable = true)
     private void vampirismAdditions$kingLordLevel6(CallbackInfoReturnable<Integer> cir) {
-        if (this.player != null && KingProvider.getOrDefault(this.player).isKing()) {
-            cir.setReturnValue(6);
+        if (this.player != null) {
+            var kd = KingProvider.getOrDefault(this.player);
+            if (kd.isKing() || kd.isMarshall()) {
+                cir.setReturnValue(6);
+            }
         }
     }
 
     @Inject(method = "getLordTitle", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$kingTitle(CallbackInfoReturnable<Component> cir) {
-        if (this.player != null && KingProvider.getOrDefault(this.player).isKing()) {
-            boolean female = this.useFemaleLordTitle();
-            String key = female
-                ? "text.vampirism_additions.lord_title.vampire.female.king"
-                : "text.vampirism_additions.lord_title.vampire.male.king";
-            cir.setReturnValue(Component.translatable(key));
+        if (this.player != null) {
+            var kd = KingProvider.getOrDefault(this.player);
+            if (kd.isKing()) {
+                boolean female = this.useFemaleLordTitle();
+                String key = female
+                    ? "text.vampirism_additions.lord_title.vampire.female.king"
+                    : "text.vampirism_additions.lord_title.vampire.male.king";
+                cir.setReturnValue(Component.translatable(key));
+            } else if (kd.isMarshall()) {
+                cir.setReturnValue(Component.translatable("text.vampirism_additions.lord_title.hunter.marshall"));
+            }
         }
     }
 

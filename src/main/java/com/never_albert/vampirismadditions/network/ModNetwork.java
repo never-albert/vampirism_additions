@@ -31,7 +31,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "main"),
         () -> PROTOCOL_VERSION,
@@ -78,7 +78,7 @@ public class ModNetwork {
     public static void syncKingToTrackingAndSelf(ServerPlayer player) {
         com.never_albert.vampirismadditions.capability.KingProvider.get(player).ifPresent(king ->
             CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                new SyncKingDataPacket(player.getId(), king.isKing(), king.getRoyalSkillPoints()))
+                new SyncKingDataPacket(player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints()))
         );
     }
 
@@ -452,15 +452,15 @@ public class ModNetwork {
 
     public static class SyncKingDataPacket {
         private final int entityId, royalSkillPoints;
-        private final boolean isKing;
-        public SyncKingDataPacket(int entityId, boolean isKing, int royalSkillPoints) {
-            this.entityId = entityId; this.isKing = isKing; this.royalSkillPoints = royalSkillPoints;
+        private final boolean isKing, isMarshall;
+        public SyncKingDataPacket(int entityId, boolean isKing, boolean isMarshall, int royalSkillPoints) {
+            this.entityId = entityId; this.isKing = isKing; this.isMarshall = isMarshall; this.royalSkillPoints = royalSkillPoints;
         }
         public static void encode(SyncKingDataPacket msg, FriendlyByteBuf buf) {
-            buf.writeVarInt(msg.entityId); buf.writeBoolean(msg.isKing); buf.writeVarInt(msg.royalSkillPoints);
+            buf.writeVarInt(msg.entityId); buf.writeBoolean(msg.isKing); buf.writeBoolean(msg.isMarshall); buf.writeVarInt(msg.royalSkillPoints);
         }
         public static SyncKingDataPacket decode(FriendlyByteBuf buf) {
-            return new SyncKingDataPacket(buf.readVarInt(), buf.readBoolean(), buf.readVarInt());
+            return new SyncKingDataPacket(buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt());
         }
         public static void handle(SyncKingDataPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
@@ -469,7 +469,7 @@ public class ModNetwork {
                 Entity entity = level.getEntity(msg.entityId);
                 if (entity instanceof Player target) {
                     com.never_albert.vampirismadditions.capability.KingProvider.get(target).ifPresent(king -> {
-                        king.setKing(msg.isKing); king.setRoyalSkillPoints(msg.royalSkillPoints);
+                        king.setKing(msg.isKing); king.setMarshall(msg.isMarshall); king.setRoyalSkillPoints(msg.royalSkillPoints);
                     });
                 }
             }));

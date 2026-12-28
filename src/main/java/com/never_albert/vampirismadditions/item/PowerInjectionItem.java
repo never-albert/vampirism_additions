@@ -50,6 +50,7 @@ public class PowerInjectionItem extends Item {
     private static final String TAG_FANG_TYPE = "FangType";
     private static final String TAG_GLOWING_EYES = "GlowingEyes";
     private static final String TAG_IS_KING = "IsKing";
+    private static final String TAG_IS_MARSHALL = "IsMarshall";
     private static final String TAG_ROYAL_POINTS = "RoyalSkillPoints";
 
     public PowerInjectionItem(Properties properties) {
@@ -175,8 +176,9 @@ public class PowerInjectionItem extends Item {
             com.never_albert.vampirismadditions.compat.BloodlinesCompat.saveBloodline(player, data);
             com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.saveAge(player, data);
             com.never_albert.vampirismadditions.capability.KingProvider.get(player).ifPresent(king -> {
-                if (king.isKing()) {
-                    data.putBoolean(TAG_IS_KING, true);
+                if (king.isKing() || king.isMarshall()) {
+                    data.putBoolean(TAG_IS_KING, king.isKing());
+                    data.putBoolean(TAG_IS_MARSHALL, king.isMarshall());
                     data.putInt(TAG_ROYAL_POINTS, king.getRoyalSkillPoints());
                 }
             });
@@ -239,9 +241,10 @@ public class PowerInjectionItem extends Item {
 
             com.never_albert.vampirismadditions.compat.BloodlinesCompat.restoreBloodline(player, data);
             com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.restoreAge(player, data);
-            if (data.getBoolean(TAG_IS_KING)) {
+            if (data.getBoolean(TAG_IS_KING) || data.getBoolean(TAG_IS_MARSHALL)) {
                 com.never_albert.vampirismadditions.capability.KingProvider.get(player).ifPresent(king -> {
-                    king.setKing(true);
+                    king.setKing(data.getBoolean(TAG_IS_KING));
+                    king.setMarshall(data.getBoolean(TAG_IS_MARSHALL));
                     king.setRoyalSkillPoints(data.getInt(TAG_ROYAL_POINTS));
                 });
                 com.never_albert.vampirismadditions.network.ModNetwork.syncKingToTrackingAndSelf(player);
@@ -273,6 +276,9 @@ public class PowerInjectionItem extends Item {
         int lordLevel = data.getInt(TAG_LORD_LEVEL);
         if (data.getBoolean(TAG_IS_KING)) {
             tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.king")
+                .withStyle(ChatFormatting.GOLD));
+        } else if (data.getBoolean(TAG_IS_MARSHALL)) {
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.marshall")
                 .withStyle(ChatFormatting.GOLD));
         } else if (lordLevel > 0) {
             tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.lord_level", lordLevel)

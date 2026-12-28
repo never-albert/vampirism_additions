@@ -43,6 +43,9 @@ public class ModKingContent {
     public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<IsKingPredicate>> IS_KING_PREDICATE =
         ENTITY_SUB_PREDICATES.register("is_king", () -> IsKingPredicate.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<IsMarshallPredicate>> IS_MARSHALL_PREDICATE =
+        ENTITY_SUB_PREDICATES.register("is_marshall", () -> IsMarshallPredicate.CODEC);
+
     public static final DeferredHolder<MapCodec<? extends TaskReward>, MapCodec<KingTaskReward>> KING_REWARD =
         TASK_REWARDS.register("king_reward", () -> KingTaskReward.CODEC);
 
@@ -67,6 +70,21 @@ public class ModKingContent {
         @Override
         public boolean matches(@NotNull Entity entity, @NotNull ServerLevel level, @Nullable Vec3 pos) {
             return entity instanceof Player player && ModAttachments.getKingData(player).isKing();
+        }
+    }
+
+    public static final class IsMarshallPredicate implements EntitySubPredicate {
+        public static final IsMarshallPredicate INSTANCE = new IsMarshallPredicate();
+        public static final MapCodec<IsMarshallPredicate> CODEC = MapCodec.unit(INSTANCE);
+
+        @Override
+        public @NotNull MapCodec<? extends EntitySubPredicate> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public boolean matches(@NotNull Entity entity, @NotNull ServerLevel level, @Nullable Vec3 pos) {
+            return entity instanceof Player player && ModAttachments.getKingData(player).isMarshall();
         }
     }
 

@@ -66,6 +66,22 @@ public class ModSkills {
             .setHasDefaultDescription()
     );
 
+    public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> MARSHALL_ROOT = SKILLS.register("marshall_root",
+        () -> new MarshallRootSkill(0)
+            .setHasDefaultDescription()
+    );
+
+    private static class MarshallRootSkill extends VampirismSkill.SimpleHunterSkill implements IKingSkill {
+        MarshallRootSkill(int cost) {
+            super(cost, true);
+        }
+
+        @Override
+        public boolean requiresRoyalPoint() {
+            return false;
+        }
+    }
+
     private static class KingRootSkill extends VampirismSkill.SimpleVampireSkill implements IKingSkill {
         KingRootSkill(int cost) {
             super(cost, true);

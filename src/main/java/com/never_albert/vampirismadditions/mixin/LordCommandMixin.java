@@ -51,24 +51,39 @@ public abstract class LordCommandMixin {
         boolean handledAny = false;
         for (ServerPlayer player : players) {
             FactionPlayerHandler handler = FactionPlayerHandler.get(player);
-            if (handler.getCurrentFaction() != VReference.VAMPIRE_FACTION) {
-                continue;
+            IPlayableFaction<?> faction = handler.getCurrentFaction();
+            if (faction == VReference.VAMPIRE_FACTION) {
+                if (handler.getCurrentLevel() < 14) {
+                    handler.setFactionLevel(VReference.VAMPIRE_FACTION, 14);
+                }
+                handler.setLordLevel(5);
+                KingData.becomeKing(player);
+                boolean female = handler.useFemaleLordTitle();
+                String key = female ? "message.vampirism_additions.become_queen" : "message.vampirism_additions.become_king";
+                player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+                context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.vampirism.base.lord.successful",
+                    player.getName(),
+                    faction.getName(),
+                    handler.getLordLevel()
+                ), true);
+                handledAny = true;
+            } else if (faction == VReference.HUNTER_FACTION) {
+                if (handler.getCurrentLevel() < 14) {
+                    handler.setFactionLevel(VReference.HUNTER_FACTION, 14);
+                }
+                handler.setLordLevel(5);
+                KingData.becomeMarshall(player);
+                player.displayClientMessage(Component.translatable("message.vampirism_additions.become_marshall")
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+                context.getSource().sendSuccess(() -> Component.translatable(
+                    "command.vampirism.base.lord.successful",
+                    player.getName(),
+                    faction.getName(),
+                    handler.getLordLevel()
+                ), true);
+                handledAny = true;
             }
-            if (handler.getCurrentLevel() < 14) {
-                handler.setFactionLevel(VReference.VAMPIRE_FACTION, 14);
-            }
-            handler.setLordLevel(5);
-            KingData.becomeKing(player);
-            boolean female = handler.useFemaleLordTitle();
-            String key = female ? "message.vampirism_additions.become_queen" : "message.vampirism_additions.become_king";
-            player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
-            context.getSource().sendSuccess(() -> Component.translatable(
-                "command.vampirism.base.lord.successful",
-                player.getName(),
-                handler.getCurrentFaction().getName(),
-                handler.getLordLevel()
-            ), true);
-            handledAny = true;
         }
         if (handledAny) {
             cir.setReturnValue(0);

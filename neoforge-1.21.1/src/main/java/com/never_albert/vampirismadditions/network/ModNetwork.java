@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -118,14 +118,14 @@ public class ModNetwork {
         ));
         var king = ModAttachments.getKingData(player);
         PacketDistributor.sendToPlayer(target, new SyncKingDataPacket(
-            player.getId(), king.isKing(), king.getRoyalSkillPoints()
+            player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints()
         ));
     }
 
     public static void syncKingToTrackingAndSelf(ServerPlayer player) {
         var king = ModAttachments.getKingData(player);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SyncKingDataPacket(
-            player.getId(), king.isKing(), king.getRoyalSkillPoints()
+            player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints()
         ));
     }
 
@@ -136,6 +136,7 @@ public class ModNetwork {
             if (entity instanceof Player target) {
                 var king = ModAttachments.getKingData(target);
                 king.setKing(msg.isKing());
+                king.setMarshall(msg.isMarshall());
                 king.setRoyalSkillPoints(msg.royalSkillPoints());
             }
         });
@@ -411,12 +412,13 @@ public class ModNetwork {
         }
     }
 
-    public record SyncKingDataPacket(int entityId, boolean isKing, int royalSkillPoints) implements CustomPacketPayload {
+    public record SyncKingDataPacket(int entityId, boolean isKing, boolean isMarshall, int royalSkillPoints) implements CustomPacketPayload {
         public static final Type<SyncKingDataPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_king_data"));
         public static final StreamCodec<ByteBuf, SyncKingDataPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, SyncKingDataPacket::entityId,
             ByteBufCodecs.BOOL, SyncKingDataPacket::isKing,
+            ByteBufCodecs.BOOL, SyncKingDataPacket::isMarshall,
             ByteBufCodecs.VAR_INT, SyncKingDataPacket::royalSkillPoints,
             SyncKingDataPacket::new
         );

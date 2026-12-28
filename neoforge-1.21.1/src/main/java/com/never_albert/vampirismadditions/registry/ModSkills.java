@@ -53,6 +53,10 @@ public class ModSkills {
         ResourceKey.create(VampirismRegistries.Keys.SKILL_TREE,
             ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "vampire/king"));
 
+    public static final ResourceKey<ISkillTree> MARSHALL_TREE =
+        ResourceKey.create(VampirismRegistries.Keys.SKILL_TREE,
+            ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "hunter/marshall"));
+
     public static final DeferredHolder<ISkill<?>, ISkill<IVampirePlayer>> CHANGE_WEATHER = SKILLS.register("change_weather",
         () -> new ActionSkill<>(ModActions.CHANGE_WEATHER, VampireSkills.Trees.LEVEL, 2, true)
             .setHasDefaultDescription()
@@ -72,6 +76,27 @@ public class ModSkills {
         () -> new KingActionSkill(ModActions.AURA_OF_DARKNESS, KING_TREE, 1)
             .setHasDefaultDescription()
     );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> MARSHALL_ROOT = SKILLS.register("marshall_root",
+        () -> new MarshallRootSkill(0)
+            .setHasDefaultDescription()
+    );
+
+    private static class MarshallRootSkill extends VampirismSkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer> implements IKingSkill {
+        MarshallRootSkill(int skillPointCost) {
+            super(com.mojang.datafixers.util.Either.left(MARSHALL_TREE), skillPointCost, true);
+        }
+
+        @Override
+        public boolean requiresRoyalPoint() {
+            return false;
+        }
+
+        @Override
+        public java.util.Optional<de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?>> getFaction() {
+            return java.util.Optional.of(de.teamlapen.vampirism.api.VReference.HUNTER_FACTION);
+        }
+    }
 
     private static class KingRootSkill extends VampirismSkill<IVampirePlayer> implements IKingSkill {
         KingRootSkill(int skillPointCost) {

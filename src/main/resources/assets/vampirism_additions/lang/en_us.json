@@ -127,5 +127,11 @@
   "text.vampirism_additions.lord_title.vampire.female.king": "Queen",
   "message.vampirism_additions.become_king": "Long live the King!",
   "message.vampirism_additions.become_queen": "Long live the Queen!",
-  "block.vampirism_additions.blood_hourglass": "Blood Hourglass"
+  "block.vampirism_additions.blood_hourglass": "Blood Hourglass",
+  "tooltip.vampirism_additions.power_injection.marshall": "Rank: Marshall",
+  "gui.vampirism_additions.skills.marshall": "Marshall Skills",
+  "skill.vampirism_additions.marshall_root": "Becoming the Marshall",
+  "skill.vampirism_additions.marshall_root.desc": "Dracula is dead. The paperwork is yours now.",
+  "text.vampirism_additions.lord_title.hunter.marshall": "Marshall",
+  "message.vampirism_additions.become_marshall": "You have been promoted to Marshall!"
 }

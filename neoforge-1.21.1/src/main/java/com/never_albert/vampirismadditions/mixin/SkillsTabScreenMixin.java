@@ -28,11 +28,11 @@ public abstract class SkillsTabScreenMixin {
         if (this.skillTree == null || this.minecraft == null || this.minecraft.player == null) {
             return;
         }
-        boolean isKingTab = this.skillTree.unwrapKey()
+        boolean isSpecialTab = this.skillTree.unwrapKey()
             .map(key -> "vampirism_additions".equals(key.location().getNamespace())
-                && "vampire/king".equals(key.location().getPath()))
+                && ("vampire/king".equals(key.location().getPath()) || "hunter/marshall".equals(key.location().getPath())))
             .orElse(false);
-        if (isKingTab) {
+        if (isSpecialTab) {
             cir.setReturnValue(ModAttachments.getKingData(this.minecraft.player).getRoyalSkillPoints());
             return;
         }

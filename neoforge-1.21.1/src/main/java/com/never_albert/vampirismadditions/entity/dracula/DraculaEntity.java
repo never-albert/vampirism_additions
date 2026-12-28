@@ -678,6 +678,37 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
         if (!this.level().isClientSide()) {
             this.broadcastBossMessage(Component.translatable("message.vampirism_additions.dracula.defeated"));
             this.clearBossBar();
+            this.grantMarshallToHunters(damageSource);
+        }
+    }
+
+    private void grantMarshallToHunters(DamageSource damageSource) {
+        java.util.Set<ServerPlayer> candidates = new java.util.HashSet<>();
+        if (damageSource.getEntity() instanceof ServerPlayer sp) {
+            candidates.add(sp);
+        }
+        if (this.getKillCredit() instanceof ServerPlayer sp) {
+            candidates.add(sp);
+        }
+        for (ServerPlayer sp : this.level().getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(48.0D))) {
+            candidates.add(sp);
+        }
+        for (ServerPlayer sp : candidates) {
+            de.teamlapen.vampirism.entity.factions.FactionPlayerHandler.getOpt(sp).ifPresent(handler -> {
+                if (handler.getCurrentFaction() == de.teamlapen.vampirism.api.VReference.HUNTER_FACTION) {
+                    if (handler.getCurrentLevel() < 14) {
+                        handler.setFactionLevel(de.teamlapen.vampirism.api.VReference.HUNTER_FACTION, 14);
+                    }
+                    if (handler.getLordLevel() < 5) {
+                        handler.setLordLevel(5);
+                    }
+                    com.never_albert.vampirismadditions.capability.KingData.becomeMarshall(sp);
+                    sp.displayClientMessage(Component.translatable("message.vampirism_additions.become_marshall")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD), true);
+                    sp.level().playSound(null, sp.blockPosition(), net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
+                }
+            });
         }
     }
 

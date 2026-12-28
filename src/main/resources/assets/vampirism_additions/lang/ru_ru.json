@@ -127,5 +127,11 @@
   "text.vampirism_additions.lord_title.vampire.female.king": "Королева",
   "message.vampirism_additions.become_king": "Да здравствует Король!",
   "message.vampirism_additions.become_queen": "Да здравствует Королева!",
-  "block.vampirism_additions.blood_hourglass": "Кровавые песочные часы"
+  "block.vampirism_additions.blood_hourglass": "Кровавые песочные часы",
+  "tooltip.vampirism_additions.power_injection.marshall": "Ранг: Маршал",
+  "gui.vampirism_additions.skills.marshall": "Навыки маршала",
+  "skill.vampirism_additions.marshall_root": "Звание маршала",
+  "skill.vampirism_additions.marshall_root.desc": "Дракула повержен. Теперь командование в ваших руках.",
+  "text.vampirism_additions.lord_title.hunter.marshall": "Маршал",
+  "message.vampirism_additions.become_marshall": "Вам присвоено звание Маршала!"
 }
