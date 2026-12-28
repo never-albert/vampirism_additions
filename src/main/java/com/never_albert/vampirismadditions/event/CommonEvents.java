@@ -192,6 +192,35 @@ public class CommonEvents {
                     if (wasEnabled != data.isWingsEnabled() || wasState != data.getWingsState() || wasRebornFlying != data.isWingsRebornFlying()) {
                         ModNetwork.syncToTrackingAndSelf(serverPlayer);
                     }
+                    if (serverPlayer.tickCount % 10 == 0) {
+                        ItemStack main = serverPlayer.getMainHandItem();
+                        ItemStack off = serverPlayer.getOffhandItem();
+                        boolean holdingCrossbow = main.getItem() instanceof net.minecraft.world.item.CrossbowItem
+                            || off.getItem() instanceof net.minecraft.world.item.CrossbowItem
+                            || main.getItem() instanceof de.teamlapen.vampirism.api.items.IVampirismCrossbow
+                            || off.getItem() instanceof de.teamlapen.vampirism.api.items.IVampirismCrossbow;
+                        if (holdingCrossbow) {
+                            boolean hasLooseAmmo = false;
+                            ItemStack foundPouch = ItemStack.EMPTY;
+                            for (int i = 0; i < serverPlayer.getInventory().getContainerSize(); i++) {
+                                ItemStack s = serverPlayer.getInventory().getItem(i);
+                                if (com.never_albert.vampirismadditions.item.QuarrelPouchItem.isBoltOrArrow(s)) {
+                                    hasLooseAmmo = true;
+                                    break;
+                                }
+                                if (foundPouch.isEmpty() && s.is(com.never_albert.vampirismadditions.registry.ModItems.QUARREL_POUCH.get())
+                                    && com.never_albert.vampirismadditions.item.QuarrelPouchItem.getTotalCount(s) > 0) {
+                                    foundPouch = s;
+                                }
+                            }
+                            if (!hasLooseAmmo && !foundPouch.isEmpty()) {
+                                ItemStack bolt = com.never_albert.vampirismadditions.item.QuarrelPouchItem.extractOne(foundPouch);
+                                if (!bolt.isEmpty()) {
+                                    serverPlayer.getInventory().add(bolt);
+                                }
+                            }
+                        }
+                    }
                 }
             });
         }
@@ -291,8 +320,111 @@ public class CommonEvents {
         java.util.UUID.fromString("7a4c2d10-8e3b-4f91-9b2a-5c6d8e0f1a2b");
 
     @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof de.teamlapen.vampirism.items.CrucifixItem crucifix)) return;
+        if (!player.isShiftKeyDown()) return;
+        if (!de.teamlapen.vampirism.util.Helper.isHunter(player)) return;
+        if (player.getCooldowns().isOnCooldown(crucifix)) return;
+
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            var tier = crucifix.getVampirismTier();
+            double range = switch (tier) {
+                case ENHANCED -> 8.0D;
+                case ULTIMATE -> 10.0D;
+                default -> 5.0D;
+            };
+            int cooldown = switch (tier) {
+                case ENHANCED -> 50;
+                case ULTIMATE -> 30;
+                default -> 70;
+            };
+            double strength = switch (tier) {
+                case ENHANCED -> 1.8D;
+                case ULTIMATE -> 2.4D;
+                default -> 1.3D;
+            };
+            for (net.minecraft.world.entity.LivingEntity target : serverLevel.getEntitiesOfClass(
+                net.minecraft.world.entity.LivingEntity.class,
+                player.getBoundingBox().inflate(range),
+                e -> e != player && e.isAlive()
+                    && (de.teamlapen.vampirism.util.Helper.isVampire(e) || e.getMobType() == net.minecraft.world.entity.MobType.UNDEAD)
+            )) {
+                net.minecraft.world.phys.Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+                if (away.lengthSqr() > 1.0E-4) {
+                    net.minecraft.world.phys.Vec3 push = away.normalize().scale(strength).add(0.0, 0.35, 0.0);
+                    target.setDeltaMovement(target.getDeltaMovement().add(push));
+                    target.hurtMarked = true;
+                }
+            }
+            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                player.getX(), player.getY() + 1.1, player.getZ(), 28, range * 0.25, 0.4, range * 0.25, 0.08);
+            serverLevel.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.3F);
+            player.getCooldowns().addCooldown(crucifix, cooldown);
+        }
+        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onLivingHurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{
+            net.minecraft.world.entity.EquipmentSlot.HEAD,
+            net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS,
+            net.minecraft.world.entity.EquipmentSlot.FEET
+        }) {
+            ItemStack armor = player.getItemBySlot(slot);
+            if (!armor.isEmpty() && armor.isDamageableItem() && armor.getMaxDamage() - armor.getDamageValue() <= 2) {
+                ItemStack shattered = com.never_albert.vampirismadditions.item.ShatteredArmorItem.shatter(armor);
+                player.setItemSlot(slot, ItemStack.EMPTY);
+                if (!player.getInventory().add(shattered)) {
+                    player.drop(shattered, false);
+                }
+                player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.vampirism_additions.armor_shattered")
+                    .withStyle(net.minecraft.ChatFormatting.RED), true);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAnvilUpdate(net.minecraftforge.event.AnvilUpdateEvent event) {
+        ItemStack left = event.getLeft();
+        ItemStack right = event.getRight();
+        if (!left.is(com.never_albert.vampirismadditions.registry.ModItems.SHATTERED_ARMOR.get())) return;
+        if (!com.never_albert.vampirismadditions.item.ShatteredArmorItem.isValidRepairMaterial(left, right)) return;
+        ItemStack repaired = com.never_albert.vampirismadditions.item.ShatteredArmorItem.repair(left);
+        if (!repaired.isEmpty()) {
+            event.setOutput(repaired);
+            event.setCost(3);
+            event.setMaterialCost(1);
+        }
+    }
+
+    @SubscribeEvent
     public static void onEntityJoinLevel(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+            && arrow.getOwner() instanceof net.minecraft.world.entity.LivingEntity shooter) {
+            int lvl = Math.max(
+                net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
+                    com.never_albert.vampirismadditions.registry.ModEnchantments.PRECISION.get(), shooter.getMainHandItem()),
+                net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(
+                    com.never_albert.vampirismadditions.registry.ModEnchantments.PRECISION.get(), shooter.getOffhandItem())
+            );
+            if (lvl > 0) {
+                double speed = arrow.getDeltaMovement().length() * (1.0D + 0.18D * lvl);
+                net.minecraft.world.phys.Vec3 look = shooter.getLookAngle().normalize();
+                arrow.setDeltaMovement(look.scale(speed));
+                arrow.hurtMarked = true;
+                if (lvl >= 3) {
+                    arrow.setNoGravity(true);
+                }
+            }
+        }
         if (!(event.getEntity() instanceof de.teamlapen.vampirism.entity.vampire.VampireBaronEntity baron)) return;
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
         if (baron.getTags().contains(BARON_MINIONS_SPAWNED_TAG)) return;

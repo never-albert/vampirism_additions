@@ -44,11 +44,13 @@ public class VampirismAdditions {
         context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, com.never_albert.vampirismadditions.config.ModConfig.SPEC);
         IEventBus modEventBus = context.getModEventBus();
         ModSounds.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModEffects.register(modEventBus);
         ModEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModItems.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModEnchantments.register(modEventBus);
         com.never_albert.vampirismadditions.registry.ModRecipes.register(modEventBus);
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);

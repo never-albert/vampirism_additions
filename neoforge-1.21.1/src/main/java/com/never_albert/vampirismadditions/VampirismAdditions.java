@@ -43,6 +43,7 @@ public class VampirismAdditions {
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.never_albert.vampirismadditions.config.ModConfig.SPEC);
         ModAttachments.register(modEventBus);
         ModSounds.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModEffects.register(modEventBus);
         ModEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);

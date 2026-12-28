@@ -35,6 +35,18 @@ public class ModKingContent {
     public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> SOVEREIGN_BLOOD_OIL =
         OILS.register("sovereign_blood", () -> new de.teamlapen.vampirism.items.oil.Oil(0xff1785));
 
+    public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> BLEEDING_OIL =
+        OILS.register("bleeding", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0xAA0000, 20, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.BLEEDING));
+
+    public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> GARLIC_OIL =
+        OILS.register("garlic", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0xFFFFFF, 20, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.GARLIC));
+
+    public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> SPITFIRE_OIL =
+        OILS.register("spitfire", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0xFF2211, 20, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.SPITFIRE));
+
+    public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> VAMPIRE_KILLER_OIL =
+        OILS.register("vampire_killer", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0x7A0073, 15, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.VAMPIRE_KILLER));
+
     public static final RegistryObject<Codec<? extends TaskReward>> KING_REWARD =
         TASK_REWARDS.register("king_reward", () -> KingTaskReward.CODEC);
 

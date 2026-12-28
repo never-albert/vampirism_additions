@@ -55,6 +55,12 @@ public class ModItems {
     public static final RegistryObject<Item> SERUM_INJECTION = ITEMS.register("serum_injection",
         () -> new com.never_albert.vampirismadditions.item.SerumInjectionItem(new Item.Properties()));
 
+    public static final RegistryObject<Item> QUARREL_POUCH = ITEMS.register("quarrel_pouch",
+        () -> new com.never_albert.vampirismadditions.item.QuarrelPouchItem(new Item.Properties()));
+
+    public static final RegistryObject<Item> SHATTERED_ARMOR = ITEMS.register("shattered_armor",
+        () -> new com.never_albert.vampirismadditions.item.ShatteredArmorItem(new Item.Properties()));
+
     public static final RegistryObject<Item> POWER_INJECTION = ITEMS.register("power_injection",
         () -> new PowerInjectionItem(new Item.Properties()));
 
@@ -76,6 +82,18 @@ public class ModItems {
     public static final RegistryObject<Item> BLOOD_HOURGLASS_ITEM = ITEMS.register("blood_hourglass",
         () -> new BlockItem(ModBlocks.BLOOD_HOURGLASS.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> TOMBSTONE_SHORT_ITEM = ITEMS.register("tombstone_short",
+        () -> new BlockItem(ModBlocks.TOMBSTONE_SHORT.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> TOMBSTONE_MEDIUM_ITEM = ITEMS.register("tombstone_medium",
+        () -> new BlockItem(ModBlocks.TOMBSTONE_MEDIUM.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> TOMBSTONE_CROSS_ITEM = ITEMS.register("tombstone_cross",
+        () -> new BlockItem(ModBlocks.TOMBSTONE_CROSS.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOOD_INFUSER_ITEM = ITEMS.register("blood_infuser",
+        () -> new BlockItem(ModBlocks.BLOOD_INFUSER.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+
     public static final RegistryObject<Item> BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM = ITEMS.register("blood_infused_refined_iron_block",
         () -> new BlockItem(ModBlocks.BLOOD_INFUSED_REFINED_IRON_BLOCK.get(), new Item.Properties()));
 
@@ -84,6 +102,12 @@ public class ModItems {
 
     public static final RegistryObject<Item> GHOST_SPAWN_EGG = ITEMS.register("ghost_spawn_egg",
         () -> new net.minecraftforge.common.ForgeSpawnEggItem(ModEntities.GHOST, 0x263544, 0x8EC8D8, new Item.Properties()));
+
+    public static final RegistryObject<Item> TASK_MASTER_VAMPIRE_SPAWN_EGG = ITEMS.register("task_master_vampire_spawn_egg",
+        () -> new net.minecraftforge.common.ForgeSpawnEggItem(de.teamlapen.vampirism.core.ModEntities.TASK_MASTER_VAMPIRE, 0x2B0912, 0xA8142E, new Item.Properties()));
+
+    public static final RegistryObject<Item> TASK_MASTER_HUNTER_SPAWN_EGG = ITEMS.register("task_master_hunter_spawn_egg",
+        () -> new net.minecraftforge.common.ForgeSpawnEggItem(de.teamlapen.vampirism.core.ModEntities.TASK_MASTER_HUNTER, 0x1D2B44, 0x4A90D9, new Item.Properties()));
 
     public static final Map<DyeColor, RegistryObject<Item>> COLORED_VAMPIRE_CLOAKS = new EnumMap<>(DyeColor.class);
 
@@ -125,9 +149,16 @@ public class ModItems {
                 output.accept(BLOOD_ALTAR_ITEM.get());
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
                 output.accept(BLOOD_HOURGLASS_ITEM.get());
+                output.accept(TOMBSTONE_SHORT_ITEM.get());
+                output.accept(TOMBSTONE_MEDIUM_ITEM.get());
+                output.accept(TOMBSTONE_CROSS_ITEM.get());
+                output.accept(BLOOD_INFUSER_ITEM.get());
+                output.accept(QUARREL_POUCH.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(DRACULA_SPAWN_EGG.get());
                 output.accept(GHOST_SPAWN_EGG.get());
+                output.accept(TASK_MASTER_VAMPIRE_SPAWN_EGG.get());
+                output.accept(TASK_MASTER_HUNTER_SPAWN_EGG.get());
                 for (RegistryObject<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {
                     output.accept(cloak.get());
                 }

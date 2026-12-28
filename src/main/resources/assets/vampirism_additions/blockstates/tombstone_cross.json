@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "vampirism_additions:block/tombstone_cross"
+    },
+    "facing=east": {
+      "model": "vampirism_additions:block/tombstone_cross",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "vampirism_additions:block/tombstone_cross",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "vampirism_additions:block/tombstone_cross",
+      "y": 270
+    }
+  }
+}

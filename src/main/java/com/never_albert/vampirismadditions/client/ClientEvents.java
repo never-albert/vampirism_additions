@@ -268,6 +268,11 @@ public class ClientEvents {
                     ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "filled"),
                     (stack, level, entity, seed) -> com.never_albert.vampirismadditions.item.PowerInjectionItem.getFilledState(stack)
                 );
+                ItemProperties.register(
+                    ModItems.QUARREL_POUCH.get(),
+                    ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "fullness"),
+                    (stack, level, entity, seed) -> com.never_albert.vampirismadditions.item.QuarrelPouchItem.getFullnessTier(stack)
+                );
             });
         }
 

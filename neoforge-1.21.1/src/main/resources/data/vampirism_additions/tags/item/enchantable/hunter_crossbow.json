@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:crossbow",
+    { "id": "vampirism:basic_crossbow", "required": false },
+    { "id": "vampirism:enhanced_crossbow", "required": false },
+    { "id": "vampirism:basic_double_crossbow", "required": false },
+    { "id": "vampirism:enhanced_double_crossbow", "required": false },
+    { "id": "vampirism:basic_tech_crossbow", "required": false },
+    { "id": "vampirism:enhanced_tech_crossbow", "required": false }
+  ]
+}

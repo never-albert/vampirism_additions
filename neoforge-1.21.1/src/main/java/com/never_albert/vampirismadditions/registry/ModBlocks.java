@@ -108,6 +108,23 @@ public class ModBlocks {
             .sound(SoundType.GLASS)
             .noOcclusion()));
 
+    public static final DeferredBlock<Block> TOMBSTONE_SHORT = BLOCKS.register("tombstone_short",
+        () -> new com.never_albert.vampirismadditions.block.TombstoneBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion(), 12.0D));
+
+    public static final DeferredBlock<Block> TOMBSTONE_MEDIUM = BLOCKS.register("tombstone_medium",
+        () -> new com.never_albert.vampirismadditions.block.TombstoneBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion(), 16.0D));
+
+    public static final DeferredBlock<Block> TOMBSTONE_CROSS = BLOCKS.register("tombstone_cross",
+        () -> new com.never_albert.vampirismadditions.block.TombstoneBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion(), 16.0D));
+
+    public static final DeferredBlock<Block> BLOOD_INFUSER = BLOCKS.register("blood_infuser",
+        () -> new com.never_albert.vampirismadditions.block.BloodInfuserBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK).strength(4.0F, 8.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()
+            .lightLevel(s -> s.getValue(com.never_albert.vampirismadditions.block.BloodInfuserBlock.ACTIVE) ? 8 : 0)));
+
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
     }

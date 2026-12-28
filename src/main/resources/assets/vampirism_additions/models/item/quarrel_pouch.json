@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vampirism_additions:item/quarrel_pouch_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "vampirism_additions:fullness": 1.0
+      },
+      "model": "vampirism_additions:item/quarrel_pouch_1"
+    },
+    {
+      "predicate": {
+        "vampirism_additions:fullness": 2.0
+      },
+      "model": "vampirism_additions:item/quarrel_pouch_2"
+    },
+    {
+      "predicate": {
+        "vampirism_additions:fullness": 3.0
+      },
+      "model": "vampirism_additions:item/quarrel_pouch_3"
+    }
+  ]
+}

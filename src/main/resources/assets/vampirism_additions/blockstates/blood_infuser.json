@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "vampirism_additions:block/blood_infuser/infuser"
+    },
+    "active=true": {
+      "model": "vampirism_additions:block/blood_infuser/infuser_blood"
+    }
+  }
+}
