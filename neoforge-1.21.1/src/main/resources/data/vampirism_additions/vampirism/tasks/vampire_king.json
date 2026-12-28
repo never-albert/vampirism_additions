@@ -1,0 +1,55 @@
+{
+  "requirements": {
+    "requirements": [
+      {
+        "type": "vampirism:entity",
+        "amount": 1,
+        "description": {
+          "translate": "entity.vampirism_additions.dracula"
+        },
+        "entityType": "vampirism_additions:dracula",
+        "id": "vampirism_additions:dracula"
+      },
+      {
+        "type": "vampirism:stat",
+        "amount": 10,
+        "description": {
+          "translate": "stat.vampirism.capture_village"
+        },
+        "id": "vampirism:capture_village",
+        "stat": "vampirism:capture_village"
+      },
+      {
+        "type": "vampirism:entity_type",
+        "amount": 20,
+        "description": {
+          "translate": "entity_tag.vampirism.hunter"
+        },
+        "entityType": "vampirism:hunter",
+        "id": "vampirism:hunter"
+      },
+      {
+        "type": "vampirism:entity_type",
+        "amount": 8,
+        "description": {
+          "translate": "entity_tag.vampirism.advanced_hunter"
+        },
+        "entityType": "vampirism:advanced_hunter",
+        "id": "vampirism:advanced_hunter"
+      }
+    ]
+  },
+  "rewards": {
+    "type": "vampirism_additions:king_reward"
+  },
+  "title": {
+    "translate": "task.vampirism_additions.vampire_king"
+  },
+  "unlocker": [
+    {
+      "type": "vampirism:lord_level",
+      "exact": true,
+      "reqLordLevel": 5
+    }
+  ]
+}

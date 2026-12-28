@@ -3,6 +3,7 @@ package com.never_albert.vampirismadditions.registry;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsData;
 import com.never_albert.vampirismadditions.capability.FaceCustomizationData;
+import com.never_albert.vampirismadditions.capability.KingData;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -25,12 +26,21 @@ public class ModAttachments {
         () -> AttachmentType.serializable(FaceCustomizationData::new).copyOnDeath().build()
     );
 
+    public static final Supplier<AttachmentType<KingData>> KING_DATA = ATTACHMENTS.register(
+        "king_data",
+        () -> AttachmentType.serializable(KingData::new).copyOnDeath().build()
+    );
+
     public static BatWingsData getBatWings(Player player) {
         return player.getData(BAT_WINGS);
     }
 
     public static FaceCustomizationData getFaceCustomization(Player player) {
         return player.getData(FACE_CUSTOMIZATION);
+    }
+
+    public static KingData getKingData(Player player) {
+        return player.getData(KING_DATA);
     }
 
     public static void register(IEventBus modEventBus) {

@@ -53,6 +53,8 @@ public class PowerInjectionItem extends Item {
     private static final String TAG_EYE_TYPE = "EyeType";
     private static final String TAG_FANG_TYPE = "FangType";
     private static final String TAG_GLOWING_EYES = "GlowingEyes";
+    private static final String TAG_IS_KING = "IsKing";
+    private static final String TAG_ROYAL_POINTS = "RoyalSkillPoints";
 
     public PowerInjectionItem(Properties properties) {
         super(properties.stacksTo(1).rarity(Rarity.EPIC));
@@ -184,6 +186,11 @@ public class PowerInjectionItem extends Item {
 
             com.never_albert.vampirismadditions.compat.BloodlinesCompat.saveBloodline(player, data);
             com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.saveAge(player, data);
+            var king = com.never_albert.vampirismadditions.registry.ModAttachments.getKingData(player);
+            if (king.isKing()) {
+                data.putBoolean(TAG_IS_KING, true);
+                data.putInt(TAG_ROYAL_POINTS, king.getRoyalSkillPoints());
+            }
 
             setPowerData(stack, data);
             handler.leaveFaction(false);
@@ -243,6 +250,12 @@ public class PowerInjectionItem extends Item {
 
             com.never_albert.vampirismadditions.compat.BloodlinesCompat.restoreBloodline(player, data);
             com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.restoreAge(player, data);
+            if (data.getBoolean(TAG_IS_KING)) {
+                var king = com.never_albert.vampirismadditions.registry.ModAttachments.getKingData(player);
+                king.setKing(true);
+                king.setRoyalSkillPoints(data.getInt(TAG_ROYAL_POINTS));
+                com.never_albert.vampirismadditions.network.ModNetwork.syncKingToTrackingAndSelf(player);
+            }
 
             setPowerData(stack, null);
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 0.9F);
@@ -268,7 +281,10 @@ public class PowerInjectionItem extends Item {
         tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.level", data.getInt(TAG_LEVEL))
             .withStyle(ChatFormatting.WHITE));
         int lordLevel = data.getInt(TAG_LORD_LEVEL);
-        if (lordLevel > 0) {
+        if (data.getBoolean(TAG_IS_KING)) {
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.king")
+                .withStyle(ChatFormatting.GOLD));
+        } else if (lordLevel > 0) {
             tooltip.add(Component.translatable("tooltip.vampirism_additions.power_injection.lord_level", lordLevel)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         }

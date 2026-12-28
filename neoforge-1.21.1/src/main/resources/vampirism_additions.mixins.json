@@ -11,6 +11,7 @@
     "MedChairBlockMixin",
     "PlayableFactionMixin",
     "PlayerPoseMixin",
+    "SkillHandlerMixin",
     "VampireFangItemMixin",
     "VampireLevelingMixin"
   ],

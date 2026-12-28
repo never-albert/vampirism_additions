@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -48,6 +48,7 @@ public class ModNetwork {
         registrar.playToClient(SyncFaceCustomizationPacket.TYPE, SyncFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSyncFaceCustomization);
         registrar.playToClient(SyncBloodMoonPacket.TYPE, SyncBloodMoonPacket.STREAM_CODEC, ModNetwork::handleSyncBloodMoon);
         registrar.playToClient(DraculaEventPacket.TYPE, DraculaEventPacket.STREAM_CODEC, ModNetwork::handleDraculaEvent);
+        registrar.playToClient(SyncKingDataPacket.TYPE, SyncKingDataPacket.STREAM_CODEC, ModNetwork::handleSyncKingData);
     }
 
     public static void sendBloodMoon(ServerPlayer player, boolean active) {
@@ -98,6 +99,7 @@ public class ModNetwork {
         );
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, pkt);
         syncFaceToTrackingAndSelf(player);
+        syncKingToTrackingAndSelf(player);
     }
 
     public static void syncTo(ServerPlayer target, ServerPlayer player) {
@@ -114,6 +116,29 @@ public class ModNetwork {
         PacketDistributor.sendToPlayer(target, new SyncFaceCustomizationPacket(
             player.getId(), face.getEyePosition(), face.getFangPosition(), face.isHideEyes(), face.isHideFangs()
         ));
+        var king = ModAttachments.getKingData(player);
+        PacketDistributor.sendToPlayer(target, new SyncKingDataPacket(
+            player.getId(), king.isKing(), king.getRoyalSkillPoints()
+        ));
+    }
+
+    public static void syncKingToTrackingAndSelf(ServerPlayer player) {
+        var king = ModAttachments.getKingData(player);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SyncKingDataPacket(
+            player.getId(), king.isKing(), king.getRoyalSkillPoints()
+        ));
+    }
+
+    private static void handleSyncKingData(SyncKingDataPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            var level = ctx.player().level();
+            Entity entity = level.getEntity(msg.entityId());
+            if (entity instanceof Player target) {
+                var king = ModAttachments.getKingData(target);
+                king.setKing(msg.isKing());
+                king.setRoyalSkillPoints(msg.royalSkillPoints());
+            }
+        });
     }
 
     public static void syncFaceToTrackingAndSelf(ServerPlayer player) {
@@ -377,6 +402,22 @@ public class ModNetwork {
         public static final StreamCodec<ByteBuf, SyncBloodMoonPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, SyncBloodMoonPacket::active,
             SyncBloodMoonPacket::new
+        );
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SyncKingDataPacket(int entityId, boolean isKing, int royalSkillPoints) implements CustomPacketPayload {
+        public static final Type<SyncKingDataPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_king_data"));
+        public static final StreamCodec<ByteBuf, SyncKingDataPacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SyncKingDataPacket::entityId,
+            ByteBufCodecs.BOOL, SyncKingDataPacket::isKing,
+            ByteBufCodecs.VAR_INT, SyncKingDataPacket::royalSkillPoints,
+            SyncKingDataPacket::new
         );
 
         @Override

@@ -1,17 +1,50 @@
 package com.never_albert.vampirismadditions.mixin;
 
+import com.never_albert.vampirismadditions.capability.KingData;
+import com.never_albert.vampirismadditions.registry.ModAttachments;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.api.entity.factions.IPlayableFaction;
 import de.teamlapen.vampirism.entity.factions.FactionPlayerHandler;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = FactionPlayerHandler.class, remap = false)
 public abstract class FactionPlayerHandlerMixin {
     @Shadow
+    @Final
+    private Player player;
+
+    @Shadow
     private int currentLevel;
+
+    @Shadow
+    private IPlayableFaction.TitleGender titleGender;
+
+    @Inject(method = "getLordTitle", at = @At("HEAD"), cancellable = true)
+    private void vampirismAdditions$kingTitle(CallbackInfoReturnable<Component> cir) {
+        if (this.player != null && ModAttachments.getKingData(this.player).isKing()) {
+            boolean female = this.titleGender == IPlayableFaction.TitleGender.FEMALE;
+            String key = female
+                ? "text.vampirism_additions.lord_title.vampire.female.king"
+                : "text.vampirism_additions.lord_title.vampire.male.king";
+            cir.setReturnValue(Component.translatable(key));
+        }
+    }
+
+    @Inject(method = "leaveFaction", at = @At("RETURN"))
+    private void vampirismAdditions$clearKingOnLeave(boolean die, CallbackInfo ci) {
+        if (this.player != null) {
+            KingData.leaveKing(this.player);
+        }
+    }
 
     @Redirect(
         method = "setLordLevel(IZ)Z",

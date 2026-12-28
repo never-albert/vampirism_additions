@@ -1,6 +1,7 @@
 package com.never_albert.vampirismadditions.mixin;
 
 import com.never_albert.vampirismadditions.compat.BloodlinesCompat;
+import com.never_albert.vampirismadditions.registry.ModAttachments;
 import de.teamlapen.vampirism.api.entity.factions.ISkillTree;
 import de.teamlapen.vampirism.client.gui.screens.skills.SkillsTabScreen;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,14 @@ public abstract class SkillsTabScreenMixin {
     @Inject(method = "getRemainingPoints", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$showBloodlinePoints(CallbackInfoReturnable<Integer> cir) {
         if (this.skillTree == null || this.minecraft == null || this.minecraft.player == null) {
+            return;
+        }
+        boolean isKingTab = this.skillTree.unwrapKey()
+            .map(key -> "vampirism_additions".equals(key.location().getNamespace())
+                && "vampire/king".equals(key.location().getPath()))
+            .orElse(false);
+        if (isKingTab) {
+            cir.setReturnValue(ModAttachments.getKingData(this.minecraft.player).getRoyalSkillPoints());
             return;
         }
         boolean isBloodlinesTab = this.skillTree.unwrapKey()

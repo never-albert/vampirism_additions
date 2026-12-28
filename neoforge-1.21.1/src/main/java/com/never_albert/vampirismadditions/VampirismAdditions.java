@@ -9,6 +9,7 @@ import com.never_albert.vampirismadditions.registry.ModBlocks;
 import com.never_albert.vampirismadditions.registry.ModEntities;
 import com.never_albert.vampirismadditions.registry.ModFluids;
 import com.never_albert.vampirismadditions.registry.ModItems;
+import com.never_albert.vampirismadditions.registry.ModKingContent;
 import com.never_albert.vampirismadditions.registry.ModSkills;
 import com.never_albert.vampirismadditions.registry.ModSounds;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,6 +49,7 @@ public class VampirismAdditions {
         ModItems.register(modEventBus);
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);
+        ModKingContent.register(modEventBus);
         modEventBus.addListener(this::onBuildCreativeTab);
         modEventBus.addListener(this::onLoadComplete);
         LOGGER.info("Initializing {} (NeoForge 1.21.1)", MOD_ID);

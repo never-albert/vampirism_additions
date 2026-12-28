@@ -1,0 +1,17 @@
+{
+  "display": {
+    "count": 1,
+    "id": "vampirism:vampire_clothing_hat"
+  },
+  "faction": {
+    "id": "vampirism:vampire"
+  },
+  "name": {
+    "translate": "gui.vampirism_additions.skills.king"
+  },
+  "unlock_predicate": {
+    "type_specific": {
+      "type": "vampirism_additions:is_king"
+    }
+  }
+}
