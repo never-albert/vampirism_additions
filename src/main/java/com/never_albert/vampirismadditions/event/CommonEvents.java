@@ -44,6 +44,10 @@ public class CommonEvents {
                 new com.never_albert.vampirismadditions.capability.FaceCustomizationProvider();
             event.addCapability(com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.KEY, faceProvider);
             event.addListener(faceProvider::invalidate);
+            com.never_albert.vampirismadditions.capability.KingProvider kingProvider =
+                new com.never_albert.vampirismadditions.capability.KingProvider();
+            event.addCapability(com.never_albert.vampirismadditions.capability.KingProvider.KEY, kingProvider);
+            event.addListener(kingProvider::invalidate);
         }
     }
 
@@ -167,6 +171,11 @@ public class CommonEvents {
                 newFace.copyFrom(oldFace)
             )
         );
+        com.never_albert.vampirismadditions.capability.KingProvider.get(event.getOriginal()).ifPresent(oldKing ->
+            com.never_albert.vampirismadditions.capability.KingProvider.get(event.getEntity()).ifPresent(newKing ->
+                newKing.copyFrom(oldKing)
+            )
+        );
         event.getOriginal().invalidateCaps();
     }
 
@@ -242,6 +251,7 @@ public class CommonEvents {
         @SubscribeEvent
         public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
             event.register(BatWingsData.class);
+            event.register(com.never_albert.vampirismadditions.capability.KingData.class);
         }
     }
 }

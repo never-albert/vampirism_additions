@@ -3,7 +3,9 @@ package com.never_albert.vampirismadditions.registry;
 import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.capability.BatWingsProvider;
 import com.never_albert.vampirismadditions.network.ModNetwork;
+import com.never_albert.vampirismadditions.skill.IKingSkill;
 import de.teamlapen.vampirism.api.VampirismRegistries;
+import de.teamlapen.vampirism.api.entity.player.actions.IAction;
 import de.teamlapen.vampirism.api.entity.player.skills.ISkill;
 import de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer;
 import de.teamlapen.vampirism.entity.player.skills.ActionSkill;
@@ -13,6 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.function.Supplier;
 
 public class ModSkills {
     public static final DeferredRegister<ISkill<?>> SKILLS =
@@ -46,6 +50,38 @@ public class ModSkills {
         () -> new ActionSkill<>(ModActions.CHANGE_WEATHER, 2, true)
             .setHasDefaultDescription()
     );
+
+    public static final RegistryObject<ISkill<IVampirePlayer>> KING_ROOT = SKILLS.register("king_root",
+        () -> new KingRootSkill(0)
+            .setHasDefaultDescription()
+    );
+
+    public static final RegistryObject<ISkill<IVampirePlayer>> MIST = SKILLS.register("mist",
+        () -> new KingActionSkill(ModActions.MIST, 1)
+            .setHasDefaultDescription()
+    );
+
+    public static final RegistryObject<ISkill<IVampirePlayer>> AURA_OF_DARKNESS = SKILLS.register("aura_of_darkness",
+        () -> new KingActionSkill(ModActions.AURA_OF_DARKNESS, 1)
+            .setHasDefaultDescription()
+    );
+
+    private static class KingRootSkill extends VampirismSkill.SimpleVampireSkill implements IKingSkill {
+        KingRootSkill(int cost) {
+            super(cost, true);
+        }
+
+        @Override
+        public boolean requiresRoyalPoint() {
+            return false;
+        }
+    }
+
+    private static class KingActionSkill extends ActionSkill<IVampirePlayer> implements IKingSkill {
+        KingActionSkill(Supplier<? extends IAction<IVampirePlayer>> action, int cost) {
+            super(action, cost, true);
+        }
+    }
 
     public static void register(IEventBus modEventBus) {
         SKILLS.register(modEventBus);

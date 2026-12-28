@@ -31,7 +31,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "main"),
         () -> PROTOCOL_VERSION,
@@ -63,6 +63,8 @@ public class ModNetwork {
             SetFaceCustomizationPacket::encode, SetFaceCustomizationPacket::decode, SetFaceCustomizationPacket::handle);
         CHANNEL.registerMessage(id++, SyncFaceCustomizationPacket.class,
             SyncFaceCustomizationPacket::encode, SyncFaceCustomizationPacket::decode, SyncFaceCustomizationPacket::handle);
+        CHANNEL.registerMessage(id++, SyncKingDataPacket.class,
+            SyncKingDataPacket::encode, SyncKingDataPacket::decode, SyncKingDataPacket::handle);
     }
 
     public static void sendBloodMoon(ServerPlayer player, boolean active) {
@@ -71,6 +73,13 @@ public class ModNetwork {
 
     public static void sendBloodMoonToAll(net.minecraft.server.MinecraftServer server, boolean active) {
         CHANNEL.send(PacketDistributor.ALL.noArg(), new SyncBloodMoonPacket(active));
+    }
+
+    public static void syncKingToTrackingAndSelf(ServerPlayer player) {
+        com.never_albert.vampirismadditions.capability.KingProvider.get(player).ifPresent(king ->
+            CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new SyncKingDataPacket(player.getId(), king.isKing(), king.getRoyalSkillPoints()))
+        );
     }
 
     public static void syncFaceToTrackingAndSelf(ServerPlayer player) {
@@ -104,6 +113,7 @@ public class ModNetwork {
             CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), pkt);
         });
         syncFaceToTrackingAndSelf(player);
+        syncKingToTrackingAndSelf(player);
     }
 
     public static void syncTo(ServerPlayer target, ServerPlayer player) {
@@ -432,6 +442,33 @@ public class ModNetwork {
                     com.never_albert.vampirismadditions.capability.FaceCustomizationProvider.get(target).ifPresent(face -> {
                         face.setEyePosition(msg.eyePosition); face.setFangPosition(msg.fangPosition);
                         face.setHideEyes(msg.hideEyes); face.setHideFangs(msg.hideFangs);
+                    });
+                }
+            }));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SyncKingDataPacket {
+        private final int entityId, royalSkillPoints;
+        private final boolean isKing;
+        public SyncKingDataPacket(int entityId, boolean isKing, int royalSkillPoints) {
+            this.entityId = entityId; this.isKing = isKing; this.royalSkillPoints = royalSkillPoints;
+        }
+        public static void encode(SyncKingDataPacket msg, FriendlyByteBuf buf) {
+            buf.writeVarInt(msg.entityId); buf.writeBoolean(msg.isKing); buf.writeVarInt(msg.royalSkillPoints);
+        }
+        public static SyncKingDataPacket decode(FriendlyByteBuf buf) {
+            return new SyncKingDataPacket(buf.readVarInt(), buf.readBoolean(), buf.readVarInt());
+        }
+        public static void handle(SyncKingDataPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                var level = Minecraft.getInstance().level;
+                if (level == null) return;
+                Entity entity = level.getEntity(msg.entityId);
+                if (entity instanceof Player target) {
+                    com.never_albert.vampirismadditions.capability.KingProvider.get(target).ifPresent(king -> {
+                        king.setKing(msg.isKing); king.setRoyalSkillPoints(msg.royalSkillPoints);
                     });
                 }
             }));
