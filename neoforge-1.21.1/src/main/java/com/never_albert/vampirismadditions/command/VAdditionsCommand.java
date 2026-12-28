@@ -70,6 +70,7 @@ public class VAdditionsCommand {
                         })
                     )
                 )
+                .then(com.never_albert.vampirismadditions.bloodmoon.BloodMoonCommand.build())
         );
     }
 }
