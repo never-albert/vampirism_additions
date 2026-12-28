@@ -91,5 +91,17 @@
   "gui.vampirism_additions.appearance.wings": "Крылья: стиль %s",
   "gui.vampirism_additions.appearance.title_table": "Титулы лорда",
   "gui.vampirism_additions.appearance.title_default": "По умолчанию",
-  "gui.vampirism_additions.appearance.title_female": "Женский"
+  "gui.vampirism_additions.appearance.title_female": "Женский",
+  "item.vampirism_additions.power_injection": "Приёмная инъекция",
+  "tooltip.vampirism_additions.power_injection.empty": "Зажмите ПКМ, чтобы извлечь всю свою силу фракции",
+  "tooltip.vampirism_additions.power_injection.faction": "Фракция: %s",
+  "tooltip.vampirism_additions.power_injection.owner": "Владелец: %s",
+  "tooltip.vampirism_additions.power_injection.level": "Уровень: %s",
+  "tooltip.vampirism_additions.power_injection.lord_level": "Уровень лорда: %s",
+  "tooltip.vampirism_additions.power_injection.skills": "Навыков сохранено: %s",
+  "tooltip.vampirism_additions.power_injection.use_hint": "Зажмите ПКМ, чтобы вернуть силу",
+  "message.vampirism_additions.power_injection.no_faction": "Вы не состоите ни в одной фракции.",
+  "message.vampirism_additions.power_injection.extracted": "Вся ваша сила запечатана в инъекции!",
+  "message.vampirism_additions.power_injection.restored": "Сила полностью восстановлена!",
+  "message.vampirism_additions.power_injection.unknown_faction": "Не удалось восстановить неизвестную фракцию."
 }

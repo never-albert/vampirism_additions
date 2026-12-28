@@ -235,11 +235,18 @@ public class ClientEvents {
     public static class ModBusEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> ItemProperties.register(
-                ModItems.LEECH_SWORD.get(),
-                ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "blood"),
-                (stack, level, entity, seed) -> LeechSwordItem.getBlood(stack) > 0 ? 1.0F : 0.0F
-            ));
+            event.enqueueWork(() -> {
+                ItemProperties.register(
+                    ModItems.LEECH_SWORD.get(),
+                    ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "blood"),
+                    (stack, level, entity, seed) -> LeechSwordItem.getBlood(stack) > 0 ? 1.0F : 0.0F
+                );
+                ItemProperties.register(
+                    ModItems.POWER_INJECTION.get(),
+                    ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "filled"),
+                    (stack, level, entity, seed) -> com.never_albert.vampirismadditions.item.PowerInjectionItem.getFilledState(stack)
+                );
+            });
         }
 
         @SubscribeEvent

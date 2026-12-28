@@ -4,6 +4,7 @@ import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.item.BloodBurgerItem;
 import com.never_albert.vampirismadditions.item.ColoredVampireCloakItem;
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
+import com.never_albert.vampirismadditions.item.PowerInjectionItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
 import com.never_albert.vampirismadditions.item.WeakVampireFangItem;
 import net.minecraft.core.registries.Registries;
@@ -41,6 +42,9 @@ public class ModItems {
     public static final DeferredItem<Item> BLOOD_BURGER = ITEMS.register("blood_burger",
         () -> new BloodBurgerItem(new Item.Properties()));
 
+    public static final DeferredItem<Item> POWER_INJECTION = ITEMS.register("power_injection",
+        () -> new PowerInjectionItem(new Item.Properties()));
+
     public static final DeferredItem<BlockItem> CHALICE_ITEM = ITEMS.register("chalice",
         () -> new BlockItem(ModBlocks.CHALICE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
@@ -77,6 +81,7 @@ public class ModItems {
                 output.accept(WEAK_VAMPIRE_FANG.get());
                 output.accept(PURE_BLOOD_5.get());
                 output.accept(BLOOD_BURGER.get());
+                output.accept(POWER_INJECTION.get());
                 output.accept(CHALICE_ITEM.get());
                 output.accept(END_ALTAR_PILLAR_ITEM.get());
                 output.accept(BLOOD_ALTAR_ITEM.get());

@@ -91,5 +91,17 @@
   "gui.vampirism_additions.appearance.wings": "Wings: Style %s",
   "gui.vampirism_additions.appearance.title_table": "Lord Titles",
   "gui.vampirism_additions.appearance.title_default": "Default",
-  "gui.vampirism_additions.appearance.title_female": "Female"
+  "gui.vampirism_additions.appearance.title_female": "Female",
+  "item.vampirism_additions.power_injection": "Receiver Injection",
+  "tooltip.vampirism_additions.power_injection.empty": "Hold right-click to extract all your faction power",
+  "tooltip.vampirism_additions.power_injection.faction": "Faction: %s",
+  "tooltip.vampirism_additions.power_injection.owner": "Owner: %s",
+  "tooltip.vampirism_additions.power_injection.level": "Level: %s",
+  "tooltip.vampirism_additions.power_injection.lord_level": "Lord Level: %s",
+  "tooltip.vampirism_additions.power_injection.skills": "Skills saved: %s",
+  "tooltip.vampirism_additions.power_injection.use_hint": "Hold right-click to restore power",
+  "message.vampirism_additions.power_injection.no_faction": "You don't belong to any faction.",
+  "message.vampirism_additions.power_injection.extracted": "All your power has been sealed in the injection!",
+  "message.vampirism_additions.power_injection.restored": "Your power has been fully restored!",
+  "message.vampirism_additions.power_injection.unknown_faction": "Could not restore unknown faction."
 }

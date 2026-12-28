@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vampirism_additions:item/power_injection_empty"
+  },
+  "overrides": [
+    {
+      "predicate": { "vampirism_additions:filled": 1.0 },
+      "model": "vampirism_additions:item/power_injection_vampire"
+    },
+    {
+      "predicate": { "vampirism_additions:filled": 2.0 },
+      "model": "vampirism_additions:item/power_injection_hunter"
+    },
+    {
+      "predicate": { "vampirism_additions:filled": 3.0 },
+      "model": "vampirism_additions:item/power_injection_werewolf"
+    }
+  ]
+}
