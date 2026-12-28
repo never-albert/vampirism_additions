@@ -53,10 +53,9 @@ public abstract class SkillsScreenMixin extends Screen {
             root,
             new ISkill<?>[]{ModSkills.MIST.get()}
         );
-        SkillNode mist = root.getChildren().get(0);
         new SkillNode(
             new ResourceLocation("vampirism_additions", "king_aura_of_darkness"),
-            mist,
+            root,
             new ISkill<?>[]{ModSkills.AURA_OF_DARKNESS.get()}
         );
 

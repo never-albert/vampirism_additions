@@ -65,15 +65,6 @@ public class MistAction extends DefaultVampireAction implements ILastingAction<I
 
     @Override
     public boolean onUpdate(IVampirePlayer vampire) {
-        Player player = vampire.getRepresentingPlayer();
-        if (player.level() instanceof ServerLevel serverLevel && player.tickCount % 2 == 0) {
-            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
-                player.getX(), player.getY() + 0.9D, player.getZ(),
-                4, 0.35D, 0.45D, 0.35D, 0.01D);
-            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                player.getX(), player.getY() + 0.5D, player.getZ(),
-                1, 0.25D, 0.25D, 0.25D, 0.005D);
-        }
         return false;
     }
 

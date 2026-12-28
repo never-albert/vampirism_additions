@@ -11,11 +11,15 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.never_albert.vampirismadditions.entity.dracula.DraculaEntity;
 import com.never_albert.vampirismadditions.entity.dracula.DraculaState;
+import com.never_albert.vampirismadditions.registry.ModActions;
+import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -69,6 +73,12 @@ public final class DraculaMistRenderer {
         INSTANCES.clear();
     }
 
+    public static boolean isPlayerMisting(Player player) {
+        return VampirePlayer.getOpt(player)
+            .map(vp -> vp.getActionHandler().isActionActive(ModActions.MIST.getId()))
+            .orElse(false);
+    }
+
     public static void tickClient() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
@@ -78,7 +88,8 @@ public final class DraculaMistRenderer {
         if (mc.isPaused()) return;
 
         for (Entity entity : mc.level.entitiesForRendering()) {
-            boolean misting = entity instanceof DraculaEntity d && d.getState() == DraculaState.MIST;
+            boolean misting = (entity instanceof DraculaEntity d && d.getState() == DraculaState.MIST)
+                || (entity instanceof Player p && isPlayerMisting(p));
             MistState state = STATES.get(entity.getUUID());
             if (state == null) {
                 if (!misting) continue;
@@ -90,13 +101,13 @@ public final class DraculaMistRenderer {
         STATES.values().removeIf(s -> s.fadeCurrent <= 0.0F);
     }
 
-    public static void submitMistCloud(DraculaEntity dracula, float partialTick, PoseStack poseStack) {
-        MistState state = STATES.get(dracula.getUUID());
+    public static void submitMistCloud(LivingEntity entity, float partialTick, PoseStack poseStack) {
+        MistState state = STATES.get(entity.getUUID());
         float fade = state != null ? Mth.lerp(partialTick, state.fadePrevious, state.fadeCurrent) : 1.0F;
         if (fade <= 0.0F) return;
 
-        float entityWidth = dracula.getBbWidth();
-        float entityHeight = dracula.getBbHeight();
+        float entityWidth = entity.getBbWidth();
+        float entityHeight = entity.getBbHeight();
         if (entityWidth <= 0.0F || entityHeight <= 0.0F) return;
 
         float radiusXZ = entityWidth * WIDTH_SCALE * 0.5F;

@@ -28,6 +28,13 @@ public abstract class FactionPlayerHandlerMixin {
     @Shadow
     private IPlayableFaction.TitleGender titleGender;
 
+    @Inject(method = "getLordLevel", at = @At("RETURN"), cancellable = true)
+    private void vampirismAdditions$kingLordLevel6(CallbackInfoReturnable<Integer> cir) {
+        if (this.player != null && ModAttachments.getKingData(this.player).isKing()) {
+            cir.setReturnValue(6);
+        }
+    }
+
     @Inject(method = "getLordTitle", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$kingTitle(CallbackInfoReturnable<Component> cir) {
         if (this.player != null && ModAttachments.getKingData(this.player).isKing()) {

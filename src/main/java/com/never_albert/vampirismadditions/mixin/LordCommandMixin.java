@@ -63,8 +63,11 @@ public abstract class LordCommandMixin {
             String key = female ? "message.vampirism_additions.become_queen" : "message.vampirism_additions.become_king";
             player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
             context.getSource().sendSuccess(() -> Component.translatable(
-                female ? "text.vampirism_additions.lord_title.vampire.female.king" : "text.vampirism_additions.lord_title.vampire.male.king"
-            ).append(" -> ").append(player.getDisplayName()), true);
+                "command.vampirism.base.lord.successful",
+                player.getName(),
+                handler.getCurrentFaction().getName(),
+                handler.getLordLevel()
+            ), true);
             handledAny = true;
         }
         if (handledAny) {

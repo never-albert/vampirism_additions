@@ -1,12 +1,10 @@
 {
   "children": [
     {
-      "children": [
-        {
-          "node": "vampirism_additions:king_aura_of_darkness"
-        }
-      ],
       "node": "vampirism_additions:king_mist"
+    },
+    {
+      "node": "vampirism_additions:king_aura_of_darkness"
     }
   ],
   "node": "vampirism_additions:king_root",
