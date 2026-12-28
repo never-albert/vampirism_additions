@@ -274,9 +274,9 @@ public class PowerInjectionItem extends Item {
     }
 
     private static Component factionLabel(String factionId) {
-        if (factionId.contains("vampire")) return Component.translatable("faction.vampirism.vampire").withStyle(ChatFormatting.DARK_RED);
-        if (factionId.contains("hunter")) return Component.translatable("faction.vampirism.hunter").withStyle(ChatFormatting.BLUE);
-        if (factionId.contains("werewolf")) return Component.translatable("faction.werewolves.werewolf").withStyle(ChatFormatting.GOLD);
+        if (factionId.contains("vampire")) return Component.translatable("tooltip.vampirism_additions.power_injection.faction.vampire").withStyle(ChatFormatting.DARK_RED);
+        if (factionId.contains("hunter")) return Component.translatable("tooltip.vampirism_additions.power_injection.faction.hunter").withStyle(ChatFormatting.BLUE);
+        if (factionId.contains("werewolf")) return Component.translatable("tooltip.vampirism_additions.power_injection.faction.werewolf").withStyle(ChatFormatting.GOLD);
         return Component.literal(factionId).withStyle(ChatFormatting.GRAY);
     }
 }
