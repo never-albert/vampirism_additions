@@ -39,7 +39,8 @@ public class VampirismAdditions {
         "vampire_cloak_white_black"
     );
 
-    public VampirismAdditions(IEventBus modEventBus) {
+    public VampirismAdditions(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.never_albert.vampirismadditions.config.ModConfig.SPEC);
         ModAttachments.register(modEventBus);
         ModSounds.register(modEventBus);
         ModEntities.register(modEventBus);

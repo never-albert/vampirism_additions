@@ -101,7 +101,7 @@ public class BatWingsData {
         this.wingsRebornFlying = next;
         if (next) {
             setWingsState(WingsState.FLYING, player.tickCount);
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide && com.never_albert.vampirismadditions.config.ModConfig.isDragonWingSoundsEnabled()) {
                 player.level().playSound(
                     null,
                     player.getX(),
@@ -262,7 +262,7 @@ public class BatWingsData {
         player.setDeltaMovement(newDeltaMovement);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide && com.never_albert.vampirismadditions.config.ModConfig.isDragonWingSoundsEnabled()) {
             player.level().playSound(
                 null,
                 player.getX(),
@@ -328,7 +328,7 @@ public class BatWingsData {
                         player.setDeltaMovement(nextMot);
                     }
                     player.fallDistance = 0.0F;
-                    if (!player.level().isClientSide && player.tickCount % 14 == 0 && player.getDeltaMovement().y > -0.08D) {
+                    if (!player.level().isClientSide && com.never_albert.vampirismadditions.config.ModConfig.isDragonWingSoundsEnabled() && player.tickCount % 14 == 0 && player.getDeltaMovement().y > -0.08D) {
                         player.level().playSound(
                             null,
                             player.getX(),

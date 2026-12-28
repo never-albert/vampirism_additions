@@ -41,6 +41,7 @@ public class VampirismAdditions {
     );
 
     public VampirismAdditions(FMLJavaModLoadingContext context) {
+        context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, com.never_albert.vampirismadditions.config.ModConfig.SPEC);
         IEventBus modEventBus = context.getModEventBus();
         ModSounds.register(modEventBus);
         ModEntities.register(modEventBus);
