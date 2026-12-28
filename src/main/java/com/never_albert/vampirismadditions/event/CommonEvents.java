@@ -336,6 +336,34 @@ public class CommonEvents {
     }
 
     @SubscribeEvent
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (event.getEntity().isShiftKeyDown()) return;
+        if (!(event.getTarget() instanceof de.teamlapen.vampirism.entity.hunter.HunterTrainerEntity)) return;
+        if (event.getItemStack().getItem() instanceof net.minecraft.world.item.SpawnEggItem) return;
+
+        Player player = event.getEntity();
+        boolean isMaxHunter = de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player)
+            .map(hp -> hp.getLevel() >= 14).orElse(false);
+        if (isMaxHunter) {
+            if (!event.getLevel().isClientSide()) {
+                boolean marshall = com.never_albert.vampirismadditions.capability.KingProvider.get(player)
+                    .map(com.never_albert.vampirismadditions.capability.KingData::isMarshall).orElse(false);
+                player.displayClientMessage(
+                    net.minecraft.network.chat.Component.translatable(
+                        marshall
+                            ? "dialogue.vampirism_additions.hunter_trainer.marshall"
+                            : "dialogue.vampirism_additions.hunter_trainer.max_level"
+                    ),
+                    false
+                );
+            }
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onLivingChangeTarget(net.minecraftforge.event.entity.living.LivingChangeTargetEvent event) {
         if (!(event.getEntity() instanceof de.teamlapen.vampirism.entity.vampire.VampireBaronEntity baron)) return;
         net.minecraft.world.entity.LivingEntity target = event.getNewTarget();

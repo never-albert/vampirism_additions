@@ -146,5 +146,7 @@
   "message.vampirism_additions.blood_moon_seal.already_active": "Кровавая луна уже взошла!",
   "message.vampirism_additions.blood_moon_seal.already_scheduled": "Кровавая луна уже призвана на ближайшую ночь.",
   "entity.vampirism_additions.ghost": "Призрак",
-  "item.vampirism_additions.ghost_spawn_egg": "Яйцо призыва призрака"
+  "item.vampirism_additions.ghost_spawn_egg": "Яйцо призыва призрака",
+  "dialogue.vampirism_additions.hunter_trainer.marshall": "Честь видеть вас, Маршал! Вы давно превзошли всё, чему я могу научить.",
+  "dialogue.vampirism_additions.hunter_trainer.max_level": "Ты уже достиг вершины мастерства охотника — мне больше нечему тебя учить."
 }
