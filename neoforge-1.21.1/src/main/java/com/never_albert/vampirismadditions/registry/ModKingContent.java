@@ -40,6 +40,12 @@ public class ModKingContent {
     public static final DeferredRegister<MapCodec<? extends ITaskRewardInstance>> TASK_REWARD_INSTANCES =
         DeferredRegister.create(VampirismRegistries.Keys.TASK_REWARD_INSTANCE, VampirismAdditions.MOD_ID);
 
+    public static final DeferredRegister<de.teamlapen.vampirism.api.items.oil.IOil> OILS =
+        DeferredRegister.create(VampirismRegistries.Keys.OIL, VampirismAdditions.MOD_ID);
+
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> SOVEREIGN_BLOOD_OIL =
+        OILS.register("sovereign_blood", () -> new de.teamlapen.vampirism.items.oil.Oil(0xff1785));
+
     public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<IsKingPredicate>> IS_KING_PREDICATE =
         ENTITY_SUB_PREDICATES.register("is_king", () -> IsKingPredicate.CODEC);
 
@@ -56,6 +62,7 @@ public class ModKingContent {
         ENTITY_SUB_PREDICATES.register(modEventBus);
         TASK_REWARDS.register(modEventBus);
         TASK_REWARD_INSTANCES.register(modEventBus);
+        OILS.register(modEventBus);
     }
 
     public static final class IsKingPredicate implements EntitySubPredicate {

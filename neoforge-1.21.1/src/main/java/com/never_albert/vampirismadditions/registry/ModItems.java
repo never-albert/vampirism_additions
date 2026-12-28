@@ -39,6 +39,9 @@ public class ModItems {
     public static final DeferredItem<Item> PURE_BLOOD_5 = ITEMS.register("pure_blood_5",
         () -> new PureBlood6Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> SOVEREIGN_BLOOD = ITEMS.register("sovereign_blood",
+        () -> new Item(new Item.Properties().rarity(Rarity.EPIC)));
+
     public static final DeferredItem<Item> BLOOD_BURGER = ITEMS.register("blood_burger",
         () -> new BloodBurgerItem(new Item.Properties()));
 
@@ -83,6 +86,7 @@ public class ModItems {
                 output.accept(LEECH_SWORD.get());
                 output.accept(WEAK_VAMPIRE_FANG.get());
                 output.accept(PURE_BLOOD_5.get());
+                output.accept(SOVEREIGN_BLOOD.get());
                 output.accept(BLOOD_BURGER.get());
                 output.accept(POWER_INJECTION.get());
                 output.accept(CHALICE_ITEM.get());

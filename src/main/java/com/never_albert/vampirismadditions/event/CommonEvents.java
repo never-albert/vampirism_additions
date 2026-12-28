@@ -260,7 +260,22 @@ public class CommonEvents {
     @SubscribeEvent
     public static void onFinishUsingItem(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!isRawMeat(event.getItem())) return;
+        ItemStack used = event.getItem();
+        if (used.is(Items.POTION)) {
+            de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player).ifPresent(hp -> {
+                if (hp.getLevel() > 0 && hp.getSkillHandler().isSkillEnabled(com.never_albert.vampirismadditions.registry.ModSkills.ULTIMATE_BREWER.get())) {
+                    for (net.minecraft.world.effect.MobEffectInstance eff : net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(used)) {
+                        if (eff.getEffect().isBeneficial() && !eff.getEffect().isInstantenous()) {
+                            int boostedDur = (int) (eff.getDuration() * 1.5F);
+                            int boostedAmp = Math.min(3, eff.getAmplifier() + 1);
+                            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(eff.getEffect(), boostedDur, boostedAmp, eff.isAmbient(), eff.isVisible(), eff.showIcon()));
+                        }
+                    }
+                }
+            });
+            return;
+        }
+        if (!isRawMeat(used)) return;
         de.teamlapen.vampirism.entity.player.vampire.VampirePlayer.getOpt(player).ifPresent(vp -> {
             if (vp.getLevel() > 0 && vp.getBloodStats().needsBlood()) {
                 vp.drinkBlood(1, 0.2F, false, de.teamlapen.vampirism.entity.vampire.DrinkBloodContext.none());

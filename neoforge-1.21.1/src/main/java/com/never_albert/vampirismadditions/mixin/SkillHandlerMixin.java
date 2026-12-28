@@ -55,7 +55,7 @@ public abstract class SkillHandlerMixin<T extends IFactionPlayer<T>> {
         if (!(skill instanceof IKingSkill kingSkill)) return;
         Player p = this.player.getRepresentingPlayer();
         KingData data = ModAttachments.getKingData(p);
-        if (!data.isKing()) {
+        if (!data.isKing() && !data.isMarshall()) {
             cir.setReturnValue(ISkillHandler.Result.LOCKED_BY_PLAYER_STATE);
             return;
         }

@@ -47,6 +47,16 @@ public abstract class SkillsScreenMixin extends Screen {
                 ModSkills.MARSHALL_ROOT.get(),
                 SkillType.LORD
             );
+            new SkillNode(
+                new ResourceLocation("vampirism_additions", "marshall_master_alchemist"),
+                root,
+                new ISkill<?>[]{ModSkills.MASTER_ALCHEMIST.get()}
+            );
+            new SkillNode(
+                new ResourceLocation("vampirism_additions", "marshall_ultimate_brewer"),
+                root,
+                new ISkill<?>[]{ModSkills.ULTIMATE_BREWER.get()}
+            );
             this.tabs.add(new SkillsTabScreen(
                 this.minecraft,
                 (SkillsScreen) (Object) this,

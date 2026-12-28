@@ -78,18 +78,31 @@ public class ModSkills {
     );
 
     public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> MARSHALL_ROOT = SKILLS.register("marshall_root",
-        () -> new MarshallRootSkill(0)
+        () -> new MarshallSkill(0, false)
             .setHasDefaultDescription()
     );
 
-    private static class MarshallRootSkill extends VampirismSkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer> implements IKingSkill {
-        MarshallRootSkill(int skillPointCost) {
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> MASTER_ALCHEMIST = SKILLS.register("master_alchemist",
+        () -> new MarshallSkill(1, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> ULTIMATE_BREWER = SKILLS.register("ultimate_brewer",
+        () -> new MarshallSkill(1, true)
+            .setHasDefaultDescription()
+    );
+
+    private static class MarshallSkill extends VampirismSkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer> implements IKingSkill {
+        private final boolean requiresPoint;
+
+        MarshallSkill(int skillPointCost, boolean requiresPoint) {
             super(com.mojang.datafixers.util.Either.left(MARSHALL_TREE), skillPointCost, true);
+            this.requiresPoint = requiresPoint;
         }
 
         @Override
         public boolean requiresRoyalPoint() {
-            return false;
+            return this.requiresPoint;
         }
 
         @Override

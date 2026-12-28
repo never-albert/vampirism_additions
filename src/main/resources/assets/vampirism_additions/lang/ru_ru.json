@@ -133,5 +133,11 @@
   "skill.vampirism_additions.marshall_root": "Звание маршала",
   "skill.vampirism_additions.marshall_root.desc": "Дракула повержен. Теперь командование в ваших руках.",
   "text.vampirism_additions.lord_title.hunter.marshall": "Маршал",
-  "message.vampirism_additions.become_marshall": "Вам присвоено звание Маршала!"
+  "message.vampirism_additions.become_marshall": "Вам присвоено звание Маршала!",
+  "item.vampirism_additions.sovereign_blood": "Суверенная кровь",
+  "oil.vampirism_additions.sovereign_blood": "Суверенное масло",
+  "skill.vampirism_additions.master_alchemist": "Мастер-алхимик",
+  "skill.vampirism_additions.master_alchemist.desc": "Позволяет пропитывать предметы и масла суверенной кровью",
+  "skill.vampirism_additions.ultimate_brewer": "Великий зельевар",
+  "skill.vampirism_additions.ultimate_brewer.desc": "Усиливает выпитые положительные зелья (+50% к длительности и +1 к уровню эффекта)"
 }

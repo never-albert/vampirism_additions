@@ -679,6 +679,8 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             this.broadcastBossMessage(Component.translatable("message.vampirism_additions.dracula.defeated"));
             this.clearBossBar();
             this.grantMarshallToHunters(damageSource);
+            int sovereignCount = 15 + this.random.nextInt(34);
+            this.spawnAtLocation(new net.minecraft.world.item.ItemStack(com.never_albert.vampirismadditions.registry.ModItems.SOVEREIGN_BLOOD.get(), sovereignCount));
         }
     }
 

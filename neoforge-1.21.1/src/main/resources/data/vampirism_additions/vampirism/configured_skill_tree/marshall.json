@@ -1,5 +1,12 @@
 {
-  "children": [],
+  "children": [
+    {
+      "node": "vampirism_additions:marshall_master_alchemist"
+    },
+    {
+      "node": "vampirism_additions:marshall_ultimate_brewer"
+    }
+  ],
   "node": "vampirism_additions:marshall_root",
   "skill_tree": "vampirism_additions:hunter/marshall"
 }

@@ -67,18 +67,31 @@ public class ModSkills {
     );
 
     public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> MARSHALL_ROOT = SKILLS.register("marshall_root",
-        () -> new MarshallRootSkill(0)
+        () -> new MarshallSkill(0, false)
             .setHasDefaultDescription()
     );
 
-    private static class MarshallRootSkill extends VampirismSkill.SimpleHunterSkill implements IKingSkill {
-        MarshallRootSkill(int cost) {
+    public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> MASTER_ALCHEMIST = SKILLS.register("master_alchemist",
+        () -> new MarshallSkill(1, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> ULTIMATE_BREWER = SKILLS.register("ultimate_brewer",
+        () -> new MarshallSkill(1, true)
+            .setHasDefaultDescription()
+    );
+
+    private static class MarshallSkill extends VampirismSkill.SimpleHunterSkill implements IKingSkill {
+        private final boolean requiresPoint;
+
+        MarshallSkill(int cost, boolean requiresPoint) {
             super(cost, true);
+            this.requiresPoint = requiresPoint;
         }
 
         @Override
         public boolean requiresRoyalPoint() {
-            return false;
+            return this.requiresPoint;
         }
     }
 

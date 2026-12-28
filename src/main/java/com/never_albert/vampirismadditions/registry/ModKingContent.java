@@ -29,6 +29,12 @@ public class ModKingContent {
     public static final DeferredRegister<Codec<? extends ITaskRewardInstance>> TASK_REWARD_INSTANCES =
         DeferredRegister.create(VampirismRegistries.TASK_REWARD_INSTANCE_ID, VampirismAdditions.MOD_ID);
 
+    public static final DeferredRegister<de.teamlapen.vampirism.api.items.oil.IOil> OILS =
+        DeferredRegister.create(VampirismRegistries.OILS_ID, VampirismAdditions.MOD_ID);
+
+    public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> SOVEREIGN_BLOOD_OIL =
+        OILS.register("sovereign_blood", () -> new de.teamlapen.vampirism.items.oil.Oil(0xff1785));
+
     public static final RegistryObject<Codec<? extends TaskReward>> KING_REWARD =
         TASK_REWARDS.register("king_reward", () -> KingTaskReward.CODEC);
 
@@ -38,6 +44,7 @@ public class ModKingContent {
     public static void register(IEventBus modEventBus) {
         TASK_REWARDS.register(modEventBus);
         TASK_REWARD_INSTANCES.register(modEventBus);
+        OILS.register(modEventBus);
     }
 
     public static final class KingTaskReward implements TaskReward {

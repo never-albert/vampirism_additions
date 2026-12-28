@@ -133,5 +133,11 @@
   "skill.vampirism_additions.marshall_root": "Becoming the Marshall",
   "skill.vampirism_additions.marshall_root.desc": "Dracula is dead. The paperwork is yours now.",
   "text.vampirism_additions.lord_title.hunter.marshall": "Marshall",
-  "message.vampirism_additions.become_marshall": "You have been promoted to Marshall!"
+  "message.vampirism_additions.become_marshall": "You have been promoted to Marshall!",
+  "item.vampirism_additions.sovereign_blood": "Sovereign Blood",
+  "oil.vampirism_additions.sovereign_blood": "Sovereign Oil",
+  "skill.vampirism_additions.master_alchemist": "Master Alchemist",
+  "skill.vampirism_additions.master_alchemist.desc": "Learn to imbue items and oils with Sovereign Blood",
+  "skill.vampirism_additions.ultimate_brewer": "Ultimate Brewer",
+  "skill.vampirism_additions.ultimate_brewer.desc": "Greatly empowers beneficial potions you drink (+50% duration and +1 level)"
 }
