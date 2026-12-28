@@ -27,6 +27,9 @@ public abstract class SkillHandlerMixin<T extends IFactionPlayer<T>> {
     private T player;
 
     @Shadow
+    private int maxSkillpoints;
+
+    @Shadow
     @Final
     private ArrayList<ISkill<T>> enabledSkills;
 
@@ -35,17 +38,22 @@ public abstract class SkillHandlerMixin<T extends IFactionPlayer<T>> {
 
     @Inject(method = "getLeftSkillPoints", at = @At("RETURN"), cancellable = true)
     private void vampirismAdditions$adjustLeftSkillPoints(CallbackInfoReturnable<Integer> cir) {
+        if (cir.getReturnValue() == Integer.MAX_VALUE) return;
         Player p = this.player.getRepresentingPlayer();
         if (p == null) return;
         KingData data = KingProvider.getOrDefault(p);
         int bonus = data.getExtraRegularSkillPoints();
+        int regularSpent = 0;
+        boolean hasRoyalSkill = false;
         for (ISkill<T> s : this.enabledSkills) {
             if (s instanceof IKingSkill kingSkill && kingSkill.requiresRoyalPoint()) {
-                bonus += s.getSkillPointCost();
+                hasRoyalSkill = true;
+            } else {
+                regularSpent += s.getSkillPointCost();
             }
         }
-        if (bonus != 0) {
-            cir.setReturnValue(Math.max(0, cir.getReturnValue() + bonus));
+        if (bonus != 0 || hasRoyalSkill) {
+            cir.setReturnValue(Math.max(0, this.maxSkillpoints + bonus - regularSpent));
         }
     }
 

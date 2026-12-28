@@ -56,6 +56,7 @@ public class PowerInjectionItem extends Item {
     private static final String TAG_IS_KING = "IsKing";
     private static final String TAG_IS_MARSHALL = "IsMarshall";
     private static final String TAG_ROYAL_POINTS = "RoyalSkillPoints";
+    private static final String TAG_EXTRA_REGULAR_POINTS = "ExtraRegularSkillPoints";
 
     public PowerInjectionItem(Properties properties) {
         super(properties.stacksTo(1).rarity(Rarity.EPIC));
@@ -192,6 +193,7 @@ public class PowerInjectionItem extends Item {
                 data.putBoolean(TAG_IS_KING, king.isKing());
                 data.putBoolean(TAG_IS_MARSHALL, king.isMarshall());
                 data.putInt(TAG_ROYAL_POINTS, king.getRoyalSkillPoints());
+                data.putInt(TAG_EXTRA_REGULAR_POINTS, king.getExtraRegularSkillPoints());
             }
 
             setPowerData(stack, data);
@@ -215,7 +217,7 @@ public class PowerInjectionItem extends Item {
         }
 
         int targetLevel = Math.max(1, data.getInt(TAG_LEVEL));
-        int lordLevel = Math.max(0, data.getInt(TAG_LORD_LEVEL));
+        int lordLevel = Math.min(5, Math.max(0, data.getInt(TAG_LORD_LEVEL)));
         boolean titleGender = data.getBoolean(TAG_TITLE_GENDER);
 
         FactionPlayerHandler.getOpt(player).ifPresent(handler -> {
@@ -224,6 +226,21 @@ public class PowerInjectionItem extends Item {
                 handler.setLordLevel(lordLevel);
             }
             handler.setTitleGender(titleGender);
+
+            if (data.getBoolean(TAG_IS_KING) || data.getBoolean(TAG_IS_MARSHALL)) {
+                var king = com.never_albert.vampirismadditions.registry.ModAttachments.getKingData(player);
+                king.setKing(data.getBoolean(TAG_IS_KING));
+                king.setMarshall(data.getBoolean(TAG_IS_MARSHALL));
+                king.setRoyalSkillPoints(data.getInt(TAG_ROYAL_POINTS));
+                king.setExtraRegularSkillPoints(data.getInt(TAG_EXTRA_REGULAR_POINTS));
+                com.never_albert.vampirismadditions.network.ModNetwork.syncKingToTrackingAndSelf(player);
+            }
+
+            com.never_albert.vampirismadditions.compat.BloodlinesCompat.restoreBloodline(player, data);
+            com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.restoreAge(player, data);
+
+            // Re-evaluate all skill tree tabs (Level, Lord, King/Marshall, Bloodlines) BEFORE enabling skills
+            handler.checkSkillTreeLocks();
 
             if (data.contains(TAG_SKILLS, Tag.TAG_LIST)) {
                 ListTag skillsTag = data.getList(TAG_SKILLS, Tag.TAG_STRING);
@@ -250,15 +267,7 @@ public class PowerInjectionItem extends Item {
                 });
             }
 
-            com.never_albert.vampirismadditions.compat.BloodlinesCompat.restoreBloodline(player, data);
-            com.never_albert.vampirismadditions.compat.VampiricAgeingCompat.restoreAge(player, data);
-            if (data.getBoolean(TAG_IS_KING) || data.getBoolean(TAG_IS_MARSHALL)) {
-                var king = com.never_albert.vampirismadditions.registry.ModAttachments.getKingData(player);
-                king.setKing(data.getBoolean(TAG_IS_KING));
-                king.setMarshall(data.getBoolean(TAG_IS_MARSHALL));
-                king.setRoyalSkillPoints(data.getInt(TAG_ROYAL_POINTS));
-                com.never_albert.vampirismadditions.network.ModNetwork.syncKingToTrackingAndSelf(player);
-            }
+            handler.checkSkillTreeLocks();
 
             setPowerData(stack, null);
             level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 0.9F);

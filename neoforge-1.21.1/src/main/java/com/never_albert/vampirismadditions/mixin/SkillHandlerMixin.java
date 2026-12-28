@@ -28,25 +28,34 @@ public abstract class SkillHandlerMixin<T extends IFactionPlayer<T>> {
 
     @Shadow
     @Final
+    private de.teamlapen.vampirism.api.entity.player.skills.ISkillPointProvider skillPoints;
+
+    @Shadow
+    @Final
     private ArrayList<ISkill<T>> enabledSkills;
 
     @Shadow
     public abstract boolean isSkillEnabled(ISkill<?> skill);
 
-    @Inject(method = "getLeftSkillPoints", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getLeftSkillPoints", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$adjustLeftSkillPoints(CallbackInfoReturnable<Integer> cir) {
+        if (this.skillPoints == null || this.skillPoints.ignoreSkillPointLimit(this.player)) return;
         Player p = this.player.getRepresentingPlayer();
         if (p == null) return;
         KingData data = ModAttachments.getKingData(p);
         int bonus = data.getExtraRegularSkillPoints();
-        // Royal skills do not consume regular Vampirism skill points
+        int regularSpent = 0;
+        boolean hasRoyalSkill = false;
         for (ISkill<T> s : this.enabledSkills) {
             if (s instanceof IKingSkill kingSkill && kingSkill.requiresRoyalPoint()) {
-                bonus += s.getSkillPointCost();
+                hasRoyalSkill = true;
+            } else {
+                regularSpent += s.getSkillPointCost();
             }
         }
-        if (bonus != 0) {
-            cir.setReturnValue(Math.max(0, cir.getReturnValue() + bonus));
+        if (bonus != 0 || hasRoyalSkill) {
+            int base = this.skillPoints.getSkillPoints(this.player);
+            cir.setReturnValue(Math.max(0, base + bonus - regularSpent));
         }
     }
 

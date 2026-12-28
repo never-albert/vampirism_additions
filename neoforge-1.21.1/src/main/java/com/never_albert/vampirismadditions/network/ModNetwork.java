@@ -118,14 +118,14 @@ public class ModNetwork {
         ));
         var king = ModAttachments.getKingData(player);
         PacketDistributor.sendToPlayer(target, new SyncKingDataPacket(
-            player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints()
+            player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints(), king.getExtraRegularSkillPoints()
         ));
     }
 
     public static void syncKingToTrackingAndSelf(ServerPlayer player) {
         var king = ModAttachments.getKingData(player);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new SyncKingDataPacket(
-            player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints()
+            player.getId(), king.isKing(), king.isMarshall(), king.getRoyalSkillPoints(), king.getExtraRegularSkillPoints()
         ));
     }
 
@@ -138,6 +138,7 @@ public class ModNetwork {
                 king.setKing(msg.isKing());
                 king.setMarshall(msg.isMarshall());
                 king.setRoyalSkillPoints(msg.royalSkillPoints());
+                king.setExtraRegularSkillPoints(msg.extraRegularSkillPoints());
             }
         });
     }
@@ -412,7 +413,7 @@ public class ModNetwork {
         }
     }
 
-    public record SyncKingDataPacket(int entityId, boolean isKing, boolean isMarshall, int royalSkillPoints) implements CustomPacketPayload {
+    public record SyncKingDataPacket(int entityId, boolean isKing, boolean isMarshall, int royalSkillPoints, int extraRegularSkillPoints) implements CustomPacketPayload {
         public static final Type<SyncKingDataPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_king_data"));
         public static final StreamCodec<ByteBuf, SyncKingDataPacket> STREAM_CODEC = StreamCodec.composite(
@@ -420,6 +421,7 @@ public class ModNetwork {
             ByteBufCodecs.BOOL, SyncKingDataPacket::isKing,
             ByteBufCodecs.BOOL, SyncKingDataPacket::isMarshall,
             ByteBufCodecs.VAR_INT, SyncKingDataPacket::royalSkillPoints,
+            ByteBufCodecs.VAR_INT, SyncKingDataPacket::extraRegularSkillPoints,
             SyncKingDataPacket::new
         );
 
