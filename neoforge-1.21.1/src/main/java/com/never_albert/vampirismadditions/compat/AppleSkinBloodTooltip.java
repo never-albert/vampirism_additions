@@ -38,8 +38,9 @@ import java.lang.reflect.Constructor;
  */
 public final class AppleSkinBloodTooltip {
     private static final ResourceLocation BLOOD_BG = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/background");
-    private static final ResourceLocation BLOOD_HALF = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/half");
-    private static final ResourceLocation BLOOD_FULL = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/full");
+    // In our 4-stage blood_bar sprites: quarter = half red drop, half = full red drop (three_quarter/full are purple overflow)
+    private static final ResourceLocation BLOOD_HALF = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/quarter");
+    private static final ResourceLocation BLOOD_FULL = ResourceLocation.fromNamespaceAndPath("vampirism", "blood_bar/half");
     private static final ResourceLocation VD_VAMPIRE_FOOD_ID = ResourceLocation.fromNamespaceAndPath("vampiresdelight", "vampire_food");
     private static final ResourceLocation WEREWOLVES_LIVER_ID = ResourceLocation.fromNamespaceAndPath("werewolves", "liver");
 
