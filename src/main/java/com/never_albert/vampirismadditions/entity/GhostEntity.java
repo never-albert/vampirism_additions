@@ -107,8 +107,6 @@ public class GhostEntity extends Monster {
                     0.0D, 0.02D, 0.0D
                 );
             }
-        } else if (this.isAlive() && this.isSunBurnTick()) {
-            this.setSecondsOnFire(4);
         }
     }
 
