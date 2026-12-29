@@ -1,42 +1,63 @@
 package com.never_albert.vampirismadditions.block;
 
-import com.never_albert.vampirismadditions.item.LeechSwordItem;
-import com.never_albert.vampirismadditions.item.MaterialVampireSwordItem;
-import com.never_albert.vampirismadditions.item.PureBlood6Item;
-import de.teamlapen.vampirism.core.ModItems;
-import de.teamlapen.vampirism.items.PureBloodItem;
-import de.teamlapen.vampirism.items.VampirismVampireSwordItem;
+import com.never_albert.vampirismadditions.blockentity.InfuserBlockEntity;
+import com.never_albert.vampirismadditions.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.stream.Stream;
 
 /**
- * Backport of Vampirism 2.0 Blood Infuser (Forge 1.20.1).
+ * Exact 1:1 backport of Vampirism 26.1.2 BloodInfuserBlock (Forge 1.20.1).
  */
-public class BloodInfuserBlock extends Block {
+public class BloodInfuserBlock extends BaseEntityBlock {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
-    private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 14.0D, 16.0D);
+
+    private static final VoxelShape SHAPE = Stream.of(
+        Shapes.box(0, 0.3125, 0.8125, 0.1875, 0.875, 1),
+        Shapes.box(0, 0, 0, 1, 0.0625, 1),
+        Shapes.box(0.0625, 0.0625, 0.0625, 0.9375, 0.125, 0.9375),
+        Shapes.box(0, 0.125, 0, 1, 0.1875, 1),
+        Shapes.box(0.0625, 0.1875, 0.0625, 0.9375, 0.25, 0.9375),
+        Shapes.box(0, 0.25, 0, 1, 0.3125, 1),
+        Shapes.box(0, 0.3125, 0.1875, 0.125, 0.5625, 0.8125),
+        Shapes.box(0.1875, 0.3125, 0, 0.8125, 0.5625, 0.125),
+        Shapes.box(0.875, 0.3125, 0.1875, 1, 0.5625, 0.8125),
+        Shapes.box(0.1875, 0.3125, 0.875, 0.8125, 0.5625, 1),
+        Shapes.box(0, 0.3125, 0, 0.1875, 0.875, 0.1875),
+        Shapes.box(0.8125, 0.3125, 0, 1, 0.875, 0.1875),
+        Shapes.box(0.8125, 0.3125, 0.8125, 1, 0.875, 1)
+    ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).orElseGet(Shapes::empty);
 
     public BloodInfuserBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, false));
+    }
+
+    @Override
+    public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
@@ -50,87 +71,32 @@ public class BloodInfuserBlock extends Block {
     }
 
     @Override
-    public @NotNull InteractionResult use(BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
-        ItemStack stack = player.getItemInHand(hand);
-        boolean active = state.getValue(ACTIVE);
-
-        if (!active) {
-            boolean isPure = stack.getItem() instanceof PureBloodItem || stack.getItem() instanceof PureBlood6Item;
-            boolean isBucket = stack.is(ModItems.BLOOD_BUCKET.get());
-            if (isPure || isBucket) {
-                if (!level.isClientSide()) {
-                    level.setBlockAndUpdate(pos, state.setValue(ACTIVE, true));
-                    if (!player.getAbilities().instabuild) {
-                        if (isBucket) {
-                            player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-                        } else {
-                            stack.shrink(1);
-                            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-                            if (!player.getInventory().add(bottle)) player.drop(bottle, false);
-                        }
-                    }
-                    level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 0.85F);
-                    if (level instanceof ServerLevel sl) {
-                        sl.sendParticles(ParticleTypes.CRIMSON_SPORE, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 16, 0.25, 0.15, 0.25, 0.02);
-                    }
-                }
-                return InteractionResult.sidedSuccess(level.isClientSide());
-            }
-            return InteractionResult.PASS;
-        }
-
-        ItemStack result = ItemStack.EMPTY;
-        if (stack.is(Items.IRON_INGOT)) {
-            result = new ItemStack(ModItems.BLOOD_INFUSED_IRON_INGOT.get());
-        } else if (stack.is(ModItems.BLOOD_INFUSED_IRON_INGOT.get())) {
-            result = new ItemStack(ModItems.BLOOD_INFUSED_ENHANCED_IRON_INGOT.get());
-        } else if (stack.is(Items.IRON_BLOCK)) {
-            result = new ItemStack(de.teamlapen.vampirism.core.ModBlocks.BLOOD_INFUSED_IRON_BLOCK.get());
-        } else if (stack.is(Items.GOLD_INGOT)) {
-            result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_GOLD_INGOT.get());
-        } else if (stack.is(Items.DIAMOND)) {
-            result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_DIAMOND.get());
-        } else if (stack.is(Items.NETHERITE_INGOT)) {
-            result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_NETHERITE_INGOT.get());
-        } else if (stack.getItem() instanceof MaterialVampireSwordItem sword
-            && (MaterialVampireSwordItem.getPurity(stack) < MaterialVampireSwordItem.MAX_PURITY || !sword.isFullyCharged(stack))) {
-            if (!level.isClientSide()) {
-                int cur = MaterialVampireSwordItem.getPurity(stack);
-                if (cur < MaterialVampireSwordItem.MAX_PURITY) {
-                    MaterialVampireSwordItem.setPurity(stack, cur + 1);
-                }
-                sword.setCharged(stack, 1.0F);
-                finishInfuse(level, pos, state);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        } else if ((stack.getItem() instanceof VampirismVampireSwordItem || stack.getItem() instanceof LeechSwordItem) && stack.isDamaged()) {
-            if (!level.isClientSide()) {
-                stack.setDamageValue(Math.max(0, stack.getDamageValue() - stack.getMaxDamage() / 2));
-                finishInfuse(level, pos, state);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
-
-        if (!result.isEmpty()) {
-            if (!level.isClientSide()) {
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
-                if (!player.getInventory().add(result)) {
-                    player.drop(result, false);
-                }
-                finishInfuse(level, pos, state);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
-        return InteractionResult.PASS;
+    public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
+        return new InfuserBlockEntity(pos, state);
     }
 
-    private static void finishInfuse(Level level, BlockPos pos, BlockState state) {
-        level.setBlockAndUpdate(pos, state.setValue(ACTIVE, false));
-        level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.2F);
-        if (level instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 20, 0.3, 0.25, 0.3, 0.05);
+    @Override
+    public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.BLOOD_INFUSER.get(), InfuserBlockEntity::serverTick);
+    }
+
+    @Override
+    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+        if (!level.isClientSide()) {
+            if (level.getBlockEntity(pos) instanceof InfuserBlockEntity be) {
+                player.openMenu(be);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
+    public void onRemove(BlockState state, @NotNull Level level, @NotNull BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof InfuserBlockEntity be) {
+                Containers.dropContents(level, pos, be);
+            }
+            super.onRemove(state, level, pos, newState, movedByPiston);
         }
     }
 }

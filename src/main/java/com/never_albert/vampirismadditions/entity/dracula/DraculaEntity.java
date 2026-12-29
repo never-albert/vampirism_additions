@@ -755,8 +755,6 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             Set<ServerPlayer> participants = this.collectParticipants(damageSource);
             this.clearBossBar();
             this.grantVictoryRewards(participants);
-            int sovereignCount = 15 + this.random.nextInt(34);
-            this.spawnAtLocation(new net.minecraft.world.item.ItemStack(com.never_albert.vampirismadditions.registry.ModItems.SOVEREIGN_BLOOD.get(), sovereignCount));
         }
     }
 

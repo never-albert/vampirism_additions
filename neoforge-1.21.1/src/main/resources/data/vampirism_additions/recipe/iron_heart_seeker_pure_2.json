@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "X",
+    "Y"
+  ],
+  "key": {
+    "X": {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism_additions:pure_level": {
+          "level": 2
+        }
+      },
+      "items": "vampirism_additions:blood_infused_iron_ingot"
+    },
+    "Y": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "vampirism_additions:iron_heart_seeker",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 2
+      }
+    }
+  }
+}

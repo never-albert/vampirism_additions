@@ -84,6 +84,8 @@ tasks.named('processResources', ProcessResources).configure {
         exclude 'data/vampirism_additions/structures/**'
         exclude 'data/vampirism_additions/vampirismskillnodes/**'
         exclude 'data/vampirism/tags/items/**'
+        exclude 'data/vampirism/recipes/**'
+        exclude 'data/vampirism/loot_tables/**'
     }
     var replaceProperties = [
             minecraft_version      : neo_minecraft_version,

@@ -4,13 +4,14 @@ import com.never_albert.vampirismadditions.registry.ModItems;
 import de.teamlapen.vampirism.api.items.IItemWithTier;
 import de.teamlapen.vampirism.config.VampirismConfig;
 import de.teamlapen.vampirism.items.VampirismVampireSwordItem;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,19 +19,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Backport of Vampirism 2.0 material-based Heartseeker & Heartstriker swords (Forge 1.20.1).
+ * Exact 1:1 backport of Vampirism 26.1.2 material-based Heartseeker & Heartstriker swords (Forge 1.20.1).
  */
 public class MaterialVampireSwordItem extends VampirismVampireSwordItem implements IItemWithTier {
-    public static final String TAG_PURITY = "VampireSwordPurity";
-    public static final int MAX_PURITY = 5;
-
-    // Heartseeker materials
     public static final VampireSwordMaterial SEEKER_IRON = new VampireSwordMaterial(
         TIER.NORMAL, 2, 500, -3.6F, 1.7F, 14,
-        () -> Ingredient.of(de.teamlapen.vampirism.core.ModItems.BLOOD_INFUSED_IRON_INGOT.get()), 1.3F);
-    public static final VampireSwordMaterial SEEKER_GOLD = new VampireSwordMaterial(
-        TIER.NORMAL, 2, 250, -3.2F, 1.2F, 22,
-        () -> Ingredient.of(ModItems.BLOOD_INFUSED_GOLD_INGOT.get()), 1.45F);
+        () -> Ingredient.of(ModItems.BLOOD_INFUSED_IRON_INGOT.get()), 1.3F);
     public static final VampireSwordMaterial SEEKER_DIAMOND = new VampireSwordMaterial(
         TIER.ENHANCED, 3, 1750, -3.5F, 2.7F, 14,
         () -> Ingredient.of(ModItems.BLOOD_INFUSED_DIAMOND.get()), 1.4F);
@@ -38,13 +32,9 @@ public class MaterialVampireSwordItem extends VampirismVampireSwordItem implemen
         TIER.ULTIMATE, 4, 2500, -3.4F, 3.7F, 16,
         () -> Ingredient.of(ModItems.BLOOD_INFUSED_NETHERITE_INGOT.get()), 1.5F);
 
-    // Heartstriker materials
     public static final VampireSwordMaterial STRIKER_IRON = new VampireSwordMaterial(
         TIER.NORMAL, 2, 500, -3.9F, 3.2F, 14,
-        () -> Ingredient.of(de.teamlapen.vampirism.core.ModItems.BLOOD_INFUSED_IRON_INGOT.get()), 1.25F);
-    public static final VampireSwordMaterial STRIKER_GOLD = new VampireSwordMaterial(
-        TIER.NORMAL, 2, 250, -3.5F, 2.5F, 22,
-        () -> Ingredient.of(ModItems.BLOOD_INFUSED_GOLD_INGOT.get()), 1.4F);
+        () -> Ingredient.of(ModItems.BLOOD_INFUSED_IRON_INGOT.get()), 1.25F);
     public static final VampireSwordMaterial STRIKER_DIAMOND = new VampireSwordMaterial(
         TIER.ENHANCED, 3, 1750, -3.9F, 5.2F, 14,
         () -> Ingredient.of(ModItems.BLOOD_INFUSED_DIAMOND.get()), 1.3F);
@@ -62,28 +52,21 @@ public class MaterialVampireSwordItem extends VampirismVampireSwordItem implemen
     }
 
     public static int getPurity(ItemStack stack) {
-        if (!stack.hasTag()) return 0;
-        return Math.max(0, Math.min(MAX_PURITY, stack.getTag().getInt(TAG_PURITY)));
+        return Math.max(0, PureLevel.getLevel(stack));
     }
 
     public static void setPurity(ItemStack stack, int purity) {
-        int clamped = Math.max(0, Math.min(MAX_PURITY, purity));
-        stack.getOrCreateTag().putInt(TAG_PURITY, clamped);
+        PureLevel.pureBlood(stack, Math.max(0, Math.min(5, purity)));
     }
 
-    @Override
-    public TIER getVampirismTier() {
-        return this.vampirismTier;
-    }
+    @Override public TIER getVampirismTier() { return this.vampirismTier; }
+    @Override public boolean isDamageable(ItemStack stack) { return false; }
+    @Override public void setDamage(ItemStack stack, int damage) {}
 
     @Override
-    public boolean isDamageable(ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public void setDamage(ItemStack stack, int damage) {
-        // No durability loss
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        if (enchantment == Enchantments.UNBREAKING || enchantment == Enchantments.MENDING) return false;
+        return super.canApplyAtEnchantingTable(stack, enchantment);
     }
 
     @Override
@@ -119,12 +102,14 @@ public class MaterialVampireSwordItem extends VampirismVampireSwordItem implemen
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        this.addTierInformation(tooltip);
-        int purity = getPurity(stack);
-        tooltip.add(Component.translatable("tooltip.vampirism_additions.sword_purity", purity, MAX_PURITY)
-            .withStyle(purity > 0 ? ChatFormatting.DARK_RED : ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.vampirism_additions.sword_unbreakable")
-            .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        int lv = PureLevel.getLevel(stack);
+        if (lv >= 0) {
+            tooltip.add(new PureLevel(lv).getPurityTooltip());
+        }
         super.appendHoverText(stack, level, tooltip, flag);
+        if (!this.striker && net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+            float effUsage = getChargeUsage() * (1.0F - getPurity(stack) * 0.08F);
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.heart_seeker.consume", String.format("%.2f", effUsage)));
+        }
     }
 }

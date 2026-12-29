@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "ingredient": {
+    "item": "vampirism_additions:blood_infused_raw_gold"
+  },
+  "result": "vampirism_additions:blood_infused_gold_ingot"
+}

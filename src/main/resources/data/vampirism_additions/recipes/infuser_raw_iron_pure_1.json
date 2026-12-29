@@ -1,0 +1,35 @@
+{
+  "type": "vampirism_additions:infuser",
+  "cookingtime": 300,
+  "ingredient1": {
+    "item": "vampirism:pure_blood_1"
+  },
+  "ingredient2": {
+    "item": "vampirism:pure_blood_1"
+  },
+  "ingredient3": {
+    "item": "vampirism:pure_blood_1"
+  },
+  "ingredient4": {
+    "item": "vampirism:pure_blood_1"
+  },
+  "item": {
+    "item": "minecraft:raw_iron"
+  },
+  "result": {
+    "item": "vampirism_additions:blood_infused_raw_iron",
+    "count": 1
+  },
+  "result1": {
+    "item": "vampirism:pure_blood_0",
+    "count": 1
+  },
+  "result2": {
+    "item": "vampirism:pure_blood_0",
+    "count": 1
+  },
+  "result3": {
+    "item": "vampirism:pure_blood_0",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "ingredient": {
+    "type": "neoforge:components",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 0
+      }
+    },
+    "items": "vampirism_additions:blood_infused_raw_iron"
+  },
+  "result": {
+    "id": "vampirism_additions:blood_infused_iron_ingot",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 0
+      }
+    }
+  }
+}

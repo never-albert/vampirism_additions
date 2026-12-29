@@ -1,8 +1,11 @@
 package com.never_albert.vampirismadditions.registry;
 
 import com.never_albert.vampirismadditions.VampirismAdditions;
+import com.never_albert.vampirismadditions.recipe.InfuserRecipe;
 import com.never_albert.vampirismadditions.recipe.SerumFromPotionRecipe;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -13,10 +16,20 @@ public class ModRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
         DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, VampirismAdditions.MOD_ID);
 
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+        DeferredRegister.create(ForgeRegistries.RECIPE_TYPES, VampirismAdditions.MOD_ID);
+
     public static final RegistryObject<RecipeSerializer<SerumFromPotionRecipe>> SERUM_FROM_POTION =
         RECIPE_SERIALIZERS.register("serum_from_potion", () -> new SimpleCraftingRecipeSerializer<>(SerumFromPotionRecipe::new));
 
+    public static final RegistryObject<RecipeSerializer<InfuserRecipe>> INFUSER =
+        RECIPE_SERIALIZERS.register("infuser", InfuserRecipe.Serializer::new);
+
+    public static final RegistryObject<RecipeType<InfuserRecipe>> INFUSER_TYPE =
+        RECIPE_TYPES.register("infuser", () -> RecipeType.simple(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "infuser")));
+
     public static void register(IEventBus modEventBus) {
         RECIPE_SERIALIZERS.register(modEventBus);
+        RECIPE_TYPES.register(modEventBus);
     }
 }

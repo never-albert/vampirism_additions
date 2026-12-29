@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "vampirism_additions:blood_infused_gold_ingot"
+    },
+    {
+      "item": "vampirism_additions:blood_infused_gold_ingot"
+    },
+    {
+      "item": "vampirism_additions:blood_infused_gold_ingot"
+    },
+    {
+      "item": "vampirism_additions:blood_infused_gold_ingot"
+    }
+  ],
+  "result": {
+    "item": "vampirism_additions:blood_infused_netherite_ingot",
+    "count": 1
+  }
+}

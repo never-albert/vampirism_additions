@@ -1,0 +1,39 @@
+{
+  "type": "vampirism_additions:infuser",
+  "cookingtime": 600,
+  "ingredient1": {
+    "item": "vampirism:pure_blood_4"
+  },
+  "ingredient2": {
+    "item": "vampirism:pure_blood_4"
+  },
+  "ingredient3": {
+    "item": "vampirism:pure_blood_4"
+  },
+  "ingredient4": {
+    "item": "vampirism:pure_blood_4"
+  },
+  "item": {
+    "item": "minecraft:raw_gold"
+  },
+  "result": {
+    "id": "vampirism_additions:blood_infused_raw_gold",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 4
+      }
+    }
+  },
+  "result1": {
+    "id": "vampirism:pure_blood_3",
+    "count": 1
+  },
+  "result2": {
+    "id": "vampirism:pure_blood_3",
+    "count": 1
+  },
+  "result3": {
+    "id": "vampirism:pure_blood_3",
+    "count": 1
+  }
+}

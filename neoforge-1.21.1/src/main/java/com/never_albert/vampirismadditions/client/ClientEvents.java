@@ -297,6 +297,14 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onRegisterMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+            event.register(
+                com.never_albert.vampirismadditions.registry.ModMenus.INFUSER_MENU.get(),
+                com.never_albert.vampirismadditions.client.gui.InfuserScreen::new
+            );
+        }
+
+        @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(TOGGLE_WINGS_KEY);
             event.register(WINGS_FLY_KEY);

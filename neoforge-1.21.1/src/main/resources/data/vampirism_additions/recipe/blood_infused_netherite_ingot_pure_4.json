@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism_additions:pure_level": {
+          "level": 4
+        }
+      },
+      "items": "vampirism_additions:blood_infused_gold_ingot"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism_additions:pure_level": {
+          "level": 4
+        }
+      },
+      "items": "vampirism_additions:blood_infused_gold_ingot"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism_additions:pure_level": {
+          "level": 4
+        }
+      },
+      "items": "vampirism_additions:blood_infused_gold_ingot"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism_additions:pure_level": {
+          "level": 4
+        }
+      },
+      "items": "vampirism_additions:blood_infused_gold_ingot"
+    }
+  ],
+  "result": {
+    "id": "vampirism_additions:blood_infused_netherite_ingot",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 4
+      }
+    }
+  }
+}

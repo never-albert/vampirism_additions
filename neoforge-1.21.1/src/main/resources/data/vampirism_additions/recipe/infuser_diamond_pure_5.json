@@ -1,0 +1,39 @@
+{
+  "type": "vampirism_additions:infuser",
+  "cookingtime": 700,
+  "ingredient1": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient2": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient3": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient4": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "item": {
+    "item": "minecraft:diamond"
+  },
+  "result": {
+    "id": "vampirism_additions:blood_infused_diamond",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 5
+      }
+    }
+  },
+  "result1": {
+    "id": "vampirism:pure_blood_4",
+    "count": 1
+  },
+  "result2": {
+    "id": "vampirism:pure_blood_4",
+    "count": 1
+  },
+  "result3": {
+    "id": "vampirism:pure_blood_4",
+    "count": 1
+  }
+}

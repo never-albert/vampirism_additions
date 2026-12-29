@@ -305,6 +305,10 @@ public class ClientEvents {
                     ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "fullness"),
                     (stack, level, entity, seed) -> com.never_albert.vampirismadditions.item.QuarrelPouchItem.getFullnessTier(stack)
                 );
+                net.minecraft.client.gui.screens.MenuScreens.register(
+                    com.never_albert.vampirismadditions.registry.ModMenus.INFUSER_MENU.get(),
+                    com.never_albert.vampirismadditions.client.gui.InfuserScreen::new
+                );
             });
         }
 

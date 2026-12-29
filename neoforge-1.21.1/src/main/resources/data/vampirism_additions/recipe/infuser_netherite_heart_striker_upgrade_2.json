@@ -1,0 +1,39 @@
+{
+  "type": "vampirism_additions:infuser",
+  "cookingtime": 200,
+  "ingredient1": {
+    "item": "vampirism:pure_blood_2"
+  },
+  "ingredient2": {
+    "item": "vampirism:pure_blood_2"
+  },
+  "ingredient3": {
+    "item": "vampirism:pure_blood_2"
+  },
+  "ingredient4": {
+    "item": "vampirism:pure_blood_2"
+  },
+  "item": {
+    "type": "neoforge:compound",
+    "children": [
+      {
+        "type": "neoforge:components",
+        "components": {
+          "vampirism_additions:pure_level": {
+            "level": 0
+          }
+        },
+        "items": "vampirism_additions:netherite_heart_striker"
+      },
+      {
+        "type": "neoforge:components",
+        "components": {
+          "vampirism_additions:pure_level": {
+            "level": 1
+          }
+        },
+        "items": "vampirism_additions:netherite_heart_striker"
+      }
+    ]
+  }
+}

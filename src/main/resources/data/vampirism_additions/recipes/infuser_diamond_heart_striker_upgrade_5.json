@@ -1,0 +1,19 @@
+{
+  "type": "vampirism_additions:infuser",
+  "cookingtime": 400,
+  "ingredient1": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient2": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient3": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient4": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "item": {
+    "item": "vampirism_additions:diamond_heart_striker"
+  }
+}

@@ -31,16 +31,23 @@ public class VampirismAdditions {
     public static final String MOD_ID = "vampirism_additions";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final Set<String> REMOVED_VAMPIRISM_CLOAKS = Set.of(
+    private static final Set<String> REMOVED_VAMPIRISM_ITEMS = Set.of(
         "vampire_cloak_black_blue",
         "vampire_cloak_black_red",
         "vampire_cloak_black_white",
         "vampire_cloak_red_black",
-        "vampire_cloak_white_black"
+        "vampire_cloak_white_black",
+        "heart_seeker_normal",
+        "heart_seeker_enhanced",
+        "heart_seeker_ultimate",
+        "heart_striker_normal",
+        "heart_striker_enhanced",
+        "heart_striker_ultimate"
     );
 
     public VampirismAdditions(IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer) {
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.never_albert.vampirismadditions.config.ModConfig.SPEC);
+        com.never_albert.vampirismadditions.registry.ModDataComponents.register(modEventBus);
         ModAttachments.register(modEventBus);
         ModSounds.register(modEventBus);
         com.never_albert.vampirismadditions.registry.ModEffects.register(modEventBus);
@@ -48,6 +55,7 @@ public class VampirismAdditions {
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModMenus.register(modEventBus);
         ModItems.register(modEventBus);
         com.never_albert.vampirismadditions.registry.ModRecipes.register(modEventBus);
         ModActions.register(modEventBus);
@@ -62,7 +70,7 @@ public class VampirismAdditions {
         List<ItemStack> toRemove = new ArrayList<>();
         for (var entry : event.getParentEntries()) {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(entry.getItem());
-            if ("vampirism".equals(id.getNamespace()) && REMOVED_VAMPIRISM_CLOAKS.contains(id.getPath())) {
+            if ("vampirism".equals(id.getNamespace()) && REMOVED_VAMPIRISM_ITEMS.contains(id.getPath())) {
                 toRemove.add(entry);
             }
         }

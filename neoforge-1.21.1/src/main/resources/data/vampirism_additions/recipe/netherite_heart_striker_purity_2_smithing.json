@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  },
+  "base": {
+    "type": "neoforge:components",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 2
+      }
+    },
+    "items": "vampirism_additions:diamond_heart_striker"
+  },
+  "addition": {
+    "type": "neoforge:components",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 2
+      }
+    },
+    "items": "vampirism_additions:blood_infused_netherite_ingot"
+  },
+  "result": {
+    "id": "vampirism_additions:netherite_heart_striker",
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 2
+      }
+    }
+  }
+}

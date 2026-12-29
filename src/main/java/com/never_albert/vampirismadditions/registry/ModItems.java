@@ -61,14 +61,23 @@ public class ModItems {
     public static final RegistryObject<Item> SHATTERED_ARMOR = ITEMS.register("shattered_armor",
         () -> new com.never_albert.vampirismadditions.item.ShatteredArmorItem(new Item.Properties()));
 
+    public static final RegistryObject<Item> BLOOD_INFUSED_RAW_IRON = ITEMS.register("blood_infused_raw_iron",
+        () -> new com.never_albert.vampirismadditions.item.PureLevelItem(new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOOD_INFUSED_RAW_GOLD = ITEMS.register("blood_infused_raw_gold",
+        () -> new com.never_albert.vampirismadditions.item.PureLevelItem(new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOOD_INFUSED_IRON_INGOT = ITEMS.register("blood_infused_iron_ingot",
+        () -> new com.never_albert.vampirismadditions.item.PureLevelItem(new Item.Properties()));
+
     public static final RegistryObject<Item> BLOOD_INFUSED_GOLD_INGOT = ITEMS.register("blood_infused_gold_ingot",
-        () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+        () -> new com.never_albert.vampirismadditions.item.PureLevelItem(new Item.Properties()));
 
     public static final RegistryObject<Item> BLOOD_INFUSED_DIAMOND = ITEMS.register("blood_infused_diamond",
-        () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+        () -> new com.never_albert.vampirismadditions.item.PureLevelItem(new Item.Properties()));
 
     public static final RegistryObject<Item> BLOOD_INFUSED_NETHERITE_INGOT = ITEMS.register("blood_infused_netherite_ingot",
-        () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+        () -> new com.never_albert.vampirismadditions.item.PureLevelItem(new Item.Properties().fireResistant()));
 
     public static final RegistryObject<Item> QUARREL_CLIP = ITEMS.register("quarrel_clip",
         () -> new com.never_albert.vampirismadditions.item.QuarrelClipItem(new Item.Properties(), false));
@@ -82,9 +91,6 @@ public class ModItems {
     public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> IRON_HEART_SEEKER = ITEMS.register("iron_heart_seeker",
         () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_IRON, false, false));
 
-    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> GOLDEN_HEART_SEEKER = ITEMS.register("golden_heart_seeker",
-        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_GOLD, false, false));
-
     public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> DIAMOND_HEART_SEEKER = ITEMS.register("diamond_heart_seeker",
         () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_DIAMOND, false, false));
 
@@ -93,9 +99,6 @@ public class ModItems {
 
     public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> IRON_HEART_STRIKER = ITEMS.register("iron_heart_striker",
         () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_IRON, true, false));
-
-    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> GOLDEN_HEART_STRIKER = ITEMS.register("golden_heart_striker",
-        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_GOLD, true, false));
 
     public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> DIAMOND_HEART_STRIKER = ITEMS.register("diamond_heart_striker",
         () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_DIAMOND, true, false));
@@ -166,14 +169,15 @@ public class ModItems {
             .icon(() -> new ItemStack(LEECH_SWORD.get()))
             .displayItems((params, output) -> {
                 output.accept(LEECH_SWORD.get());
-                output.accept(IRON_HEART_SEEKER.get());
-                output.accept(GOLDEN_HEART_SEEKER.get());
-                output.accept(DIAMOND_HEART_SEEKER.get());
-                output.accept(NETHERITE_HEART_SEEKER.get());
-                output.accept(IRON_HEART_STRIKER.get());
-                output.accept(GOLDEN_HEART_STRIKER.get());
-                output.accept(DIAMOND_HEART_STRIKER.get());
-                output.accept(NETHERITE_HEART_STRIKER.get());
+                for (var sword : java.util.List.of(
+                    IRON_HEART_SEEKER.get(), DIAMOND_HEART_SEEKER.get(), NETHERITE_HEART_SEEKER.get(),
+                    IRON_HEART_STRIKER.get(), DIAMOND_HEART_STRIKER.get(), NETHERITE_HEART_STRIKER.get()
+                )) {
+                    output.accept(com.never_albert.vampirismadditions.item.PureLevel.pureBlood(sword, 0));
+                    for (int p = 1; p <= 5; p++) {
+                        output.accept(com.never_albert.vampirismadditions.item.PureLevel.pureBlood(sword, p), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                    }
+                }
                 output.accept(WEAK_VAMPIRE_FANG.get());
                 output.accept(PURE_BLOOD_5.get());
                 output.accept(SOVEREIGN_BLOOD.get());
@@ -207,9 +211,16 @@ public class ModItems {
                 output.accept(QUARREL_CLIP.get());
                 output.accept(HEAVY_QUARREL_CLIP.get());
                 output.accept(HERITAGE_BOOK.get());
-                output.accept(BLOOD_INFUSED_GOLD_INGOT.get());
-                output.accept(BLOOD_INFUSED_DIAMOND.get());
-                output.accept(BLOOD_INFUSED_NETHERITE_INGOT.get());
+                for (var mat : java.util.List.of(
+                    BLOOD_INFUSED_RAW_IRON.get(), BLOOD_INFUSED_RAW_GOLD.get(),
+                    BLOOD_INFUSED_IRON_INGOT.get(), BLOOD_INFUSED_GOLD_INGOT.get(),
+                    BLOOD_INFUSED_DIAMOND.get(), BLOOD_INFUSED_NETHERITE_INGOT.get()
+                )) {
+                    output.accept(com.never_albert.vampirismadditions.item.PureLevel.pureBlood(mat, 0));
+                    for (int p = 1; p <= 5; p++) {
+                        output.accept(com.never_albert.vampirismadditions.item.PureLevel.pureBlood(mat, p), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                    }
+                }
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(DRACULA_SPAWN_EGG.get());
                 output.accept(GHOST_SPAWN_EGG.get());
