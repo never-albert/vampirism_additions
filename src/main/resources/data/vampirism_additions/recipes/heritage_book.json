@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "vampirism:vampire_blood_bottle"
+    }
+  ],
+  "result": {
+    "item": "vampirism_additions:heritage_book",
+    "count": 1
+  }
+}

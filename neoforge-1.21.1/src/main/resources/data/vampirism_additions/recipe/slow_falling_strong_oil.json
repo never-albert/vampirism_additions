@@ -1,0 +1,44 @@
+{
+  "type": "vampirism:alchemical_table",
+  "ingredient": {
+    "type": "neoforge:components",
+    "components": {
+      "vampirism:oil_contents": {
+        "oil": "vampirism_additions:sovereign_blood"
+      }
+    },
+    "items": "vampirism:oil_bottle"
+  },
+  "input": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:slow_falling"
+        }
+      },
+      "items": "minecraft:potion"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:long_slow_falling"
+        }
+      },
+      "items": "minecraft:potion"
+    }
+  ],
+  "result": {
+    "components": {
+      "vampirism:oil_contents": {
+        "oil": "vampirism_additions:slow_falling_strong"
+      }
+    },
+    "count": 1,
+    "id": "vampirism:oil_bottle"
+  },
+  "skill": [
+    "vampirism_additions:master_alchemist"
+  ]
+}

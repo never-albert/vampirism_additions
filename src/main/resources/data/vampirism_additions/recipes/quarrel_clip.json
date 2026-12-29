@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    }
+  ],
+  "result": {
+    "item": "vampirism_additions:quarrel_clip",
+    "count": 1
+  }
+}

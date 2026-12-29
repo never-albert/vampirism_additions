@@ -58,6 +58,46 @@ public class ModKingContent {
     public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.SpecialWeaponOil> VAMPIRE_KILLER_OIL =
         OILS.register("vampire_killer", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0x7A0073, 15, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.VAMPIRE_KILLER));
 
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> POISON_STRONG_OIL =
+        OILS.register("poison_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.POISON, 50, 15, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> WEAKNESS_STRONG_OIL =
+        OILS.register("weakness_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.WEAKNESS, 50, 15, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> SLOWNESS_STRONG_OIL =
+        OILS.register("slowness_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 100, 15, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> HEALING_STRONG_OIL =
+        OILS.register("healing_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.HEAL, 1, 5, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> FIRE_RESISTANCE_STRONG_OIL =
+        OILS.register("fire_resistance_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 20, 0));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> SWIFTNESS_STRONG_OIL =
+        OILS.register("swiftness_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 200, 15, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> REGENERATION_STRONG_OIL =
+        OILS.register("regeneration_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 10, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> NIGHT_VISION_STRONG_OIL =
+        OILS.register("night_vision_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 200, 15, 0));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> STRENGTH_STRONG_OIL =
+        OILS.register("strength_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 100, 10, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> JUMP_STRONG_OIL =
+        OILS.register("jump_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.JUMP, 100, 20, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> WATER_BREATHING_STRONG_OIL =
+        OILS.register("water_breathing_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 400, 15, 0));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> INVISIBILITY_STRONG_OIL =
+        OILS.register("invisibility_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.INVISIBILITY, 200, 15, 0));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> SLOW_FALLING_STRONG_OIL =
+        OILS.register("slow_falling_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 400, 20, 0));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> LUCK_STRONG_OIL =
+        OILS.register("luck_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.LUCK, 200, 20, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> HARM_STRONG_OIL =
+        OILS.register("harm_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.HARM, 1, 5, 1));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.SmeltingOil> SMELT_STRONG_OIL =
+        OILS.register("smelt_strong", () -> new de.teamlapen.vampirism.items.oil.SmeltingOil(0x123456, 60));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.EvasionOil> EVASION_STRONG_OIL =
+        OILS.register("evasion_strong", () -> new de.teamlapen.vampirism.items.oil.EvasionOil(0x888800, 60) {
+            @Override
+            public float evasionChance() {
+                return super.evasionChance() * 2.0F;
+            }
+        });
+
     public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<IsKingPredicate>> IS_KING_PREDICATE =
         ENTITY_SUB_PREDICATES.register("is_king", () -> IsKingPredicate.CODEC);
 

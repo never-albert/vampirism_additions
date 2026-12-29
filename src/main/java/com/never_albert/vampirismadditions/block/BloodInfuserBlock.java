@@ -85,6 +85,12 @@ public class BloodInfuserBlock extends Block {
             result = new ItemStack(ModItems.BLOOD_INFUSED_ENHANCED_IRON_INGOT.get());
         } else if (stack.is(Items.IRON_BLOCK)) {
             result = new ItemStack(de.teamlapen.vampirism.core.ModBlocks.BLOOD_INFUSED_IRON_BLOCK.get());
+        } else if (stack.is(Items.GOLD_INGOT)) {
+            result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_GOLD_INGOT.get());
+        } else if (stack.is(Items.DIAMOND)) {
+            result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_DIAMOND.get());
+        } else if (stack.is(Items.NETHERITE_INGOT)) {
+            result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_NETHERITE_INGOT.get());
         } else if ((stack.getItem() instanceof VampirismVampireSwordItem || stack.getItem() instanceof LeechSwordItem) && stack.isDamaged()) {
             if (!level.isClientSide()) {
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - stack.getMaxDamage() / 2));

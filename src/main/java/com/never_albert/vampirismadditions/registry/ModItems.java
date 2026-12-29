@@ -61,6 +61,24 @@ public class ModItems {
     public static final RegistryObject<Item> SHATTERED_ARMOR = ITEMS.register("shattered_armor",
         () -> new com.never_albert.vampirismadditions.item.ShatteredArmorItem(new Item.Properties()));
 
+    public static final RegistryObject<Item> BLOOD_INFUSED_GOLD_INGOT = ITEMS.register("blood_infused_gold_ingot",
+        () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final RegistryObject<Item> BLOOD_INFUSED_DIAMOND = ITEMS.register("blood_infused_diamond",
+        () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final RegistryObject<Item> BLOOD_INFUSED_NETHERITE_INGOT = ITEMS.register("blood_infused_netherite_ingot",
+        () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    public static final RegistryObject<Item> QUARREL_CLIP = ITEMS.register("quarrel_clip",
+        () -> new com.never_albert.vampirismadditions.item.QuarrelClipItem(new Item.Properties(), false));
+
+    public static final RegistryObject<Item> HEAVY_QUARREL_CLIP = ITEMS.register("heavy_quarrel_clip",
+        () -> new com.never_albert.vampirismadditions.item.QuarrelClipItem(new Item.Properties().rarity(Rarity.UNCOMMON), true));
+
+    public static final RegistryObject<Item> HERITAGE_BOOK = ITEMS.register("heritage_book",
+        () -> new com.never_albert.vampirismadditions.item.HeritageBookItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+
     public static final RegistryObject<Item> POWER_INJECTION = ITEMS.register("power_injection",
         () -> new PowerInjectionItem(new Item.Properties()));
 
@@ -154,6 +172,12 @@ public class ModItems {
                 output.accept(TOMBSTONE_CROSS_ITEM.get());
                 output.accept(BLOOD_INFUSER_ITEM.get());
                 output.accept(QUARREL_POUCH.get());
+                output.accept(QUARREL_CLIP.get());
+                output.accept(HEAVY_QUARREL_CLIP.get());
+                output.accept(HERITAGE_BOOK.get());
+                output.accept(BLOOD_INFUSED_GOLD_INGOT.get());
+                output.accept(BLOOD_INFUSED_DIAMOND.get());
+                output.accept(BLOOD_INFUSED_NETHERITE_INGOT.get());
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(DRACULA_SPAWN_EGG.get());
                 output.accept(GHOST_SPAWN_EGG.get());
