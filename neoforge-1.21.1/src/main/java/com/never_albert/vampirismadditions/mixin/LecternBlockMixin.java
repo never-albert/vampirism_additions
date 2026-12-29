@@ -5,7 +5,7 @@ import com.never_albert.vampirismadditions.heritage.HeritageLibrary;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -38,7 +38,7 @@ public class LecternBlockMixin {
     }
 
     @Inject(method = "placeBook", at = @At("TAIL"))
-    private static void vampirismAdditions$rememberResearcher(@Nullable Entity sourceEntity, Level level, BlockPos pos, BlockState state, ItemStack book, CallbackInfo ci) {
+    private static void vampirismAdditions$rememberResearcher(@Nullable LivingEntity sourceEntity, Level level, BlockPos pos, BlockState state, ItemStack book, CallbackInfo ci) {
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
             HeritageLibrary.onBookPlacedBy(lectern, sourceEntity);
         }
