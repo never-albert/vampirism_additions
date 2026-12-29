@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "forge:partial_nbt",
+      "item": "vampirism:blood_bottle",
+      "nbt": "{Damage:9}"
+    },
+    {
+      "type": "forge:partial_nbt",
+      "item": "vampirism:blood_bottle",
+      "nbt": "{Damage:9}"
+    },
+    {
+      "type": "forge:partial_nbt",
+      "item": "vampirism:blood_bottle",
+      "nbt": "{Damage:9}"
+    }
+  ],
+  "result": {
+    "item": "vampirism_additions:blood_bottle_bundle",
+    "count": 1
+  }
+}

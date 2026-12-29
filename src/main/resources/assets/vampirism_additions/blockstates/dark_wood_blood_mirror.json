@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,part=bottom,linked=false": { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom" },
+    "facing=east,part=bottom,linked=false":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom", "y": 90 },
+    "facing=south,part=bottom,linked=false": { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom", "y": 180 },
+    "facing=west,part=bottom,linked=false":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom", "y": 270 },
+    "facing=north,part=bottom,linked=true":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom_linked" },
+    "facing=east,part=bottom,linked=true":   { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom_linked", "y": 90 },
+    "facing=south,part=bottom,linked=true":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom_linked", "y": 180 },
+    "facing=west,part=bottom,linked=true":   { "model": "vampirism_additions:block/dark_wood_blood_mirror_bottom_linked", "y": 270 },
+    "facing=north,part=middle,linked=false": { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle" },
+    "facing=east,part=middle,linked=false":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle", "y": 90 },
+    "facing=south,part=middle,linked=false": { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle", "y": 180 },
+    "facing=west,part=middle,linked=false":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle", "y": 270 },
+    "facing=north,part=middle,linked=true":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle_linked" },
+    "facing=east,part=middle,linked=true":   { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle_linked", "y": 90 },
+    "facing=south,part=middle,linked=true":  { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle_linked", "y": 180 },
+    "facing=west,part=middle,linked=true":   { "model": "vampirism_additions:block/dark_wood_blood_mirror_middle_linked", "y": 270 },
+    "facing=north,part=top,linked=false":    { "model": "vampirism_additions:block/dark_wood_blood_mirror_top" },
+    "facing=east,part=top,linked=false":     { "model": "vampirism_additions:block/dark_wood_blood_mirror_top", "y": 90 },
+    "facing=south,part=top,linked=false":    { "model": "vampirism_additions:block/dark_wood_blood_mirror_top", "y": 180 },
+    "facing=west,part=top,linked=false":     { "model": "vampirism_additions:block/dark_wood_blood_mirror_top", "y": 270 },
+    "facing=north,part=top,linked=true":     { "model": "vampirism_additions:block/dark_wood_blood_mirror_top_linked" },
+    "facing=east,part=top,linked=true":      { "model": "vampirism_additions:block/dark_wood_blood_mirror_top_linked", "y": 90 },
+    "facing=south,part=top,linked=true":     { "model": "vampirism_additions:block/dark_wood_blood_mirror_top_linked", "y": 180 },
+    "facing=west,part=top,linked=true":      { "model": "vampirism_additions:block/dark_wood_blood_mirror_top_linked", "y": 270 }
+  }
+}

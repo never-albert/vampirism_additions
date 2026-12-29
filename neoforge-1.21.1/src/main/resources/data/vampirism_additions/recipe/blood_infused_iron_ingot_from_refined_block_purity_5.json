@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "vampirism_additions:blood_infused_refined_iron_block"
+    }
+  ],
+  "result": {
+    "components": {
+      "vampirism_additions:pure_level": {
+        "level": 5
+      }
+    },
+    "count": 9,
+    "id": "vampirism_additions:blood_infused_iron_ingot"
+  }
+}

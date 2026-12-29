@@ -17,13 +17,53 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Loads predefined supporter/lore heritage trees from vampirism_additions_heritages.json
+ * (1:1 backport of Vampirism 2.0 heritages.json + supporter display names and skin profiles).
+ */
 public final class PredefinedHeritages {
     private static boolean loaded = false;
     private static final Map<String, PredefinedHeritage> BY_ID = new HashMap<>();
     private static final Map<String, PredefinedHeritage> BY_MEMBER_ID = new HashMap<>();
     private static final Map<String, PredefinedHeritage> BY_NAME_LOWER = new HashMap<>();
 
+    private record SupporterInfo(String id, String displayName, String skinProfile) {}
+
+    private static final List<SupporterInfo> SUPPORTERS = List.of(
+        new SupporterInfo("lunofe", "Lunavae Morvaine", "lunofe"),
+        new SupporterInfo("s_olace", "Sinister Solace", "S_olace"),
+        new SupporterInfo("special_krab", "The nightmarish Krab", "God_Seth_Big"),
+        new SupporterInfo("volqonah", "Valorous Vol", "Volqonah"),
+        new SupporterInfo("supermike", "Merciless Mike", "supermike1999"),
+        new SupporterInfo("cournbread", "Cultist Courn", "CournBread"),
+        new SupporterInfo("mazdallier", "Mazdallier", "mazdallier"),
+        new SupporterInfo("bronzeshadow", "Adrian DraxWind", "bronzeshadow"),
+        new SupporterInfo("wildbill", "The powerful Bill", "wildbill"),
+        new SupporterInfo("spade", "Marchioness Spade", "F_Spade")
+    );
+    private static final Map<String, SupporterInfo> SUPPORTER_BY_KEY = new HashMap<>();
+
+    static {
+        for (SupporterInfo info : SUPPORTERS) {
+            SUPPORTER_BY_KEY.put(info.id().toLowerCase(Locale.ROOT), info);
+            SUPPORTER_BY_KEY.put(info.displayName().toLowerCase(Locale.ROOT), info);
+            SUPPORTER_BY_KEY.put(info.skinProfile().toLowerCase(Locale.ROOT), info);
+        }
+    }
+
     private PredefinedHeritages() {}
+
+    public static @Nullable String resolveSupporterId(@Nullable String nameOrTexture) {
+        if (nameOrTexture == null || nameOrTexture.isBlank()) return null;
+        SupporterInfo info = SUPPORTER_BY_KEY.get(nameOrTexture.trim().toLowerCase(Locale.ROOT));
+        return info == null ? null : info.id();
+    }
+
+    public static @Nullable String getSupporterSkinProfile(@Nullable String staticId) {
+        if (staticId == null || staticId.isBlank()) return null;
+        SupporterInfo info = SUPPORTER_BY_KEY.get(staticId.trim().toLowerCase(Locale.ROOT));
+        return info == null ? null : info.skinProfile();
+    }
 
     public static synchronized void ensureLoaded() {
         if (loaded) return;
@@ -49,7 +89,8 @@ public final class PredefinedHeritages {
                     } else if (lostHistory && !mo.has("parent")) {
                         mName = HeritageName.EMPTY;
                     } else {
-                        mName = HeritageName.literal(mid);
+                        SupporterInfo sup = SUPPORTER_BY_KEY.get(mid.toLowerCase(Locale.ROOT));
+                        mName = HeritageName.literal(sup != null ? sup.displayName() : mid);
                     }
                     String parent = mo.has("parent") && !mo.get("parent").isJsonNull() ? mo.get("parent").getAsString() : null;
                     String face = mo.has("face") && !mo.get("face").isJsonNull() ? mo.get("face").getAsString() : null;
@@ -62,6 +103,11 @@ public final class PredefinedHeritages {
                 }
                 for (StaticMemberDef m : members) {
                     BY_MEMBER_ID.put(m.id().toLowerCase(Locale.ROOT), h);
+                    SupporterInfo sup = SUPPORTER_BY_KEY.get(m.id().toLowerCase(Locale.ROOT));
+                    if (sup != null) {
+                        BY_MEMBER_ID.put(sup.skinProfile().toLowerCase(Locale.ROOT), h);
+                        BY_NAME_LOWER.put(sup.displayName().toLowerCase(Locale.ROOT), h);
+                    }
                     if (!m.name().isEmpty()) {
                         BY_NAME_LOWER.putIfAbsent(m.name().plain().toLowerCase(Locale.ROOT), h);
                     }

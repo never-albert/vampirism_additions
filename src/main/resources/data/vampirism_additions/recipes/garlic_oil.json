@@ -1,0 +1,23 @@
+{
+    "type":  "vampirism:alchemical_table",
+    "ingredient":  {
+                       "type":  "vampirism:nbt",
+                       "count":  1,
+                       "item":  "vampirism:oil_bottle",
+                       "nbt":  {
+                                   "oil":  "vampirism:plant"
+                               }
+                   },
+    "input":  {
+                  "tag":  "forge:crops/garlic"
+              },
+    "result":  {
+                   "item":  "vampirism:oil_bottle",
+                   "nbt":  {
+                               "oil":  "vampirism_additions:garlic"
+                           }
+               },
+    "skill":  {
+
+              }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GDG",
+    "PBP",
+    "GDG"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_nugget" },
+    "D": { "item": "minecraft:dark_oak_planks" },
+    "P": { "item": "minecraft:glass_pane" },
+    "B": { "item": "vampirism:blood_bottle" }
+  },
+  "result": {
+    "item": "vampirism_additions:dark_wood_blood_mirror",
+    "count": 1
+  }
+}

@@ -63,15 +63,16 @@ public class InfuserMenu extends AbstractContainerMenu implements InfuserSlots {
                 if (!this.moveItemStackTo(stack, SLOT_RESULT + 1, SLOT_RESULT + 37, true)) return ItemStack.EMPTY;
             } else {
                 boolean isBloodIng = PureLevel.getLevel(stack) >= 0 && !(stack.getItem() instanceof com.never_albert.vampirismadditions.item.MaterialVampireSwordItem) && !(stack.getItem() instanceof com.never_albert.vampirismadditions.item.PureLevelItem);
-                if (isBloodIng) {
-                    if (!this.moveItemStackTo(stack, SLOT_INGREDIENT_1, SLOT_INGREDIENT_4 + 1, false)) return ItemStack.EMPTY;
-                } else {
-                    if (!this.moveItemStackTo(stack, SLOT_INPUT, SLOT_INPUT + 1, false)) {
-                        if (index >= SLOT_RESULT + 1 && index < SLOT_RESULT + 28) {
-                            if (!this.moveItemStackTo(stack, SLOT_RESULT + 28, SLOT_RESULT + 37, false)) return ItemStack.EMPTY;
-                        } else if (index >= SLOT_RESULT + 28 && index < SLOT_RESULT + 37) {
-                            if (!this.moveItemStackTo(stack, SLOT_RESULT + 1, SLOT_RESULT + 28, false)) return ItemStack.EMPTY;
-                        }
+                boolean moved = isBloodIng
+                    ? this.moveItemStackTo(stack, SLOT_INGREDIENT_1, SLOT_INGREDIENT_4 + 1, false)
+                    : this.moveItemStackTo(stack, SLOT_INPUT, SLOT_INPUT + 1, false);
+                if (!moved) {
+                    if (index >= SLOT_RESULT + 1 && index < SLOT_RESULT + 28) {
+                        if (!this.moveItemStackTo(stack, SLOT_RESULT + 28, SLOT_RESULT + 37, false)) return ItemStack.EMPTY;
+                    } else if (index >= SLOT_RESULT + 28 && index < SLOT_RESULT + 37) {
+                        if (!this.moveItemStackTo(stack, SLOT_RESULT + 1, SLOT_RESULT + 28, false)) return ItemStack.EMPTY;
+                    } else {
+                        return ItemStack.EMPTY;
                     }
                 }
             }

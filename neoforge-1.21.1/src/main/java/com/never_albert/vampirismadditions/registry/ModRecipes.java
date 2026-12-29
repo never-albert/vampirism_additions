@@ -22,6 +22,9 @@ public class ModRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SerumFromPotionRecipe>> SERUM_FROM_POTION =
         RECIPE_SERIALIZERS.register("serum_from_potion", () -> new SimpleCraftingRecipeSerializer<>(SerumFromPotionRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<com.never_albert.vampirismadditions.recipe.LegacySwordMigrationRecipe>> LEGACY_SWORD_MIGRATION =
+        RECIPE_SERIALIZERS.register("legacy_sword_migration", () -> new SimpleCraftingRecipeSerializer<>(com.never_albert.vampirismadditions.recipe.LegacySwordMigrationRecipe::new));
+
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<InfuserRecipe>> INFUSER =
         RECIPE_SERIALIZERS.register("infuser", InfuserRecipe.Serializer::new);
 

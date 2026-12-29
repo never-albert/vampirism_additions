@@ -10,7 +10,7 @@
     "items": "vampirism:oil_bottle"
   },
   "input": {
-    "item": "vampirism:alchemical_fire"
+    "item": "vampirism:item_alchemical_fire"
   },
   "result": {
     "components": {

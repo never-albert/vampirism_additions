@@ -50,7 +50,9 @@ public class VampirismAdditions {
         com.never_albert.vampirismadditions.registry.ModDataComponents.register(modEventBus);
         ModAttachments.register(modEventBus);
         ModSounds.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModParticles.register(modEventBus);
         com.never_albert.vampirismadditions.registry.ModEffects.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModPotions.register(modEventBus);
         ModEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
@@ -61,9 +63,14 @@ public class VampirismAdditions {
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);
         ModKingContent.register(modEventBus);
+        modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onBuildCreativeTab);
         modEventBus.addListener(this::onLoadComplete);
         LOGGER.info("Initializing {} (NeoForge 1.21.1)", MOD_ID);
+    }
+
+    private void commonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) {
+        event.enqueueWork(com.never_albert.vampirismadditions.registry.ModPotions::registerPotionMixes);
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {

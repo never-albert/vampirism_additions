@@ -1,24 +1,21 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "ILI",
-    "PLP",
-    "ILI"
-  ],
+  "type": "vampirism:shaped_crafting_weapontable",
+  "category": "equipment",
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    }
+    "I": { "tag": "forge:ingots/iron" },
+    "L": { "tag": "forge:leather" },
+    "P": { "tag": "minecraft:planks" }
   },
+  "lava": 1,
+  "level": 1,
+  "pattern": [
+    "ILLI",
+    "PLLP",
+    "ILLI"
+  ],
   "result": {
-    "item": "vampirism_additions:quarrel_pouch",
-    "count": 1
-  }
+    "item": "vampirism_additions:quarrel_pouch"
+  },
+  "show_notification": true,
+  "skill": []
 }

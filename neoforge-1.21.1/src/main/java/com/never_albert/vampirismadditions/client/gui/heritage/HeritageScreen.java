@@ -235,8 +235,8 @@ public class HeritageScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         this.renderContents(graphics, mouseX, mouseY);
         graphics.blit(WINDOW_LOCATION, this.guiLeft, this.guiTop, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 256, 256);
         this.drawTitle(graphics, this.guiLeft + 8, this.guiTop + 6);
@@ -246,6 +246,10 @@ public class HeritageScreen extends Screen {
             graphics.drawString(this.font, number, this.guiLeft + SCREEN_WIDTH / 2 - this.font.width(number) / 2,
                 this.guiTop + 194 + (20 - this.font.lineHeight) / 2 + 1, 0xFF000000, false);
         }
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
 
         if (this.hoveredNode != null) {
@@ -445,11 +449,14 @@ public class HeritageScreen extends Screen {
             this.requestRemoteSkin(key, node.name);
             return null;
         }
-        if (node.staticId != null && node.face == null && !node.staticId.contains("_")) {
-            String key = "s:" + node.staticId;
-            ResourceLocation cached = this.remoteSkins.get(key);
-            if (cached != null) return cached;
-            this.requestRemoteSkin(key, node.staticId);
+        if (node.staticId != null && node.face == null) {
+            String skinProfile = com.never_albert.vampirismadditions.heritage.PredefinedHeritages.getSupporterSkinProfile(node.staticId);
+            if (skinProfile != null) {
+                String key = "s:" + node.staticId;
+                ResourceLocation cached = this.remoteSkins.get(key);
+                if (cached != null) return cached;
+                this.requestRemoteSkin(key, skinProfile);
+            }
         }
         return null;
     }

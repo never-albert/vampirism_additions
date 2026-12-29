@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,triggered=false": { "model": "vampirism_additions:block/silver_trap_open" },
+    "facing=east,triggered=false":  { "model": "vampirism_additions:block/silver_trap_open", "y": 90 },
+    "facing=south,triggered=false": { "model": "vampirism_additions:block/silver_trap_open", "y": 180 },
+    "facing=west,triggered=false":  { "model": "vampirism_additions:block/silver_trap_open", "y": 270 },
+    "facing=north,triggered=true":  { "model": "vampirism_additions:block/silver_trap_triggered" },
+    "facing=east,triggered=true":   { "model": "vampirism_additions:block/silver_trap_triggered", "y": 90 },
+    "facing=south,triggered=true":  { "model": "vampirism_additions:block/silver_trap_triggered", "y": 180 },
+    "facing=west,triggered=true":   { "model": "vampirism_additions:block/silver_trap_triggered", "y": 270 }
+  }
+}

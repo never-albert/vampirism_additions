@@ -1,0 +1,26 @@
+{
+  "type": "vampirism:shapeless_crafting_weapontable",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" },
+    { "item": "vampirism:crossbow_arrow_normal" }
+  ],
+  "result": {
+    "count": 1,
+    "id": "vampirism_additions:quarrel_clip"
+  }
+}

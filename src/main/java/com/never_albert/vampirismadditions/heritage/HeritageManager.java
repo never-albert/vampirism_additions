@@ -20,6 +20,10 @@ public final class HeritageManager {
         return getData(serverPlayer).getMembership(serverPlayer.getUUID());
     }
 
+    public static Optional<HeritageMembership> getPendingMembership(ServerPlayer player) {
+        return getData(player).getPendingMembership(player.getUUID());
+    }
+
     public static void beginSanguinareCompletion(ServerPlayer player) {
         getData(player).beginPendingTransition(player.getUUID());
     }
@@ -85,17 +89,19 @@ public final class HeritageManager {
         if (entity instanceof AdvancedVampireEntity adv) {
             String texName = adv.getTextureName();
             if (texName != null && !texName.isBlank()) {
-                var predefined = PredefinedHeritages.getBySupporterOrMember(texName);
+                String supporterId = PredefinedHeritages.resolveSupporterId(texName);
+                var predefined = PredefinedHeritages.getBySupporterOrMember(supporterId != null ? supporterId : texName);
                 if (predefined.isPresent()) {
-                    getData(serverPlayer).prepare(serverPlayer.getUUID(), namedMembership(predefined.get().id(), texName));
+                    getData(serverPlayer).prepare(serverPlayer.getUUID(), namedMembership(predefined.get().id(), supporterId != null ? supporterId : texName));
                     return;
                 }
             }
             if (adv.hasCustomName() && !adv.getCustomName().getString().isBlank()) {
                 String custom = adv.getCustomName().getString();
-                var predefined = PredefinedHeritages.getBySupporterOrMember(custom);
+                String supporterId = PredefinedHeritages.resolveSupporterId(custom);
+                var predefined = PredefinedHeritages.getBySupporterOrMember(supporterId != null ? supporterId : custom);
                 if (predefined.isPresent()) {
-                    getData(serverPlayer).prepare(serverPlayer.getUUID(), namedMembership(predefined.get().id(), null));
+                    getData(serverPlayer).prepare(serverPlayer.getUUID(), namedMembership(predefined.get().id(), supporterId));
                 } else {
                     getData(serverPlayer).prepare(serverPlayer.getUUID(), namedMembership(custom, null));
                 }

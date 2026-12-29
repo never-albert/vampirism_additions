@@ -435,11 +435,14 @@ public class HeritageScreen extends Screen {
             this.requestRemoteSkin(key, node.name);
             return null;
         }
-        if (node.staticId != null && node.face == null && !node.staticId.contains("_")) {
-            String key = "s:" + node.staticId;
-            ResourceLocation cached = this.remoteSkins.get(key);
-            if (cached != null) return cached;
-            this.requestRemoteSkin(key, node.staticId);
+        if (node.staticId != null && node.face == null) {
+            String skinProfile = com.never_albert.vampirismadditions.heritage.PredefinedHeritages.getSupporterSkinProfile(node.staticId);
+            if (skinProfile != null) {
+                String key = "s:" + node.staticId;
+                ResourceLocation cached = this.remoteSkins.get(key);
+                if (cached != null) return cached;
+                this.requestRemoteSkin(key, skinProfile);
+            }
         }
         return null;
     }

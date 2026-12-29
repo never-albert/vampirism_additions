@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "vampirism_additions:block/sealed_chest_side",
+    "top": "vampirism_additions:block/sealed_chest_top",
+    "side": "vampirism_additions:block/sealed_chest_side",
+    "front": "vampirism_additions:block/sealed_chest_front"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 14, 15],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#top" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#side" }
+      }
+    },
+    {
+      "from": [7, 7, 0.2],
+      "to": [9, 11, 1.2],
+      "faces": {
+        "north": { "uv": [6, 5, 10, 9], "texture": "#front" },
+        "east":  { "uv": [6, 5, 7, 9], "texture": "#front" },
+        "west":  { "uv": [9, 5, 10, 9], "texture": "#front" },
+        "up":    { "uv": [6, 5, 10, 6], "texture": "#front" },
+        "down":  { "uv": [6, 8, 10, 9], "texture": "#front" }
+      }
+    }
+  ]
+}

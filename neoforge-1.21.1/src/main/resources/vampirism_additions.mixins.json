@@ -4,9 +4,15 @@
   "package": "com.never_albert.vampirismadditions.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractArrowMixin",
+    "ActionHandlerMixin",
     "AltarInfusionBlockEntityMixin",
     "AltarInfusionMenuMixin",
+    "CrucifixItemMixin",
+    "ExtendedPotionMixMixin",
     "FactionPlayerHandlerMixin",
+    "HelperMixin",
+    "ItemStackMixin",
     "LecternBlockEntityMixin",
     "LecternBlockMixin",
     "LivingEntityMixin",
@@ -14,13 +20,16 @@
     "MedChairBlockMixin",
     "PlayableFactionMixin",
     "PlayerPoseMixin",
+    "PotionTableBrewingCapabilitiesMixin",
     "SkillHandlerMixin",
     "VampireFangItemMixin",
     "VampireLevelingMixin",
-    "VampirePlayerHeritageMixin"
+    "VampirePlayerHeritageMixin",
+    "VampirismCrossbowItemMixin"
   ],
   "client": [
     "AltarInfusionScreenMixin",
+    "EntityRenderDispatcherMixin",
     "PlayerModelMixin",
     "PlayerRendererMixin",
     "SkillsTabScreenMixin",

@@ -33,6 +33,19 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public class CommonEvents {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getLevel().isClientSide
+            && event.getLevel() instanceof net.minecraft.server.level.ServerLevel sl
+            && event.getEntity() instanceof ServerPlayer sp) {
+            net.minecraft.core.BlockPos clickedPos = event.getPos();
+            net.minecraft.core.BlockPos placePos = event.getFace() != null ? clickedPos.relative(event.getFace()) : clickedPos;
+            if (com.never_albert.vampirismadditions.castle.CastleBarrierManager.isBlockBlocked(sl, sp, clickedPos)
+                || com.never_albert.vampirismadditions.castle.CastleBarrierManager.isBlockBlocked(sl, sp, placePos)) {
+                com.never_albert.vampirismadditions.castle.CastleBarrierManager.notifyBlocked(sp);
+                event.setCancellationResult(InteractionResult.FAIL);
+                event.setCanceled(true);
+                return;
+            }
+        }
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (event.getEntity().isShiftKeyDown()
             && state.is(ModBlocks.CHALICE.get())
@@ -147,36 +160,8 @@ public class CommonEvents {
             if (wasEnabled != data.isWingsEnabled() || wasState != data.getWingsState() || wasRebornFlying != data.isWingsRebornFlying()) {
                 ModNetwork.syncToTrackingAndSelf(serverPlayer);
             }
-            // Quarrel Pouch auto-feed when holding a crossbow without loose bolts
-            if (serverPlayer.tickCount % 10 == 0) {
-                ItemStack main = serverPlayer.getMainHandItem();
-                ItemStack off = serverPlayer.getOffhandItem();
-                boolean holdingCrossbow = main.getItem() instanceof net.minecraft.world.item.CrossbowItem
-                    || off.getItem() instanceof net.minecraft.world.item.CrossbowItem
-                    || main.getItem() instanceof de.teamlapen.vampirism.api.items.IVampirismCrossbow
-                    || off.getItem() instanceof de.teamlapen.vampirism.api.items.IVampirismCrossbow;
-                if (holdingCrossbow) {
-                    boolean hasLooseAmmo = false;
-                    ItemStack foundPouch = ItemStack.EMPTY;
-                    for (int i = 0; i < serverPlayer.getInventory().getContainerSize(); i++) {
-                        ItemStack s = serverPlayer.getInventory().getItem(i);
-                        if (com.never_albert.vampirismadditions.item.QuarrelPouchItem.isBoltOrArrow(s)) {
-                            hasLooseAmmo = true;
-                            break;
-                        }
-                        if (foundPouch.isEmpty() && s.is(com.never_albert.vampirismadditions.registry.ModItems.QUARREL_POUCH.get())
-                            && com.never_albert.vampirismadditions.item.QuarrelPouchItem.getTotalCount(s) > 0) {
-                            foundPouch = s;
-                        }
-                    }
-                    if (!hasLooseAmmo && !foundPouch.isEmpty()) {
-                        ItemStack bolt = com.never_albert.vampirismadditions.item.QuarrelPouchItem.extractOne(foundPouch, serverPlayer.registryAccess());
-                        if (!bolt.isEmpty()) {
-                            serverPlayer.getInventory().add(bolt);
-                        }
-                    }
-                }
-            }
+            com.never_albert.vampirismadditions.action.WerewolfRamAction.tickPassiveRam(serverPlayer);
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.tickPlayer(serverPlayer);
         }
     }
 
@@ -191,9 +176,53 @@ public class CommonEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         com.never_albert.vampirismadditions.compat.JerCompat.register();
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            com.never_albert.vampirismadditions.item.PowerInjectionItem.revokeStaleFactionAdvancements(serverPlayer);
+            com.never_albert.vampirismadditions.recipe.LegacySwordMigrationRecipe.migratePlayerInventory(serverPlayer);
+            de.teamlapen.vampirism.entity.factions.FactionPlayerHandler.getOpt(serverPlayer)
+                .ifPresent(de.teamlapen.vampirism.entity.factions.FactionPlayerHandler::checkSkillTreeLocks);
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
             if (serverPlayer.serverLevel().getServer().overworld() != null) {
                 ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
+            }
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.onPlayerEnterLevel(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAdvancementProgress(net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementProgressEvent event) {
+        if (event.getProgressType() != net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementProgressEvent.ProgressType.GRANT) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        ResourceLocation id = event.getAdvancement().id();
+        if ("vampirism".equals(id.getNamespace()) && "hunter/betrayal".equals(id.getPath())
+            && "kill".equals(event.getCriterionName())
+            && !de.teamlapen.vampirism.util.Helper.isHunter(player)) {
+            player.getAdvancements().revoke(event.getAdvancement(), "kill");
+            player.getAdvancements().revoke(event.getAdvancement(), "faction");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onItemAttributeModifier(net.neoforged.neoforge.event.ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof com.never_albert.vampirismadditions.item.MaterialVampireSwordItem sword) {
+            ResourceLocation baseId = BuiltInRegistries.ITEM.getKey(sword).withSuffix("_purity");
+            float kb = sword.getPurityKnockbackResistanceModifier(stack);
+            if (kb != 0.0F) {
+                event.addModifier(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(baseId, kb, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                    net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+            }
+            float range = sword.getPurityInteractionRangeModifier(stack);
+            if (range != 0.0F) {
+                event.addModifier(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(baseId, range, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                    net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
+            }
+            float sweep = sword.getSweepingDamageModifier(stack);
+            if (sweep != 0.0F) {
+                event.addModifier(net.minecraft.world.entity.ai.attributes.Attributes.SWEEPING_DAMAGE_RATIO,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(baseId, sweep, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                    net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND);
             }
         }
     }
@@ -203,6 +232,7 @@ public class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
             ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.onPlayerEnterLevel(serverPlayer);
         }
     }
 
@@ -230,6 +260,7 @@ public class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
             ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.onPlayerEnterLevel(serverPlayer);
         }
     }
 
@@ -248,23 +279,6 @@ public class CommonEvents {
     public static void onFinishUsingItem(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack used = event.getItem();
-        if (used.is(Items.POTION)) {
-            de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player).ifPresent(hp -> {
-                if (hp.getLevel() > 0 && hp.getSkillHandler().isSkillEnabled(com.never_albert.vampirismadditions.registry.ModSkills.ULTIMATE_BREWER.get())) {
-                    var contents = used.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-                    if (contents != null) {
-                        for (net.minecraft.world.effect.MobEffectInstance eff : contents.getAllEffects()) {
-                            if (eff.getEffect().value().isBeneficial() && !eff.getEffect().value().isInstantenous()) {
-                                int boostedDur = (int) (eff.getDuration() * 1.5F);
-                                int boostedAmp = Math.min(3, eff.getAmplifier() + 1);
-                                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(eff.getEffect(), boostedDur, boostedAmp, eff.isAmbient(), eff.isVisible(), eff.showIcon()));
-                            }
-                        }
-                    }
-                }
-            });
-            return;
-        }
         if (!isRawMeat(used)) return;
         de.teamlapen.vampirism.entity.player.vampire.VampirePlayer.getOpt(player).ifPresent(vp -> {
             if (vp.getLevel() > 0 && vp.getBloodStats().needsBlood()) {
@@ -278,80 +292,28 @@ public class CommonEvents {
     private static final ResourceLocation BARON_MINION_SPEED_MOD =
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "baron_minion_speed");
 
-    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> PRECISION_ENCHANT =
-        net.minecraft.resources.ResourceKey.create(
-            net.minecraft.core.registries.Registries.ENCHANTMENT,
-            ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "precision")
-        );
-
     @SubscribeEvent
-    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        Player player = event.getEntity();
-        ItemStack stack = event.getItemStack();
-        if (!(stack.getItem() instanceof de.teamlapen.vampirism.items.CrucifixItem crucifix)) return;
-        if (!player.isShiftKeyDown()) return;
-        if (!de.teamlapen.vampirism.util.Helper.isHunter(player)) return;
-        if (player.getCooldowns().isOnCooldown(crucifix)) return;
-
-        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            var tier = crucifix.getVampirismTier();
-            double range = switch (tier) {
-                case ENHANCED -> 8.0D;
-                case ULTIMATE -> 10.0D;
-                default -> 5.0D;
-            };
-            int cooldown = switch (tier) {
-                case ENHANCED -> 50;
-                case ULTIMATE -> 30;
-                default -> 70;
-            };
-            double strength = switch (tier) {
-                case ENHANCED -> 1.8D;
-                case ULTIMATE -> 2.4D;
-                default -> 1.3D;
-            };
-            for (net.minecraft.world.entity.LivingEntity target : serverLevel.getEntitiesOfClass(
-                net.minecraft.world.entity.LivingEntity.class,
-                player.getBoundingBox().inflate(range),
-                e -> e != player && e.isAlive()
-                    && (de.teamlapen.vampirism.util.Helper.isVampire(e) || e.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD))
-            )) {
-                net.minecraft.world.phys.Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
-                if (away.lengthSqr() > 1.0E-4) {
-                    net.minecraft.world.phys.Vec3 push = away.normalize().scale(strength).add(0.0, 0.35, 0.0);
-                    target.setDeltaMovement(target.getDeltaMovement().add(push));
-                    target.hurtMarked = true;
-                }
+    public static void onEntityInvulnerabilityCheck(net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent event) {
+        if (event.isInvulnerable()) return;
+        if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (event.getEntity() instanceof Player player) {
+            boolean mistActive = de.teamlapen.vampirism.entity.player.vampire.VampirePlayer.getOpt(player)
+                .map(vp -> com.never_albert.vampirismadditions.registry.ModActions.MIST.get() instanceof de.teamlapen.vampirism.api.entity.player.actions.ILastingAction<de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer> lasting
+                    && vp.getActionHandler().isActionActive(lasting))
+                .orElse(false);
+            if (mistActive) {
+                event.setInvulnerable(true);
             }
-            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
-                player.getX(), player.getY() + 1.1, player.getZ(), 28, range * 0.25, 0.4, range * 0.25, 0.08);
-            serverLevel.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.3F);
-            player.getCooldowns().addCooldown(crucifix, cooldown);
         }
-        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
-        event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onLivingIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{
-            net.minecraft.world.entity.EquipmentSlot.HEAD,
-            net.minecraft.world.entity.EquipmentSlot.CHEST,
-            net.minecraft.world.entity.EquipmentSlot.LEGS,
-            net.minecraft.world.entity.EquipmentSlot.FEET
-        }) {
-            ItemStack armor = player.getItemBySlot(slot);
-            if (!armor.isEmpty() && armor.isDamageableItem() && armor.getMaxDamage() - armor.getDamageValue() <= 2) {
-                ItemStack shattered = com.never_albert.vampirismadditions.item.ShatteredArmorItem.shatter(armor, player.registryAccess());
-                player.setItemSlot(slot, ItemStack.EMPTY);
-                if (!player.getInventory().add(shattered)) {
-                    player.drop(shattered, false);
-                }
-                player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.vampirism_additions.armor_shattered")
-                    .withStyle(net.minecraft.ChatFormatting.RED), true);
-            }
+        net.minecraft.world.entity.LivingEntity entity = event.getEntity();
+        net.minecraft.world.effect.MobEffectInstance exposed = entity.getEffect(com.never_albert.vampirismadditions.registry.ModEffects.EXPOSED);
+        if (exposed != null) {
+            float multiplier = 1.0F + 0.25F * (exposed.getAmplifier() + 1);
+            event.setAmount(event.getAmount() * multiplier);
         }
     }
 
@@ -365,7 +327,7 @@ public class CommonEvents {
         ItemStack repaired = com.never_albert.vampirismadditions.item.ShatteredArmorItem.repair(left, reg);
         if (!repaired.isEmpty()) {
             event.setOutput(repaired);
-            event.setCost(3);
+            event.setCost(1);
             event.setMaterialCost(1);
         }
     }
@@ -373,28 +335,6 @@ public class CommonEvents {
     @SubscribeEvent
     public static void onEntityJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
-        if (event.getEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
-            && arrow.getOwner() instanceof net.minecraft.world.entity.LivingEntity shooter) {
-            var enchRegistry = event.getLevel().registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT);
-            if (enchRegistry.isPresent()) {
-                var holder = enchRegistry.get().get(PRECISION_ENCHANT);
-                if (holder.isPresent()) {
-                    int lvl = Math.max(
-                        shooter.getMainHandItem().getEnchantmentLevel(holder.get()),
-                        shooter.getOffhandItem().getEnchantmentLevel(holder.get())
-                    );
-                    if (lvl > 0) {
-                        double speed = arrow.getDeltaMovement().length() * (1.0D + 0.18D * lvl);
-                        net.minecraft.world.phys.Vec3 look = shooter.getLookAngle().normalize();
-                        arrow.setDeltaMovement(look.scale(speed));
-                        arrow.hurtMarked = true;
-                        if (lvl >= 3) {
-                            arrow.setNoGravity(true);
-                        }
-                    }
-                }
-            }
-        }
         if (!(event.getEntity() instanceof de.teamlapen.vampirism.entity.vampire.VampireBaronEntity baron)) return;
         if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
         if (baron.getTags().contains(BARON_MINIONS_SPAWNED_TAG)) return;
@@ -503,12 +443,64 @@ public class CommonEvents {
     @SubscribeEvent
     public static void onPlayerLoggedOutHeritage(PlayerEvent.PlayerLoggedOutEvent event) {
         com.never_albert.vampirismadditions.heritage.HeritageLectern.forget(event.getEntity());
+        com.never_albert.vampirismadditions.castle.CastleBarrierManager.onPlayerLoggedOut(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onPlayerDeathHeritage(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             com.never_albert.vampirismadditions.heritage.HeritageManager.cancelPendingTransition(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerCloneProgression(PlayerEvent.Clone event) {
+        long nextTick = event.getOriginal().getPersistentData().getLong("va_vampire_next_levelup_tick");
+        if (nextTick > 0L) {
+            event.getEntity().getPersistentData().putLong("va_vampire_next_levelup_tick", nextTick);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoadBarrier(net.neoforged.neoforge.event.level.ChunkEvent.Load event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.onChunkLoad(serverLevel, event.getChunk());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnloadBarrier(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.onLevelUnload(serverLevel);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStoppingBarrier(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        com.never_albert.vampirismadditions.castle.CastleBarrierManager.onServerStopping();
+    }
+
+    @SubscribeEvent
+    public static void onEntityTeleportBarrier(net.neoforged.neoforge.event.entity.EntityTeleportEvent event) {
+        if (event instanceof net.neoforged.neoforge.event.entity.EntityTeleportEvent.TeleportCommand
+            || event instanceof net.neoforged.neoforge.event.entity.EntityTeleportEvent.SpreadPlayersCommand) {
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer sp
+            && com.never_albert.vampirismadditions.castle.CastleBarrierManager.isPositionBlocked(
+                sp.serverLevel(), sp, event.getTargetX(), event.getTargetY(), event.getTargetZ())) {
+            event.setCanceled(true);
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.notifyBlocked(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlockBreakBarrier(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel sl
+            && event.getPlayer() instanceof ServerPlayer sp
+            && com.never_albert.vampirismadditions.castle.CastleBarrierManager.isBlockBlocked(sl, sp, event.getPos())) {
+            event.setCanceled(true);
+            com.never_albert.vampirismadditions.castle.CastleBarrierManager.notifyBlocked(sp);
         }
     }
 }

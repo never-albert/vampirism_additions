@@ -33,6 +33,9 @@ public class SerumFromPotionRecipe extends CustomRecipe {
             if (stack.is(Items.POTION)) {
                 PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
                 if (!contents.hasEffects()) return false;
+                if (contents.potion().map(com.never_albert.vampirismadditions.item.SerumInjectionItem::isBlockedPotion).orElse(false)) {
+                    return false;
+                }
                 potionCount++;
             } else if (stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_EMPTY.get())) {
                 syringeCount++;

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism:bottle_blood": {
+          "blood": 9
+        }
+      },
+      "items": "vampirism:blood_bottle"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism:bottle_blood": {
+          "blood": 9
+        }
+      },
+      "items": "vampirism:blood_bottle"
+    },
+    {
+      "type": "neoforge:components",
+      "components": {
+        "vampirism:bottle_blood": {
+          "blood": 9
+        }
+      },
+      "items": "vampirism:blood_bottle"
+    }
+  ],
+  "result": {
+    "id": "vampirism_additions:blood_bottle_bundle",
+    "count": 1
+  }
+}

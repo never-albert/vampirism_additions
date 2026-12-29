@@ -109,22 +109,43 @@ public class ModBlocks {
             .sound(SoundType.GLASS)
             .noOcclusion()));
 
-    public static final RegistryObject<Block> TOMBSTONE_SHORT = BLOCKS.register("tombstone_short",
-        () -> new com.never_albert.vampirismadditions.block.TombstoneBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion(), 12.0D));
-
-    public static final RegistryObject<Block> TOMBSTONE_MEDIUM = BLOCKS.register("tombstone_medium",
-        () -> new com.never_albert.vampirismadditions.block.TombstoneBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion(), 16.0D));
-
-    public static final RegistryObject<Block> TOMBSTONE_CROSS = BLOCKS.register("tombstone_cross",
-        () -> new com.never_albert.vampirismadditions.block.TombstoneBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion(), 16.0D));
-
     public static final RegistryObject<Block> BLOOD_INFUSER = BLOCKS.register("blood_infuser",
         () -> new com.never_albert.vampirismadditions.block.BloodInfuserBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK).strength(4.0F, 8.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()
             .lightLevel(s -> s.getValue(com.never_albert.vampirismadditions.block.BloodInfuserBlock.ACTIVE) ? 8 : 0)));
+
+    public static final RegistryObject<Block> BLOOD_MIRROR = BLOCKS.register("blood_mirror",
+        () -> new com.never_albert.vampirismadditions.block.BloodMirrorBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.GOLD)
+            .strength(3.0F, 12.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .lightLevel(s -> s.getValue(com.never_albert.vampirismadditions.block.BloodMirrorBlock.LINKED) ? 7 : 0)));
+
+    public static final RegistryObject<Block> DARK_WOOD_BLOOD_MIRROR = BLOCKS.register("dark_wood_blood_mirror",
+        () -> new com.never_albert.vampirismadditions.block.BloodMirrorBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BROWN)
+            .strength(2.5F, 8.0F)
+            .sound(SoundType.WOOD)
+            .noOcclusion()
+            .lightLevel(s -> s.getValue(com.never_albert.vampirismadditions.block.BloodMirrorBlock.LINKED) ? 7 : 0)));
+
+    public static final RegistryObject<Block> SEALED_CHEST = BLOCKS.register("sealed_chest",
+        () -> new com.never_albert.vampirismadditions.block.SealedChestBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .strength(3.0F, 3600000.0F)
+            .sound(SoundType.METAL)
+            .noOcclusion()
+            .lightLevel(s -> s.getValue(com.never_albert.vampirismadditions.block.SealedChestBlock.SEALED) ? 9 : 4)));
+
+    public static final RegistryObject<Block> SILVER_TRAP = BLOCKS.register("silver_trap",
+        () -> new com.never_albert.vampirismadditions.block.SilverTrapBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL)
+            .strength(2.5F, 6.0F)
+            .sound(SoundType.METAL)
+            .noCollission()
+            .noOcclusion()
+            .pushReaction(PushReaction.DESTROY)));
 
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);

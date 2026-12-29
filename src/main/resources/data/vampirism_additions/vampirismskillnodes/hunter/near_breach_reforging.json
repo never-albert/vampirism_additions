@@ -1,0 +1,6 @@
+{
+  "parent": "vampirism:hunter/weapon4",
+  "skills": [
+    "vampirism_additions:near_breach_reforging"
+  ]
+}

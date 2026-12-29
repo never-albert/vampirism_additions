@@ -43,14 +43,23 @@ public class ModItems {
     public static final RegistryObject<Item> SOVEREIGN_BLOOD = ITEMS.register("sovereign_blood",
         () -> new Item(new Item.Properties().rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> CRIMSON_SHARD = ITEMS.register("crimson_shard",
+        () -> new com.never_albert.vampirismadditions.item.CrimsonShardItem(new Item.Properties()));
+
     public static final RegistryObject<Item> BLOOD_BURGER = ITEMS.register("blood_burger",
         () -> new BloodBurgerItem(new Item.Properties()));
 
+    public static final RegistryObject<Item> BLOOD_BOTTLE_BUNDLE = ITEMS.register("blood_bottle_bundle",
+        () -> new com.never_albert.vampirismadditions.item.BloodBottleBundleItem(new Item.Properties()));
+
+    public static final RegistryObject<Item> MOON_PEARL = ITEMS.register("moon_pearl",
+        () -> new com.never_albert.vampirismadditions.item.MoonPearlItem(new Item.Properties()));
+
     public static final RegistryObject<Item> GOLDEN_HEART = ITEMS.register("golden_heart",
-        () -> new com.never_albert.vampirismadditions.item.GoldenHeartItem(new Item.Properties().rarity(Rarity.RARE), false));
+        () -> new com.never_albert.vampirismadditions.item.GoldenHeartItem(new Item.Properties(), false));
 
     public static final RegistryObject<Item> ENCHANTED_GOLDEN_HEART = ITEMS.register("enchanted_golden_heart",
-        () -> new com.never_albert.vampirismadditions.item.GoldenHeartItem(new Item.Properties().rarity(Rarity.EPIC), true));
+        () -> new com.never_albert.vampirismadditions.item.GoldenHeartItem(new Item.Properties().rarity(Rarity.RARE), true));
 
     public static final RegistryObject<Item> SERUM_INJECTION = ITEMS.register("serum_injection",
         () -> new com.never_albert.vampirismadditions.item.SerumInjectionItem(new Item.Properties()));
@@ -86,7 +95,7 @@ public class ModItems {
         () -> new com.never_albert.vampirismadditions.item.QuarrelClipItem(new Item.Properties().rarity(Rarity.UNCOMMON), true));
 
     public static final RegistryObject<Item> HERITAGE_BOOK = ITEMS.register("heritage_book",
-        () -> new com.never_albert.vampirismadditions.item.HeritageBookItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+        () -> new com.never_albert.vampirismadditions.item.HeritageBookItem(new Item.Properties()));
 
     public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> IRON_HEART_SEEKER = ITEMS.register("iron_heart_seeker",
         () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_IRON, false, false));
@@ -127,17 +136,20 @@ public class ModItems {
     public static final RegistryObject<Item> BLOOD_HOURGLASS_ITEM = ITEMS.register("blood_hourglass",
         () -> new BlockItem(ModBlocks.BLOOD_HOURGLASS.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> TOMBSTONE_SHORT_ITEM = ITEMS.register("tombstone_short",
-        () -> new BlockItem(ModBlocks.TOMBSTONE_SHORT.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> TOMBSTONE_MEDIUM_ITEM = ITEMS.register("tombstone_medium",
-        () -> new BlockItem(ModBlocks.TOMBSTONE_MEDIUM.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> TOMBSTONE_CROSS_ITEM = ITEMS.register("tombstone_cross",
-        () -> new BlockItem(ModBlocks.TOMBSTONE_CROSS.get(), new Item.Properties()));
-
     public static final RegistryObject<Item> BLOOD_INFUSER_ITEM = ITEMS.register("blood_infuser",
         () -> new BlockItem(ModBlocks.BLOOD_INFUSER.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final RegistryObject<Item> BLOOD_MIRROR_ITEM = ITEMS.register("blood_mirror",
+        () -> new com.never_albert.vampirismadditions.item.BloodMirrorItem(ModBlocks.BLOOD_MIRROR.get(), new Item.Properties().rarity(Rarity.RARE).stacksTo(16)));
+
+    public static final RegistryObject<Item> DARK_WOOD_BLOOD_MIRROR_ITEM = ITEMS.register("dark_wood_blood_mirror",
+        () -> new com.never_albert.vampirismadditions.item.BloodMirrorItem(ModBlocks.DARK_WOOD_BLOOD_MIRROR.get(), new Item.Properties().rarity(Rarity.RARE).stacksTo(16)));
+
+    public static final RegistryObject<Item> SEALED_CHEST_ITEM = ITEMS.register("sealed_chest",
+        () -> new BlockItem(ModBlocks.SEALED_CHEST.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> SILVER_TRAP_ITEM = ITEMS.register("silver_trap",
+        () -> new BlockItem(ModBlocks.SILVER_TRAP.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final RegistryObject<Item> BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM = ITEMS.register("blood_infused_refined_iron_block",
         () -> new BlockItem(ModBlocks.BLOOD_INFUSED_REFINED_IRON_BLOCK.get(), new Item.Properties()));
@@ -148,11 +160,80 @@ public class ModItems {
     public static final RegistryObject<Item> GHOST_SPAWN_EGG = ITEMS.register("ghost_spawn_egg",
         () -> new net.minecraftforge.common.ForgeSpawnEggItem(ModEntities.GHOST, 0x263544, 0x8EC8D8, new Item.Properties()));
 
+    public static final RegistryObject<Item> WEREWOLF_HUNTER_SPAWN_EGG = ITEMS.register("werewolf_hunter_spawn_egg",
+        () -> new net.minecraftforge.common.ForgeSpawnEggItem(ModEntities.WEREWOLF_HUNTER, 0x4A3A2C, 0x2CE6E6, new Item.Properties()) {
+            @Override
+            public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+                if (!net.minecraftforge.fml.ModList.get().isLoaded("werewolves")) {
+                    if (!context.getLevel().isClientSide && context.getPlayer() != null) {
+                        context.getPlayer().displayClientMessage(
+                            Component.translatable("message.vampirism_additions.werewolf_hunter.requires_werewolves")
+                                .withStyle(net.minecraft.ChatFormatting.RED), true);
+                    }
+                    return net.minecraft.world.InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+                }
+                return super.useOn(context);
+            }
+
+            @Override
+            public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,
+                                                                              net.minecraft.world.entity.player.Player player,
+                                                                              net.minecraft.world.InteractionHand hand) {
+                if (!net.minecraftforge.fml.ModList.get().isLoaded("werewolves")) {
+                    if (!level.isClientSide) {
+                        player.displayClientMessage(
+                            Component.translatable("message.vampirism_additions.werewolf_hunter.requires_werewolves")
+                                .withStyle(net.minecraft.ChatFormatting.RED), true);
+                    }
+                    return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+                }
+                return super.use(level, player, hand);
+            }
+        });
+
     public static final RegistryObject<Item> TASK_MASTER_VAMPIRE_SPAWN_EGG = ITEMS.register("task_master_vampire_spawn_egg",
         () -> new net.minecraftforge.common.ForgeSpawnEggItem(de.teamlapen.vampirism.core.ModEntities.TASK_MASTER_VAMPIRE, 0x2B0912, 0xA8142E, new Item.Properties()));
 
     public static final RegistryObject<Item> TASK_MASTER_HUNTER_SPAWN_EGG = ITEMS.register("task_master_hunter_spawn_egg",
         () -> new net.minecraftforge.common.ForgeSpawnEggItem(de.teamlapen.vampirism.core.ModEntities.TASK_MASTER_HUNTER, 0x1D2B44, 0x4A90D9, new Item.Properties()));
+
+    @SuppressWarnings("unchecked")
+    public static final RegistryObject<Item> TASK_MASTER_WEREWOLF_SPAWN_EGG = ITEMS.register("task_master_werewolf_spawn_egg",
+        () -> new net.minecraftforge.common.ForgeSpawnEggItem(
+            () -> {
+                net.minecraft.world.entity.EntityType<?> t = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES
+                    .getValue(new net.minecraft.resources.ResourceLocation("werewolves", "task_master_werewolf"));
+                return (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) (t != null ? t : net.minecraft.world.entity.EntityType.WOLF);
+            },
+            0x3A2416, 0xD48B28, new Item.Properties()) {
+            @Override
+            public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+                if (!net.minecraftforge.fml.ModList.get().isLoaded("werewolves")) {
+                    if (!context.getLevel().isClientSide && context.getPlayer() != null) {
+                        context.getPlayer().displayClientMessage(
+                            Component.translatable("message.vampirism_additions.werewolf_representative.requires_werewolves")
+                                .withStyle(net.minecraft.ChatFormatting.RED), true);
+                    }
+                    return net.minecraft.world.InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+                }
+                return super.useOn(context);
+            }
+
+            @Override
+            public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,
+                                                                              net.minecraft.world.entity.player.Player player,
+                                                                              net.minecraft.world.InteractionHand hand) {
+                if (!net.minecraftforge.fml.ModList.get().isLoaded("werewolves")) {
+                    if (!level.isClientSide) {
+                        player.displayClientMessage(
+                            Component.translatable("message.vampirism_additions.werewolf_representative.requires_werewolves")
+                                .withStyle(net.minecraft.ChatFormatting.RED), true);
+                    }
+                    return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+                }
+                return super.use(level, player, hand);
+            }
+        });
 
     public static final Map<DyeColor, RegistryObject<Item>> COLORED_VAMPIRE_CLOAKS = new EnumMap<>(DyeColor.class);
 
@@ -181,12 +262,13 @@ public class ModItems {
                 output.accept(WEAK_VAMPIRE_FANG.get());
                 output.accept(PURE_BLOOD_5.get());
                 output.accept(SOVEREIGN_BLOOD.get());
+                output.accept(CRIMSON_SHARD.get());
                 output.accept(BLOOD_BURGER.get());
+                output.accept(BLOOD_BOTTLE_BUNDLE.get());
+                output.accept(MOON_PEARL.get());
                 output.accept(GOLDEN_HEART.get());
                 output.accept(ENCHANTED_GOLDEN_HEART.get());
                 for (var potion : java.util.List.of(
-                    net.minecraft.world.item.alchemy.Potions.HEALING,
-                    net.minecraft.world.item.alchemy.Potions.STRONG_HEALING,
                     net.minecraft.world.item.alchemy.Potions.REGENERATION,
                     net.minecraft.world.item.alchemy.Potions.STRENGTH,
                     net.minecraft.world.item.alchemy.Potions.SWIFTNESS,
@@ -203,9 +285,10 @@ public class ModItems {
                 output.accept(BLOOD_ALTAR_ITEM.get());
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
                 output.accept(BLOOD_HOURGLASS_ITEM.get());
-                output.accept(TOMBSTONE_SHORT_ITEM.get());
-                output.accept(TOMBSTONE_MEDIUM_ITEM.get());
-                output.accept(TOMBSTONE_CROSS_ITEM.get());
+                output.accept(BLOOD_MIRROR_ITEM.get());
+                output.accept(DARK_WOOD_BLOOD_MIRROR_ITEM.get());
+                output.accept(SEALED_CHEST_ITEM.get());
+                output.accept(SILVER_TRAP_ITEM.get());
                 output.accept(BLOOD_INFUSER_ITEM.get());
                 output.accept(QUARREL_POUCH.get());
                 output.accept(QUARREL_CLIP.get());
@@ -224,8 +307,10 @@ public class ModItems {
                 output.accept(BLOOD_INFUSED_REFINED_IRON_BLOCK_ITEM.get());
                 output.accept(DRACULA_SPAWN_EGG.get());
                 output.accept(GHOST_SPAWN_EGG.get());
+                output.accept(WEREWOLF_HUNTER_SPAWN_EGG.get());
                 output.accept(TASK_MASTER_VAMPIRE_SPAWN_EGG.get());
                 output.accept(TASK_MASTER_HUNTER_SPAWN_EGG.get());
+                output.accept(TASK_MASTER_WEREWOLF_SPAWN_EGG.get());
                 for (RegistryObject<Item> cloak : COLORED_VAMPIRE_CLOAKS.values()) {
                     output.accept(cloak.get());
                 }

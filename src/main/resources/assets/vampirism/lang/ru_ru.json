@@ -2,5 +2,8 @@
   "gui.vampirism.vampirism_menu.skill_screen": "Навыки",
   "text.vampirism.skills.gui_title": "Навыки",
   "text.vampirism.skills.points_left": "Очков: %d",
-  "text.vampirism.skill.resetall": "Сброс"
+  "text.vampirism.skill.resetall": "Сброс",
+  "block.vampirism.hunter_table": "Стол охотника",
+  "skill.vampirism.garlic_diffuser.desc": "Научитесь создавать распылитель чеснока, чтобы отпугивать вампиров",
+  "gui.vampirism.vampirism_menu.appearance_menu": "Меню внешности"
 }

@@ -1,9 +1,9 @@
 package com.never_albert.vampirismadditions.action;
 
+import com.never_albert.vampirismadditions.registry.ModEffects;
 import de.teamlapen.vampirism.api.entity.player.actions.ILastingAction;
 import de.teamlapen.vampirism.api.entity.player.vampire.DefaultVampireAction;
 import de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer;
-import de.teamlapen.vampirism.core.ModEffects;
 import de.teamlapen.vampirism.util.Helper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -18,11 +18,11 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 /**
- * Backport of Vampirism 26.1.2 AuraOfDarknessAction (Forge 1.20.1).
+ * Exact 1:1 backport of Vampirism 26.1.2 AuraOfDarknessAction (Forge 1.20.1).
  */
 public class AuraOfDarknessAction extends DefaultVampireAction implements ILastingAction<IVampirePlayer> {
-    private static final int DURATION_TICKS = 15 * 20;
-    private static final int COOLDOWN_TICKS = 30 * 20;
+    private static final int DURATION_TICKS = 600;
+    private static final int COOLDOWN_TICKS = 1200;
 
     @Override
     protected boolean activate(IVampirePlayer vampire, ActivationContext context) {
@@ -70,7 +70,7 @@ public class AuraOfDarknessAction extends DefaultVampireAction implements ILasti
             new AABB(player.blockPosition()).inflate(10, 4, 10), Helper::isVampire);
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity living) {
-                living.addEffect(new MobEffectInstance(ModEffects.SUNSCREEN.get(), 5 * 20, 5, true, true, true));
+                living.addEffect(new MobEffectInstance(ModEffects.AURA_OF_DARKNESS.get(), 5 * 20, 0, true, true));
             }
         }
     }

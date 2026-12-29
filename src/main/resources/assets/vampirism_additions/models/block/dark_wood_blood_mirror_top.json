@@ -1,0 +1,8 @@
+{
+    "parent":  "vampirism_additions:block/blood_mirror_top",
+    "textures":  {
+                     "frame":  "vampirism_additions:block/blood_mirror_wood_frame",
+                     "trim":  "vampirism_additions:block/blood_mirror_wood_trim",
+                     "particle":  "vampirism_additions:block/blood_mirror_wood_frame"
+                 }
+}

@@ -92,6 +92,49 @@ public class ModSkills {
             .setHasDefaultDescription()
     );
 
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> CRUCIFIX_REPELLING = SKILLS.register("crucifix_repelling",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> NEAR_BREACH_REFORGING = SKILLS.register("near_breach_reforging",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> INQUISITOR = SKILLS.register("inquisitor",
+        () -> new ActionSkill<>(ModActions.INQUISITOR, de.teamlapen.vampirism.entity.player.hunter.skills.HunterSkills.Trees.LEVEL, 2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final ResourceKey<ISkillTree> WEREWOLF_LEVEL_TREE =
+        ResourceKey.create(VampirismRegistries.Keys.SKILL_TREE,
+            ResourceLocation.fromNamespaceAndPath("werewolves", "werewolf/level"));
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static final DeferredHolder<ISkill<?>, ISkill<?>> WEREWOLF_RAM =
+        net.neoforged.fml.ModList.get().isLoaded("werewolves")
+            ? SKILLS.register("werewolf_ram",
+                () -> new WerewolfPassiveSkill(2).setHasDefaultDescription())
+            : null;
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static class WerewolfPassiveSkill extends VampirismSkill {
+        WerewolfPassiveSkill(int skillPointCost) {
+            super(com.mojang.datafixers.util.Either.left(WEREWOLF_LEVEL_TREE), skillPointCost, true);
+        }
+
+        @Override
+        public java.util.Optional<de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?>> getFaction() {
+            var f = de.teamlapen.vampirism.api.VampirismAPI.factionRegistry()
+                .getFactionByID(ResourceLocation.fromNamespaceAndPath("werewolves", "werewolf"));
+            if (f instanceof de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?> pf) {
+                return java.util.Optional.of(pf);
+            }
+            return java.util.Optional.empty();
+        }
+    }
+
     private static class MarshallSkill extends VampirismSkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer> implements IKingSkill {
         private final boolean requiresPoint;
 

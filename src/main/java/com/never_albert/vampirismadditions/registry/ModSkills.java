@@ -81,6 +81,45 @@ public class ModSkills {
             .setHasDefaultDescription()
     );
 
+    public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> CRUCIFIX_REPELLING = SKILLS.register("crucifix_repelling",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> NEAR_BREACH_REFORGING = SKILLS.register("near_breach_reforging",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final RegistryObject<ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> INQUISITOR = SKILLS.register("inquisitor",
+        () -> new ActionSkill<>(ModActions.INQUISITOR, 2, true)
+            .setHasDefaultDescription()
+    );
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static final RegistryObject<ISkill<?>> WEREWOLF_RAM =
+        net.minecraftforge.fml.ModList.get().isLoaded("werewolves")
+            ? SKILLS.register("werewolf_ram",
+                () -> new WerewolfPassiveSkill(2).setHasDefaultDescription())
+            : null;
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static class WerewolfPassiveSkill extends VampirismSkill {
+        WerewolfPassiveSkill(int cost) {
+            super(cost, true);
+        }
+
+        @Override
+        public java.util.Optional<de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?>> getFaction() {
+            var f = de.teamlapen.vampirism.api.VampirismAPI.factionRegistry()
+                .getFactionByID(new net.minecraft.resources.ResourceLocation("werewolves", "werewolf"));
+            if (f instanceof de.teamlapen.vampirism.api.entity.factions.IPlayableFaction<?> pf) {
+                return java.util.Optional.of(pf);
+            }
+            return java.util.Optional.empty();
+        }
+    }
+
     private static class MarshallSkill extends VampirismSkill.SimpleHunterSkill implements IKingSkill {
         private final boolean requiresPoint;
 

@@ -56,6 +56,7 @@ public class ClientEvents {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.tickClient();
+        com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.tickClient();
         com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.tick();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -132,11 +133,18 @@ public class ClientEvents {
     public static void onRenderLevelStage(net.minecraftforge.client.event.RenderLevelStageEvent event) {
         if (event.getStage() == net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) {
             renderBloodMoonSky(event);
+        } else if (event.getStage() == net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.render(event);
         } else if (event.getStage() == net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER) {
             com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.renderSubmitted(
                 event.getPoseStack().last().pose(), event.getProjectionMatrix()
             );
         }
+    }
+
+    @SubscribeEvent
+    public static void onClientLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.clear();
     }
 
     private static void renderBloodMoonSky(net.minecraftforge.client.event.RenderLevelStageEvent event) {
@@ -207,7 +215,8 @@ public class ClientEvents {
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST, receiveCanceled = true)
     public static void onClientRightClickLectern(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
-        if (event.getEntity().isSecondaryUseActive()) return;
+        net.minecraft.world.entity.player.Player player = event.getEntity();
+        if (player.isSecondaryUseActive() && (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty())) return;
         net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(event.getPos());
         if (state.getBlock() instanceof net.minecraft.world.level.block.LecternBlock && state.getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
             ModNetwork.sendReadLectern(event.getPos());
@@ -321,6 +330,14 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onRegisterParticles(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(
+                com.never_albert.vampirismadditions.registry.ModParticles.HERITAGE_GLYPH.get(),
+                com.never_albert.vampirismadditions.client.particle.HeritageGlyphParticleProvider::new
+            );
+        }
+
+        @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(TOGGLE_WINGS_KEY);
             event.register(WINGS_FLY_KEY);
@@ -376,6 +393,10 @@ public class ClientEvents {
             event.registerEntityRenderer(
                 com.never_albert.vampirismadditions.registry.ModEntities.GHOST.get(),
                 com.never_albert.vampirismadditions.client.renderer.GhostRenderer::new
+            );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.WEREWOLF_HUNTER.get(),
+                com.never_albert.vampirismadditions.client.renderer.WerewolfHunterRenderer::new
             );
         }
 

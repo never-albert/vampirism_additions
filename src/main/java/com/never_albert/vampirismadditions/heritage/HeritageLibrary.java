@@ -1,14 +1,17 @@
 package com.never_albert.vampirismadditions.heritage;
 
+import com.never_albert.vampirismadditions.VampirismAdditions;
 import com.never_albert.vampirismadditions.item.HeritageBookItem;
+import com.never_albert.vampirismadditions.registry.ModParticles;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -24,7 +27,6 @@ import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,9 +48,17 @@ public final class HeritageLibrary {
     private static final int UPDATE_INTERVAL = 10;
     private static final double BOOK_HEIGHT = 1.1D;
     private static final int RUN_AWAY_DURATION = 100;
-    private static final DustParticleOptions PURPLE_DUST = new DustParticleOptions(new Vector3f(0.75F, 0.22F, 0.92F), 0.9F);
+    private static final ResourceLocation RESEARCHED_ADVANCEMENT =
+        ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "vampire/heritage_researched");
 
     private HeritageLibrary() {}
+
+    public static void awardResearchedAdvancement(ServerPlayer player) {
+        Advancement adv = player.server.getAdvancements().getAdvancement(RESEARCHED_ADVANCEMENT);
+        if (adv != null) {
+            player.getAdvancements().award(adv, "researched");
+        }
+    }
 
     public static void startRunAway(ServerLevel level, BlockPos pos, ServerPlayer player) {
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, RUN_AWAY_DURATION + 40));
@@ -115,6 +125,9 @@ public final class HeritageLibrary {
         lectern.setChanged();
         if (progress >= RESEARCH_DURATION) {
             completeResearch(level, pos, shelves);
+            HeritageBookItem.getResearcher(book)
+                .map(level.getServer().getPlayerList()::getPlayer)
+                .ifPresent(HeritageLibrary::awardResearchedAdvancement);
             data.unread.add(pos.immutable());
             return false;
         }
@@ -161,19 +174,15 @@ public final class HeritageLibrary {
     private static void completeResearch(ServerLevel level, BlockPos pos, List<BlockPos> shelves) {
         RandomSource random = level.getRandom();
         for (BlockPos offset : shelves) sendGlyph(level, pos, offset, random);
-        level.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + BOOK_HEIGHT, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 1.0);
-        level.sendParticles(PURPLE_DUST, pos.getX() + 0.5, pos.getY() + BOOK_HEIGHT, pos.getZ() + 0.5, 25, 0.35, 0.35, 0.35, 0.02);
+        level.sendParticles(ModParticles.HERITAGE_GLYPH.get(), pos.getX() + 0.5, pos.getY() + BOOK_HEIGHT, pos.getZ() + 0.5, 40, 0.5, 0.5, 0.5, 1.0);
         level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     private static void sendGlyph(ServerLevel level, BlockPos pos, BlockPos offset, RandomSource random) {
-        level.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + BOOK_HEIGHT, pos.getZ() + 0.5, 0,
+        level.sendParticles(ModParticles.HERITAGE_GLYPH.get(), pos.getX() + 0.5, pos.getY() + BOOK_HEIGHT, pos.getZ() + 0.5, 0,
             offset.getX() + random.nextFloat() - 0.5,
             offset.getY() - random.nextFloat() + (1.0 - BOOK_HEIGHT),
             offset.getZ() + random.nextFloat() - 0.5, 1.0);
-        if (random.nextInt(3) == 0) {
-            level.sendParticles(PURPLE_DUST, pos.getX() + 0.5, pos.getY() + BOOK_HEIGHT, pos.getZ() + 0.5, 1, 0.15, 0.1, 0.15, 0.01);
-        }
     }
 
     private static void showUnread(ServerLevel level, BlockPos pos, RandomSource random) {
@@ -217,7 +226,7 @@ public final class HeritageLibrary {
                 double tx = x + Math.cos(angle) * dist;
                 double ty = y + random.nextDouble() * 1.5 - 0.5;
                 double tz = z + Math.sin(angle) * dist;
-                level.sendParticles(ParticleTypes.ENCHANT, tx, ty, tz, 0, x - tx, y - ty, z - tz, 1.0);
+                level.sendParticles(ModParticles.HERITAGE_GLYPH.get(), tx, ty, tz, 0, x - tx, y - ty, z - tz, 1.0);
             }
             if (this.age % 4 == 0) level.sendParticles(ParticleTypes.SOUL, x, y, z, 1, 0.2, 0.1, 0.2, 0.02);
             if (random.nextInt(5) == 0) level.playSound(null, x, y, z, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.2F + random.nextFloat() * 0.4F);

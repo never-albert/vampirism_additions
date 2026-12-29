@@ -1,15 +1,15 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {
-      "item": "minecraft:iron_block"
-    },
-    {
-      "item": "vampirism:blood_bottle"
-    }
-  ],
+  "type": "vampirism:alchemical_cauldron",
+  "cookTime": 450,
+  "experience": 1.0,
+  "fluid": {
+    "item": "vampirism_additions:sovereign_blood"
+  },
+  "ingredient": {
+    "item": "minecraft:iron_block"
+  },
   "result": {
-    "id": "vampirism_additions:blood_infused_refined_iron_block",
-    "count": 1
+    "count": 1,
+    "id": "vampirism_additions:blood_infused_refined_iron_block"
   }
 }

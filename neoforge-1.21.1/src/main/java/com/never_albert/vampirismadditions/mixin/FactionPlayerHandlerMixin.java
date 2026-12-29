@@ -26,13 +26,17 @@ public abstract class FactionPlayerHandlerMixin {
     private int currentLevel;
 
     @Shadow
+    private IPlayableFaction<?> currentFaction;
+
+    @Shadow
     private IPlayableFaction.TitleGender titleGender;
 
     @Inject(method = "getLordLevel", at = @At("RETURN"), cancellable = true)
     private void vampirismAdditions$kingLordLevel6(CallbackInfoReturnable<Integer> cir) {
         if (this.player != null) {
             var kd = ModAttachments.getKingData(this.player);
-            if (kd.isKing() || kd.isMarshall()) {
+            if ((this.currentFaction == VReference.VAMPIRE_FACTION && kd.isKing())
+                || (this.currentFaction == VReference.HUNTER_FACTION && kd.isMarshall())) {
                 cir.setReturnValue(6);
             }
         }
@@ -42,14 +46,25 @@ public abstract class FactionPlayerHandlerMixin {
     private void vampirismAdditions$kingTitle(CallbackInfoReturnable<Component> cir) {
         if (this.player != null) {
             var kd = ModAttachments.getKingData(this.player);
-            if (kd.isKing()) {
+            if (this.currentFaction == VReference.VAMPIRE_FACTION && kd.isKing()) {
                 boolean female = this.titleGender == IPlayableFaction.TitleGender.FEMALE;
                 String key = female
                     ? "text.vampirism_additions.lord_title.vampire.female.king"
                     : "text.vampirism_additions.lord_title.vampire.male.king";
                 cir.setReturnValue(Component.translatable(key));
-            } else if (kd.isMarshall()) {
+            } else if (this.currentFaction == VReference.HUNTER_FACTION && kd.isMarshall()) {
                 cir.setReturnValue(Component.translatable("text.vampirism_additions.lord_title.hunter.marshall"));
+            }
+        }
+    }
+
+    @Inject(method = "setFactionAndLevel", at = @At("RETURN"))
+    private void vampirismAdditions$clearKingOnFactionChange(IPlayableFaction<?> faction, int level, CallbackInfoReturnable<Boolean> cir) {
+        if (this.player != null && Boolean.TRUE.equals(cir.getReturnValue())) {
+            var kd = ModAttachments.getKingData(this.player);
+            if ((kd.isKing() && this.currentFaction != VReference.VAMPIRE_FACTION)
+                || (kd.isMarshall() && this.currentFaction != VReference.HUNTER_FACTION)) {
+                KingData.leaveKing(this.player);
             }
         }
     }
@@ -58,6 +73,10 @@ public abstract class FactionPlayerHandlerMixin {
     private void vampirismAdditions$clearKingOnLeave(boolean die, CallbackInfo ci) {
         if (this.player != null) {
             KingData.leaveKing(this.player);
+            this.player.getPersistentData().remove("va_vampire_next_levelup_tick");
+            if (this.player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                com.never_albert.vampirismadditions.item.PowerInjectionItem.revokeStaleFactionAdvancements(sp);
+            }
         }
     }
 

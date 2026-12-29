@@ -31,7 +31,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "7";
+    private static final String PROTOCOL_VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "main"),
         () -> PROTOCOL_VERSION,
@@ -79,6 +79,12 @@ public class ModNetwork {
             OpenLecternHeritagePacket::encode, OpenLecternHeritagePacket::decode, OpenLecternHeritagePacket::handle);
         CHANNEL.registerMessage(id++, ConfirmRunAwayPacket.class,
             ConfirmRunAwayPacket::encode, ConfirmRunAwayPacket::decode, ConfirmRunAwayPacket::handle);
+        CHANNEL.registerMessage(id++, SyncCastleBarriersPacket.class,
+            SyncCastleBarriersPacket::encode, SyncCastleBarriersPacket::decode, SyncCastleBarriersPacket::handle);
+    }
+
+    public static void sendCastleBarriers(ServerPlayer player, java.util.List<net.minecraft.world.phys.AABB> barriers) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncCastleBarriersPacket(barriers));
     }
 
     public static void sendBloodMoon(ServerPlayer player, boolean active) {
@@ -683,6 +689,45 @@ public class ModNetwork {
         public static void handle(HeritageDataPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                 com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleHeritageData(msg)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SyncCastleBarriersPacket {
+        private final java.util.List<net.minecraft.world.phys.AABB> barriers;
+
+        public SyncCastleBarriersPacket(java.util.List<net.minecraft.world.phys.AABB> barriers) {
+            this.barriers = barriers;
+        }
+
+        public static void encode(SyncCastleBarriersPacket msg, FriendlyByteBuf buf) {
+            buf.writeVarInt(msg.barriers.size());
+            for (net.minecraft.world.phys.AABB box : msg.barriers) {
+                buf.writeDouble(box.minX);
+                buf.writeDouble(box.minY);
+                buf.writeDouble(box.minZ);
+                buf.writeDouble(box.maxX);
+                buf.writeDouble(box.maxY);
+                buf.writeDouble(box.maxZ);
+            }
+        }
+
+        public static SyncCastleBarriersPacket decode(FriendlyByteBuf buf) {
+            int count = buf.readVarInt();
+            java.util.List<net.minecraft.world.phys.AABB> list = new java.util.ArrayList<>(Math.min(count, 64));
+            for (int i = 0; i < count; i++) {
+                list.add(new net.minecraft.world.phys.AABB(
+                    buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                    buf.readDouble(), buf.readDouble(), buf.readDouble()
+                ));
+            }
+            return new SyncCastleBarriersPacket(list);
+        }
+
+        public static void handle(SyncCastleBarriersPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.setBarriers(msg.barriers)
+            ));
             ctx.get().setPacketHandled(true);
         }
     }

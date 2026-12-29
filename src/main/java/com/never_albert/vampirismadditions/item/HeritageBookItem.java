@@ -98,15 +98,14 @@ public class HeritageBookItem extends Item {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
         if (getTargetName(stack) == null) {
-            tooltip.add(Component.translatable("tooltip.vampirism_additions.heritage_book").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.heritage_book").withStyle(ChatFormatting.GRAY));
             return;
         }
         int progress = getResearchProgress(stack);
         String status = progress >= HeritageLibrary.RESEARCH_DURATION ? "researched" : progress > 0 ? "researching" : "blank";
         tooltip.add(Component.translatable("tooltip.vampirism_additions.heritage_book." + status).withStyle(ChatFormatting.GRAY));
-        if (progress > 0 && progress < HeritageLibrary.RESEARCH_DURATION) {
-            int pct = (int) (progress * 100L / HeritageLibrary.RESEARCH_DURATION);
-            tooltip.add(Component.translatable("tooltip.vampirism_additions.heritage_book.progress", pct).withStyle(ChatFormatting.DARK_PURPLE));
+        if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+            tooltip.add(Component.translatable("tooltip.vampirism_additions.heritage_book").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 }

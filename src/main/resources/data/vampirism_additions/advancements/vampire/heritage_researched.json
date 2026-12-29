@@ -1,0 +1,28 @@
+{
+  "parent": "vampirism:vampire/first_blood",
+  "display": {
+    "icon": {
+      "item": "vampirism_additions:heritage_book"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.heritage_researched"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.heritage_researched.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "researched": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "researched"
+    ]
+  ]
+}

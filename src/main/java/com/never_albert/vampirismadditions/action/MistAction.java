@@ -3,12 +3,10 @@ package com.never_albert.vampirismadditions.action;
 import de.teamlapen.vampirism.api.entity.player.actions.ILastingAction;
 import de.teamlapen.vampirism.api.entity.player.vampire.DefaultVampireAction;
 import de.teamlapen.vampirism.api.entity.player.vampire.IVampirePlayer;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
+import de.teamlapen.vampirism.entity.player.actions.ActionHandler;
+import de.teamlapen.vampirism.entity.player.vampire.actions.VampireActions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -18,20 +16,22 @@ import net.minecraftforge.common.ForgeMod;
 import java.util.UUID;
 
 /**
- * Backport of Vampirism 26.1.2 MistAction (Forge 1.20.1).
+ * Exact 1:1 backport of Vampirism 26.1.2 MistAction (Forge 1.20.1).
  */
 public class MistAction extends DefaultVampireAction implements ILastingAction<IVampirePlayer> {
     private static final UUID SPEED_MOD_ID = UUID.fromString("9b3e84d1-6f1b-4c55-a1d4-224d84d10101");
     private static final UUID STEP_MOD_ID = UUID.fromString("9b3e84d1-6f1b-4c55-a1d4-224d84d10102");
     private static final UUID GRAVITY_MOD_ID = UUID.fromString("9b3e84d1-6f1b-4c55-a1d4-224d84d10103");
-    private static final int DURATION_TICKS = 10 * 20;
-    private static final int COOLDOWN_TICKS = 20 * 20;
+    private static final int DURATION_TICKS = 600;
+    private static final int COOLDOWN_TICKS = 1200;
 
     @Override
     protected boolean activate(IVampirePlayer vampire, ActivationContext context) {
+        if (vampire.getActionHandler().isActionActive(VampireActions.BAT.get())) {
+            vampire.getActionHandler().toggleAction(VampireActions.BAT.get(), new ActionHandler.ActivationContext());
+        }
         Player player = vampire.getRepresentingPlayer();
         updateAttributes(player, true);
-        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, DURATION_TICKS, 0, false, false, true));
         player.level().playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.45F, 0.6F);
         return true;
     }
@@ -41,9 +41,7 @@ public class MistAction extends DefaultVampireAction implements ILastingAction<I
 
     @Override
     public void onDeactivated(IVampirePlayer vampire) {
-        Player player = vampire.getRepresentingPlayer();
-        updateAttributes(player, false);
-        player.removeEffect(MobEffects.INVISIBILITY);
+        updateAttributes(vampire.getRepresentingPlayer(), false);
     }
 
     @Override
@@ -53,7 +51,10 @@ public class MistAction extends DefaultVampireAction implements ILastingAction<I
 
     @Override
     public boolean onUpdate(IVampirePlayer vampire) {
-        return false;
+        if (vampire.getActionHandler().isActionActive(VampireActions.BAT.get())) {
+            return true;
+        }
+        return vampire.getRepresentingPlayer().hasEffect(com.never_albert.vampirismadditions.registry.ModEffects.INQUISITOR_MARK.get());
     }
 
     @Override

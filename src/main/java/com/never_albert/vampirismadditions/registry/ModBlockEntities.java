@@ -21,6 +21,19 @@ public class ModBlockEntities {
         BLOCK_ENTITIES.register("blood_infuser", () ->
             BlockEntityType.Builder.of(InfuserBlockEntity::new, ModBlocks.BLOOD_INFUSER.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<com.never_albert.vampirismadditions.blockentity.BloodMirrorBlockEntity>> BLOOD_MIRROR =
+        BLOCK_ENTITIES.register("blood_mirror", () ->
+            BlockEntityType.Builder.of(com.never_albert.vampirismadditions.blockentity.BloodMirrorBlockEntity::new,
+                ModBlocks.BLOOD_MIRROR.get(), ModBlocks.DARK_WOOD_BLOOD_MIRROR.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.never_albert.vampirismadditions.blockentity.SealedChestBlockEntity>> SEALED_CHEST =
+        BLOCK_ENTITIES.register("sealed_chest", () ->
+            BlockEntityType.Builder.of(com.never_albert.vampirismadditions.blockentity.SealedChestBlockEntity::new, ModBlocks.SEALED_CHEST.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<com.never_albert.vampirismadditions.blockentity.SilverTrapBlockEntity>> SILVER_TRAP =
+        BLOCK_ENTITIES.register("silver_trap", () ->
+            BlockEntityType.Builder.of(com.never_albert.vampirismadditions.blockentity.SilverTrapBlockEntity::new, ModBlocks.SILVER_TRAP.get()).build(null));
+
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITIES.register(modEventBus);
     }

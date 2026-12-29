@@ -1,34 +1,19 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "vampirism:shaped_crafting_weapontable",
   "category": "equipment",
-  "ingredients": [
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    },
-    {
-      "item": "vampirism:crossbow_arrow_normal"
-    }
+  "key": {
+    "I": { "tag": "c:ingots/iron" },
+    "N": { "tag": "c:nuggets/iron" },
+    "S": { "tag": "c:rods/wooden" }
+  },
+  "pattern": [
+    " NN ",
+    "NIIN",
+    " SS ",
+    " NN "
   ],
   "result": {
-    "id": "vampirism_additions:quarrel_clip",
-    "count": 1
+    "count": 1,
+    "id": "vampirism_additions:quarrel_clip"
   }
 }

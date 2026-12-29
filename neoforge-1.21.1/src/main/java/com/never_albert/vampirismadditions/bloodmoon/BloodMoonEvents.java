@@ -59,8 +59,10 @@ public class BloodMoonEvents {
                 data.setLastNightChecked(currentDay);
                 BloodMoonManager.start(overworld);
             } else if (data.getLastNightChecked() != currentDay) {
+                boolean firstLoadMidNight = data.getLastNightChecked() == -1L
+                    && Math.floorMod(overworld.getDayTime(), 24000L) > 13500L;
                 data.setLastNightChecked(currentDay);
-                if (overworld.getRandom().nextDouble() * 100.0D < data.getChance()) {
+                if (!firstLoadMidNight && overworld.getRandom().nextDouble() * 100.0D < data.getChance()) {
                     BloodMoonManager.start(overworld);
                 }
             }
@@ -75,12 +77,31 @@ public class BloodMoonEvents {
         if (!BloodMoonManager.isActive(level)) return;
         if (!BloodMoonManager.isVampire(entity)) return;
 
+        // Near a Sealed Chest, Blood Moon buffs are suppressed for vampire players (still active on Barons & mobs!)
+        if (entity instanceof Player
+            && com.never_albert.vampirismadditions.rift.BloodRiftManager.isNearSealedRift(
+                level, entity.blockPosition(), com.never_albert.vampirismadditions.rift.BloodRiftManager.SEALED_SUPPRESSION_RADIUS)) {
+            stripBloodMoonBuff(entity, MobEffects.HEALTH_BOOST);
+            stripBloodMoonBuff(entity, MobEffects.FIRE_RESISTANCE);
+            stripBloodMoonBuff(entity, MobEffects.DAMAGE_BOOST);
+            stripBloodMoonBuff(entity, MobEffects.REGENERATION);
+            stripBloodMoonBuff(entity, MobEffects.MOVEMENT_SPEED);
+            return;
+        }
+
         double ratio = BloodMoonData.get(level).getEffectsRatio();
         applyBuff(entity, MobEffects.HEALTH_BOOST, (int) (0.2D * ratio));
         applyBuff(entity, MobEffects.FIRE_RESISTANCE, (int) (1.0D * ratio));
         applyBuff(entity, MobEffects.DAMAGE_BOOST, (int) (0.1D * ratio));
         applyBuff(entity, MobEffects.REGENERATION, (int) (0.3D * ratio));
         applyBuff(entity, MobEffects.MOVEMENT_SPEED, (int) (0.8D * ratio));
+    }
+
+    private static void stripBloodMoonBuff(LivingEntity entity, Holder<MobEffect> effect) {
+        MobEffectInstance current = entity.getEffect(effect);
+        if (current != null && !current.isVisible() && !current.isAmbient() && current.getDuration() <= 125) {
+            entity.removeEffect(effect);
+        }
     }
 
     private static void applyBuff(LivingEntity entity, Holder<MobEffect> effect, int amplifier) {

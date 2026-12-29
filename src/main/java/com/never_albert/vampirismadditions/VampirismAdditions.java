@@ -50,7 +50,9 @@ public class VampirismAdditions {
         context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, com.never_albert.vampirismadditions.config.ModConfig.SPEC);
         IEventBus modEventBus = context.getModEventBus();
         ModSounds.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModParticles.register(modEventBus);
         com.never_albert.vampirismadditions.registry.ModEffects.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModPotions.register(modEventBus);
         ModEntities.register(modEventBus);
         ModFluids.register(modEventBus);
         ModBlocks.register(modEventBus);
@@ -69,7 +71,10 @@ public class VampirismAdditions {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(() -> {
+            ModNetwork.register();
+            com.never_albert.vampirismadditions.registry.ModPotions.registerPotionMixes();
+        });
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {

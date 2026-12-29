@@ -36,6 +36,9 @@ public final class HeritagePacketHandler {
                 sendUnavailable(player, List.of(), Component.translatable(notice));
                 return;
             }
+            if (HeritageBookItem.getResearcher(book).filter(player.getUUID()::equals).isPresent()) {
+                HeritageLibrary.awardResearchedAdvancement(player);
+            }
 
             Optional<UUID> namedPlayer = heritageData.findPlayerByName(bookName);
             if (namedPlayer.isPresent()) {

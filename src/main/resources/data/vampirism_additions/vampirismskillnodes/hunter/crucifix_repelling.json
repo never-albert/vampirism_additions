@@ -1,0 +1,6 @@
+{
+  "parent": "vampirism:hunter/alchemy3",
+  "skills": [
+    "vampirism_additions:crucifix_repelling"
+  ]
+}

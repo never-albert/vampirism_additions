@@ -72,6 +72,14 @@ public class ModEntities {
             .clientTrackingRange(8)
             .build("ghost"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.never_albert.vampirismadditions.entity.WerewolfHunterEntity>> WEREWOLF_HUNTER =
+        ENTITY_TYPES.register("werewolf_hunter", () -> EntityType.Builder.<com.never_albert.vampirismadditions.entity.WerewolfHunterEntity>of(
+                com.never_albert.vampirismadditions.entity.WerewolfHunterEntity::new, MobCategory.CREATURE)
+            .sized(0.6F, 1.95F)
+            .eyeHeight(1.74F)
+            .clientTrackingRange(8)
+            .build("werewolf_hunter"));
+
     public static void register(IEventBus modEventBus) {
         ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::onRegisterAttributes);
@@ -81,6 +89,7 @@ public class ModEntities {
     private static void onRegisterAttributes(EntityAttributeCreationEvent event) {
         event.put(DRACULA.get(), DraculaEntity.createAttributes().build());
         event.put(GHOST.get(), com.never_albert.vampirismadditions.entity.GhostEntity.createAttributes().build());
+        event.put(WEREWOLF_HUNTER.get(), com.never_albert.vampirismadditions.entity.WerewolfHunterEntity.createAttributes().build());
     }
 
     private static void onRegisterSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
@@ -89,6 +98,13 @@ public class ModEntities {
             net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
             net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             com.never_albert.vampirismadditions.entity.GhostEntity::checkGhostSpawnRules,
+            net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
+        event.register(
+            WEREWOLF_HUNTER.get(),
+            net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            com.never_albert.vampirismadditions.entity.WerewolfHunterEntity::checkHunterSpawnRules,
             net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
     }

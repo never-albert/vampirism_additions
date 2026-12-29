@@ -314,4 +314,34 @@ public class PowerInjectionItem extends Item {
         if (factionId.contains("werewolf")) return Component.translatable("tooltip.vampirism_additions.power_injection.faction.werewolf").withStyle(ChatFormatting.GOLD);
         return Component.literal(factionId).withStyle(ChatFormatting.GRAY);
     }
+
+    /**
+     * Revokes stale incomplete faction-membership criteria (e.g. "faction" / "main" on vampirism:hunter/betrayal)
+     * when the player no longer belongs to that faction, without touching already-completed advancements.
+     */
+    public static void revokeStaleFactionAdvancements(ServerPlayer player) {
+        var server = player.getServer();
+        if (server == null) return;
+        IPlayableFaction<?> current = FactionPlayerHandler.getOpt(player)
+            .map(FactionPlayerHandler::getCurrentFaction).orElse(null);
+        boolean isHunter = current != null && current.getID().toString().contains("hunter");
+        boolean isVampire = current != null && current.getID().toString().contains("vampire");
+        var playerAdv = player.getAdvancements();
+        for (var adv : server.getAdvancements().getAllAdvancements()) {
+            ResourceLocation id = adv.getId();
+            if (!"vampirism".equals(id.getNamespace())) continue;
+            String path = id.getPath();
+            boolean staleHunter = !isHunter && path.startsWith("hunter/");
+            boolean staleVampire = !isVampire && path.startsWith("vampire/");
+            if (!staleHunter && !staleVampire) continue;
+            var progress = playerAdv.getOrStartProgress(adv);
+            if (progress.isDone()) continue;
+            for (String crit : List.of("faction", "main")) {
+                var cp = progress.getCriterion(crit);
+                if (cp != null && cp.isDone()) {
+                    playerAdv.revoke(adv, crit);
+                }
+            }
+        }
+    }
 }

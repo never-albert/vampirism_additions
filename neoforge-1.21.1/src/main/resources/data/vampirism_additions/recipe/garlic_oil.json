@@ -10,7 +10,7 @@
     "items": "vampirism:oil_bottle"
   },
   "input": {
-    "item": "vampirism:garlic"
+    "tag": "c:crops/garlic"
   },
   "result": {
     "components": {

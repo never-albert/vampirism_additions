@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "8";
+    private static final String PROTOCOL_VERSION = "9";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -56,6 +56,15 @@ public class ModNetwork {
         registrar.playToClient(HeritageDataPacket.TYPE, HeritageDataPacket.STREAM_CODEC, ModNetwork::handleHeritageData);
         registrar.playToClient(OpenLecternHeritagePacket.TYPE, OpenLecternHeritagePacket.STREAM_CODEC, ModNetwork::handleOpenLecternHeritage);
         registrar.playToClient(ConfirmRunAwayPacket.TYPE, ConfirmRunAwayPacket.STREAM_CODEC, ModNetwork::handleConfirmRunAway);
+        registrar.playToClient(SyncCastleBarriersPacket.TYPE, SyncCastleBarriersPacket.STREAM_CODEC, ModNetwork::handleSyncCastleBarriers);
+    }
+
+    public static void sendCastleBarriers(ServerPlayer player, java.util.List<net.minecraft.world.phys.AABB> barriers) {
+        PacketDistributor.sendToPlayer(player, new SyncCastleBarriersPacket(barriers));
+    }
+
+    private static void handleSyncCastleBarriers(SyncCastleBarriersPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.setBarriers(msg.barriers()));
     }
 
     public static void sendBloodMoon(ServerPlayer player, boolean active) {
@@ -646,5 +655,42 @@ public class ModNetwork {
             }
         };
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record SyncCastleBarriersPacket(java.util.List<net.minecraft.world.phys.AABB> barriers) implements CustomPacketPayload {
+        public static final Type<SyncCastleBarriersPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_castle_barriers"));
+        public static final StreamCodec<ByteBuf, SyncCastleBarriersPacket> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public SyncCastleBarriersPacket decode(ByteBuf buf) {
+                int count = ByteBufCodecs.VAR_INT.decode(buf);
+                java.util.List<net.minecraft.world.phys.AABB> list = new java.util.ArrayList<>(Math.min(count, 64));
+                for (int i = 0; i < count; i++) {
+                    list.add(new net.minecraft.world.phys.AABB(
+                        buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                        buf.readDouble(), buf.readDouble(), buf.readDouble()
+                    ));
+                }
+                return new SyncCastleBarriersPacket(list);
+            }
+
+            @Override
+            public void encode(ByteBuf buf, SyncCastleBarriersPacket pkt) {
+                ByteBufCodecs.VAR_INT.encode(buf, pkt.barriers().size());
+                for (net.minecraft.world.phys.AABB box : pkt.barriers()) {
+                    buf.writeDouble(box.minX);
+                    buf.writeDouble(box.minY);
+                    buf.writeDouble(box.minZ);
+                    buf.writeDouble(box.maxX);
+                    buf.writeDouble(box.maxY);
+                    buf.writeDouble(box.maxZ);
+                }
+            }
+        };
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
     }
 }

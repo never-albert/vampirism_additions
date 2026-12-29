@@ -21,6 +21,9 @@ public abstract class MedChairBlockMixin {
         remap = false
     )
     private void vampirismAdditions$setInjectionSanguinareDuration(LivingEntity entity, boolean player, boolean force) {
+        if (entity instanceof net.minecraft.world.entity.player.Player p) {
+            com.never_albert.vampirismadditions.heritage.HeritageManager.prepareForIndependentConversion(p);
+        }
         entity.addEffect(new MobEffectInstance(ModEffects.SANGUINARE, INJECTION_DURATION_TICKS, 0, false, true));
     }
 }

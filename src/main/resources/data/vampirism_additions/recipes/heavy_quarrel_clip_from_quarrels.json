@@ -1,0 +1,21 @@
+{
+  "type": "vampirism:shapeless_crafting_weapontable",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" },
+    { "item": "vampirism:crossbow_arrow_vampire_killer" }
+  ],
+  "lava": 0,
+  "level": 1,
+  "result": {
+    "count": 1,
+    "item": "vampirism_additions:heavy_quarrel_clip"
+  },
+  "skill": []
+}

@@ -1,0 +1,12 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "werewolves"
+    }
+  ],
+  "parent": "werewolves:werewolf/beast4",
+  "skills": [
+    "vampirism_additions:werewolf_ram"
+  ]
+}

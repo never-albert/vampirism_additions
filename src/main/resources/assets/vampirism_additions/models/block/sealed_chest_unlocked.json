@@ -1,0 +1,6 @@
+{
+  "parent": "vampirism_additions:block/sealed_chest",
+  "textures": {
+    "front": "vampirism_additions:block/sealed_chest_front_unlocked"
+  }
+}

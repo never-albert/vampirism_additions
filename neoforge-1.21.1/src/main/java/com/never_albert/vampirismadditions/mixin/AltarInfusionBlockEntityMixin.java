@@ -55,6 +55,55 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
     @Shadow
     public abstract AltarInfusionBlockEntity.PHASE getCurrentPhase();
 
+    @Unique
+    private static final String VA_NEXT_LEVELUP_TICK_KEY = "va_vampire_next_levelup_tick";
+
+    @Inject(method = "startRitual", at = @At("HEAD"), cancellable = true)
+    private void vampirismAdditions$checkRitualProgressionLimits(Player activatingPlayer, CallbackInfo ci) {
+        if (this.level == null || this.level.isClientSide || !(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+            return;
+        }
+        int nextLevel = VampirismPlayerAttributes.get(activatingPlayer).vampireLevel + 1;
+
+        // From level 12 onward: Blood Moon required
+        int minBmLevel = com.never_albert.vampirismadditions.config.ModConfig.getVampireBloodMoonMinLevel();
+        if (minBmLevel > 0 && nextLevel >= minBmLevel && !com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverLevel)) {
+            activatingPlayer.displayClientMessage(
+                Component.translatable("message.vampirism_additions.altar.bloodmoon_required", minBmLevel)
+                    .withStyle(net.minecraft.ChatFormatting.DARK_RED, net.minecraft.ChatFormatting.BOLD), true);
+            serverLevel.playSound(null, this.worldPosition, net.minecraft.sounds.SoundEvents.CHEST_LOCKED,
+                net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
+            ci.cancel();
+            return;
+        }
+
+        // From level 5 onward: 2 in-game days cooldown between Altar of Infusion level-ups
+        if (nextLevel >= 5) {
+            long nextAllowed = activatingPlayer.getPersistentData().getLong(VA_NEXT_LEVELUP_TICK_KEY);
+            long now = serverLevel.getGameTime();
+            if (nextAllowed > now) {
+                String formatted = vampirismAdditions$formatRemaining(nextAllowed - now);
+                activatingPlayer.displayClientMessage(
+                    Component.translatable("message.vampirism_additions.altar.levelup_cooldown", formatted)
+                        .withStyle(net.minecraft.ChatFormatting.RED), true);
+                serverLevel.playSound(null, this.worldPosition, net.minecraft.sounds.SoundEvents.CHEST_LOCKED,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.85F);
+                ci.cancel();
+            }
+        }
+    }
+
+    @Unique
+    private static String vampirismAdditions$formatRemaining(long ticks) {
+        long totalSeconds = Math.max(1L, (ticks + 19L) / 20L);
+        long minutes = totalSeconds / 60L;
+        long seconds = totalSeconds % 60L;
+        if (minutes > 0L) {
+            return String.format("%d:%02d", minutes, seconds);
+        }
+        return seconds + "s";
+    }
+
     @Inject(method = "canActivate", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$canActivateLevel15(Player activatingPlayer, CallbackInfoReturnable<AltarInfusionBlockEntity.Result> cir) {
         if (runningTick > 0) return;
@@ -129,6 +178,12 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
 
     @Inject(method = "tickRitual", at = @At("HEAD"), cancellable = true)
     private void vampirismAdditions$finishLevel15Ritual(CallbackInfo ci) {
+        if (getCurrentPhase() == AltarInfusionBlockEntity.PHASE.LEVELUP && this.level != null && !this.level.isClientSide && this.player != null && this.player.isAlive() && this.targetLevel >= 5) {
+            int cd = com.never_albert.vampirismadditions.config.ModConfig.getVampireLevelUpCooldownTicks();
+            if (cd > 0) {
+                this.player.getPersistentData().putLong(VA_NEXT_LEVELUP_TICK_KEY, this.level.getGameTime() + cd);
+            }
+        }
         if (this.targetLevel != 15) return;
         if (getCurrentPhase() == AltarInfusionBlockEntity.PHASE.LEVELUP && this.level != null && !this.level.isClientSide && this.player != null && this.player.isAlive()) {
             FactionPlayerHandler handler = FactionPlayerHandler.get(this.player);

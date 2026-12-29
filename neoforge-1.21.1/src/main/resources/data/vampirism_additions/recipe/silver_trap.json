@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "IPI",
+    "GHG"
+  ],
+  "key": {
+    "S": [
+      { "tag": "c:ingots/silver" },
+      { "item": "minecraft:iron_ingot" }
+    ],
+    "I": { "item": "minecraft:iron_ingot" },
+    "P": { "item": "minecraft:heavy_weighted_pressure_plate" },
+    "G": { "item": "vampirism:pure_salt" },
+    "H": { "item": "vampirism:holy_water_bottle_normal" }
+  },
+  "result": {
+    "id": "vampirism_additions:silver_trap",
+    "count": 2
+  }
+}

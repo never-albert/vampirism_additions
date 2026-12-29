@@ -23,7 +23,8 @@ import java.util.List;
  * Exact 1:1 backport of Vampirism 26.1.2 material-based Heartseeker & Heartstriker swords (NeoForge 1.21.1).
  * - Iron, Diamond, Netherite (fire-resistant).
  * - Unbreakable (no durability, no Unbreaking/Mending).
- * - PureLevel (0..5, I..VI / Sovereign) upgradeable in Blood Infuser: lowers blood usage and speeds up charging.
+ * - PureLevel (0..5, I..VI / Sovereign): scales charged attack damage, knockback resistance,
+ *   entity interaction range, sweeping damage ratio, blood charge usage, and charging speed.
  */
 public class MaterialVampireSwordItem extends VampireSwordItem implements IItemWithTier {
     // Heartseeker materials (exact 26.1.2 stats)
@@ -93,34 +94,93 @@ public class MaterialVampireSwordItem extends VampireSwordItem implements IItemW
     }
 
     @Override
+    protected float getAttackDamageModifier(@NotNull ItemStack stack) {
+        if (getChargePercentage(stack) > 0.0F) {
+            float base = 0.8F;
+            base += switch (getPurity(stack)) {
+                case 2 -> 0.25F;
+                case 3 -> 0.5F;
+                case 4 -> 1.0F;
+                case 5 -> 1.5F;
+                default -> 0.0F;
+            };
+            return base;
+        }
+        return 0.0F;
+    }
+
+    public float getPurityKnockbackResistanceModifier(ItemStack stack) {
+        return switch (getPurity(stack)) {
+            case 1 -> 0.05F;
+            case 2 -> 0.10F;
+            case 3 -> 0.15F;
+            case 4 -> 0.20F;
+            case 5 -> 0.25F;
+            default -> 0.0F;
+        };
+    }
+
+    public float getPurityInteractionRangeModifier(ItemStack stack) {
+        return switch (getPurity(stack)) {
+            case 4 -> 0.25F;
+            case 5 -> 0.50F;
+            default -> 0.0F;
+        };
+    }
+
+    public float getSweepingDamageModifier(ItemStack stack) {
+        return switch (getPurity(stack)) {
+            case 3 -> 0.0625F;
+            case 4 -> 0.125F;
+            case 5 -> 0.25F;
+            default -> 0.0F;
+        };
+    }
+
+    public float getPurityChargeUsageModifier(ItemStack stack) {
+        return switch (getPurity(stack)) {
+            case 0 -> 1.0F;
+            case 1 -> 0.9F;
+            case 2 -> 0.8F;
+            case 3 -> 0.6F;
+            case 4 -> 0.4F;
+            default -> 0.1F;
+        };
+    }
+
+    public float getPurityChargeSpeedModifier(ItemStack stack) {
+        return switch (getPurity(stack)) {
+            case 0 -> 1.0F;
+            case 1 -> 1.2F;
+            case 2 -> 1.4F;
+            case 3 -> 1.6F;
+            case 4 -> 2.0F;
+            default -> 2.5F;
+        };
+    }
+
+    @Override
     public boolean hurtEnemy(@NotNull ItemStack stack, @NotNull LivingEntity target, @NotNull LivingEntity attacker) {
         float before = getChargePercentage(stack);
         boolean res = super.hurtEnemy(stack, target, attacker);
-        int purity = getPurity(stack);
-        if (purity > 0) {
-            float after = getChargePercentage(stack);
-            float spent = before - after;
-            if (spent > 0.0F) {
-                float refund = spent * (purity * 0.08F);
-                setCharged(stack, Math.min(1.0F, after + refund));
-            }
+        if (before > 0.0F) {
+            float effectiveUsage = getChargeUsage() * getPurityChargeUsageModifier(stack);
+            setCharged(stack, Math.max(0.0F, Math.min(1.0F, before - effectiveUsage)));
         }
         return res;
     }
 
     @Override
     protected float getChargeUsage() {
-        double base = (VampirismConfig.BALANCE.vampireSwordBloodUsageFactor.get() / 100.0D)
-            * (this.vampirismTier.ordinal() + 2) / 2.0D;
-        return (float) (this.striker ? base * 1.15D : base);
+        return (float) ((VampirismConfig.BALANCE.vampireSwordBloodUsageFactor.get() / 100.0D)
+            * (this.vampirismTier.ordinal() + 2) / 2.0D);
     }
 
     @Override
     protected float getChargingFactor(@NotNull ItemStack stack) {
         double base = VampirismConfig.BALANCE.vampireSwordChargingFactor.get()
             * 2.0D / (this.vampirismTier.ordinal() + 2.0D);
-        float purityBonus = 1.0F + getPurity(stack) * 0.12F;
-        return (float) base * purityBonus;
+        return (float) base * getPurityChargeSpeedModifier(stack);
     }
 
     @Override
@@ -130,8 +190,8 @@ public class MaterialVampireSwordItem extends VampireSwordItem implements IItemW
             tooltip.add(pl.getPurityTooltip());
         }
         super.appendHoverText(stack, context, tooltip, flag);
-        if (!this.striker && flag.hasShiftDown()) {
-            float effUsage = getChargeUsage() * (1.0F - getPurity(stack) * 0.08F);
+        if (flag.hasAltDown()) {
+            float effUsage = getChargeUsage() * getPurityChargeUsageModifier(stack);
             tooltip.add(Component.translatable("tooltip.vampirism_additions.heart_seeker.consume", String.format("%.2f", effUsage)));
         }
     }

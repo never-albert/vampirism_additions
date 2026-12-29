@@ -46,17 +46,17 @@ public class ModKingContent {
     public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> SOVEREIGN_BLOOD_OIL =
         OILS.register("sovereign_blood", () -> new de.teamlapen.vampirism.items.oil.Oil(0xff1785));
 
-    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.SpecialWeaponOil> BLEEDING_OIL =
-        OILS.register("bleeding", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0xAA0000, 20, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.BLEEDING));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> BLEEDING_OIL =
+        OILS.register("bleeding", () -> new de.teamlapen.vampirism.items.oil.Oil(11141120));
 
-    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.SpecialWeaponOil> GARLIC_OIL =
-        OILS.register("garlic", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0xFFFFFF, 20, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.GARLIC));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> GARLIC_OIL =
+        OILS.register("garlic", () -> new de.teamlapen.vampirism.items.oil.Oil(0xffffff));
 
-    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.SpecialWeaponOil> SPITFIRE_OIL =
-        OILS.register("spitfire", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0xFF2211, 20, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.SPITFIRE));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> SPITFIRE_OIL =
+        OILS.register("spitfire", () -> new de.teamlapen.vampirism.items.oil.Oil(0xFF2211));
 
-    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.SpecialWeaponOil> VAMPIRE_KILLER_OIL =
-        OILS.register("vampire_killer", () -> new com.never_albert.vampirismadditions.item.SpecialWeaponOil(0x7A0073, 15, com.never_albert.vampirismadditions.item.SpecialWeaponOil.Kind.VAMPIRE_KILLER));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> VAMPIRE_KILLER_OIL =
+        OILS.register("vampire_killer", () -> new de.teamlapen.vampirism.items.oil.Oil(0x7A0073));
 
     public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, com.never_albert.vampirismadditions.item.StrongEffectWeaponOil> POISON_STRONG_OIL =
         OILS.register("poison_strong", () -> new com.never_albert.vampirismadditions.item.StrongEffectWeaponOil(net.minecraft.world.effect.MobEffects.POISON, 50, 15, 1));

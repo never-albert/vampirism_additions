@@ -72,8 +72,66 @@ public class VAdditionsCommand {
                     )
                 )
                 .then(com.never_albert.vampirismadditions.bloodmoon.BloodMoonCommand.build())
+                .then(Commands.literal("bloodrift")
+                    .requires(src -> src.hasPermission(2))
+                    .then(Commands.literal("spawn")
+                        .executes(ctx -> {
+                            net.minecraft.server.level.ServerLevel overworld = ctx.getSource().getServer().getLevel(net.minecraft.world.level.Level.OVERWORLD);
+                            if (overworld == null) return 0;
+                            net.minecraft.core.BlockPos pos = com.never_albert.vampirismadditions.rift.BloodRiftManager.spawnRiftNearRandomPlayer(overworld);
+                            if (pos == null) {
+                                ctx.getSource().sendFailure(Component.literal("No players in Overworld to spawn a Blood Rift near."));
+                                return 0;
+                            }
+                            ctx.getSource().sendSuccess(() -> Component.literal("Blood Rift spawned at " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()), true);
+                            return 1;
+                        })
+                    )
+                    .then(Commands.literal("clear")
+                        .executes(ctx -> {
+                            net.minecraft.server.level.ServerLevel overworld = ctx.getSource().getServer().getLevel(net.minecraft.world.level.Level.OVERWORLD);
+                            if (overworld == null) return 0;
+                            int cleared = com.never_albert.vampirismadditions.rift.BloodRiftManager.clearAllRifts(overworld);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Cleared " + cleared + " active Blood Rift(s)."), true);
+                            return 1;
+                        })
+                    )
+                )
                 .then(Commands.literal("heritage")
                     .requires(src -> src.hasPermission(2))
+                    .then(Commands.literal("status")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            var data = com.never_albert.vampirismadditions.heritage.HeritageWorldData.getData(player.server);
+                            var pending = com.never_albert.vampirismadditions.heritage.HeritageManager.getPendingMembership(player);
+                            var stored = com.never_albert.vampirismadditions.heritage.HeritageManager.getMembership(player);
+                            var history = data.getHeritagesForPlayer(player.getUUID());
+                            if (pending.isEmpty() && stored.isEmpty() && history.isEmpty()) {
+                                ctx.getSource().sendFailure(Component.literal("No heritage conversion has been detected for you."));
+                                return 0;
+                            }
+                            pending.ifPresent(m -> ctx.getSource().sendSuccess(() -> Component.literal(
+                                "Pending heritage: origin=%s, id=%s, named_npc=%s".formatted(
+                                    m.origin().name().toLowerCase(java.util.Locale.ROOT), m.heritageId(), m.namedNpc() == null ? "none" : m.namedNpc())), false));
+                            stored.ifPresent(m -> ctx.getSource().sendSuccess(() -> Component.literal(
+                                "Current heritage: origin=%s, id=%s, named_npc=%s, members=%d".formatted(
+                                    m.origin().name().toLowerCase(java.util.Locale.ROOT), m.heritageId(), m.namedNpc() == null ? "none" : m.namedNpc(),
+                                    data.getMembers(m.heritageId()).size())), false));
+                            return 1;
+                        })
+                    )
+                    .then(Commands.literal("run_away")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            if (com.never_albert.vampirismadditions.heritage.HeritageManager.getMembership(player).isEmpty()) {
+                                ctx.getSource().sendFailure(Component.literal("No stored heritage exists for you."));
+                                return 0;
+                            }
+                            com.never_albert.vampirismadditions.heritage.HeritageManager.runAwayFromHeritage(player);
+                            ctx.getSource().sendSuccess(() -> Component.literal("You ran away from your heritage and received a new independent heritage."), false);
+                            return 1;
+                        })
+                    )
                     .then(Commands.literal("research")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();

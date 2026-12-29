@@ -1,9 +1,15 @@
 package com.never_albert.vampirismadditions.effect;
 
+import com.never_albert.vampirismadditions.VampirismAdditions;
 import de.teamlapen.vampirism.api.entity.vampire.IVampire;
 import de.teamlapen.vampirism.entity.ExtendedCreature;
 import de.teamlapen.vampirism.entity.player.vampire.VampirePlayer;
 import de.teamlapen.vampirism.util.Helper;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,11 +17,16 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Backport of Vampirism 2.0 Bleeding MobEffect (Forge 1.20.1).
+ * Exact 1:1 backport of Vampirism 26.1.2 BleedingMobEffect (Forge 1.20.1).
  */
 public class BleedingMobEffect extends MobEffect {
+    public static final ResourceKey<DamageType> BLEEDING_DAMAGE = ResourceKey.create(
+        Registries.DAMAGE_TYPE,
+        new ResourceLocation(VampirismAdditions.MOD_ID, "bleeding")
+    );
+
     public BleedingMobEffect() {
-        super(MobEffectCategory.HARMFUL, 0xAA0000);
+        super(MobEffectCategory.HARMFUL, 0x740000);
     }
 
     @Override
@@ -24,7 +35,11 @@ public class BleedingMobEffect extends MobEffect {
             return;
         }
         if (entity.getHealth() > 1.0F) {
-            entity.hurt(entity.damageSources().magic(), 1.0F);
+            DamageSource src = entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolder(BLEEDING_DAMAGE)
+                .map(DamageSource::new)
+                .orElseGet(() -> entity.damageSources().magic());
+            entity.hurt(src, 0.1F);
             if (entity.getRandom().nextInt(4) == 0) {
                 if (Helper.isVampire(entity)) {
                     if (entity instanceof Player player) {
@@ -41,7 +56,11 @@ public class BleedingMobEffect extends MobEffect {
 
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier) {
-        int interval = Math.max(1, 20 >> Math.min(3, amplifier));
-        return duration % interval == 0;
+        int j = 5 >> amplifier;
+        if (j > 0) {
+            return duration % j == 0;
+        } else {
+            return true;
+        }
     }
 }

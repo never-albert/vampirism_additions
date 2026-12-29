@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,sealed=true":  { "model": "vampirism_additions:block/sealed_chest" },
+    "facing=east,sealed=true":   { "model": "vampirism_additions:block/sealed_chest", "y": 90 },
+    "facing=south,sealed=true":  { "model": "vampirism_additions:block/sealed_chest", "y": 180 },
+    "facing=west,sealed=true":   { "model": "vampirism_additions:block/sealed_chest", "y": 270 },
+    "facing=north,sealed=false": { "model": "vampirism_additions:block/sealed_chest_unlocked" },
+    "facing=east,sealed=false":  { "model": "vampirism_additions:block/sealed_chest_unlocked", "y": 90 },
+    "facing=south,sealed=false": { "model": "vampirism_additions:block/sealed_chest_unlocked", "y": 180 },
+    "facing=west,sealed=false":  { "model": "vampirism_additions:block/sealed_chest_unlocked", "y": 270 }
+  }
+}

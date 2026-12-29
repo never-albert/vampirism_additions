@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "PBP",
+    "GGG"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "P": { "item": "minecraft:glass_pane" },
+    "B": { "item": "vampirism:blood_bottle" }
+  },
+  "result": {
+    "item": "vampirism_additions:blood_mirror",
+    "count": 1
+  }
+}
