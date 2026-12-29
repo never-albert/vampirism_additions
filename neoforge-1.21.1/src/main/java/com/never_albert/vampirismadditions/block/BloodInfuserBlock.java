@@ -1,6 +1,7 @@
 package com.never_albert.vampirismadditions.block;
 
 import com.never_albert.vampirismadditions.item.LeechSwordItem;
+import com.never_albert.vampirismadditions.item.MaterialVampireSwordItem;
 import com.never_albert.vampirismadditions.item.PureBlood6Item;
 import de.teamlapen.vampirism.core.ModItems;
 import de.teamlapen.vampirism.items.PureBloodItem;
@@ -93,6 +94,17 @@ public class BloodInfuserBlock extends Block {
             result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_DIAMOND.get());
         } else if (stack.is(Items.NETHERITE_INGOT)) {
             result = new ItemStack(com.never_albert.vampirismadditions.registry.ModItems.BLOOD_INFUSED_NETHERITE_INGOT.get());
+        } else if (stack.getItem() instanceof MaterialVampireSwordItem sword
+            && (MaterialVampireSwordItem.getPurity(stack) < MaterialVampireSwordItem.MAX_PURITY || !sword.isFullyCharged(stack))) {
+            if (!level.isClientSide()) {
+                int cur = MaterialVampireSwordItem.getPurity(stack);
+                if (cur < MaterialVampireSwordItem.MAX_PURITY) {
+                    MaterialVampireSwordItem.setPurity(stack, cur + 1);
+                }
+                sword.setCharged(stack, 1.0F);
+                finishInfuse(level, pos, state);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         } else if ((stack.getItem() instanceof VampireSwordItem || stack.getItem() instanceof LeechSwordItem) && stack.isDamaged()) {
             if (!level.isClientSide()) {
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - stack.getMaxDamage() / 2));

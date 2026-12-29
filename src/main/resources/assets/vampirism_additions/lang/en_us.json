@@ -207,5 +207,15 @@
   "text.vampirism_additions.faction.vampire": "Vampire",
   "text.vampirism_additions.faction.hunter": "Hunter",
   "text.vampirism_additions.faction.human": "Human",
-  "text.vampirism_additions.heritage_rank.lord": "Lord %s"
+  "text.vampirism_additions.heritage_rank.lord": "Lord %s",
+  "item.vampirism_additions.iron_heart_seeker": "Iron Heartseeker",
+  "item.vampirism_additions.golden_heart_seeker": "Golden Heartseeker",
+  "item.vampirism_additions.diamond_heart_seeker": "Diamond Heartseeker",
+  "item.vampirism_additions.netherite_heart_seeker": "Netherite Heartseeker",
+  "item.vampirism_additions.iron_heart_striker": "Iron Heartstriker",
+  "item.vampirism_additions.golden_heart_striker": "Golden Heartstriker",
+  "item.vampirism_additions.diamond_heart_striker": "Diamond Heartstriker",
+  "item.vampirism_additions.netherite_heart_striker": "Netherite Heartstriker",
+  "tooltip.vampirism_additions.sword_purity": "Blood Purity: %s/%s",
+  "tooltip.vampirism_additions.sword_unbreakable": "Unbreakable — infuse in Blood Infuser to raise purity"
 }

@@ -207,5 +207,15 @@
   "text.vampirism_additions.faction.vampire": "Вампир",
   "text.vampirism_additions.faction.hunter": "Охотник",
   "text.vampirism_additions.faction.human": "Человек",
-  "text.vampirism_additions.heritage_rank.lord": "Лорд %s"
+  "text.vampirism_additions.heritage_rank.lord": "Лорд %s",
+  "item.vampirism_additions.iron_heart_seeker": "Железный искатель сердец",
+  "item.vampirism_additions.golden_heart_seeker": "Золотой искатель сердец",
+  "item.vampirism_additions.diamond_heart_seeker": "Алмазный искатель сердец",
+  "item.vampirism_additions.netherite_heart_seeker": "Незеритовый искатель сердец",
+  "item.vampirism_additions.iron_heart_striker": "Железный пронзатель сердец",
+  "item.vampirism_additions.golden_heart_striker": "Золотой пронзатель сердец",
+  "item.vampirism_additions.diamond_heart_striker": "Алмазный пронзатель сердец",
+  "item.vampirism_additions.netherite_heart_striker": "Незеритовый пронзатель сердец",
+  "tooltip.vampirism_additions.sword_purity": "Чистота крови: %s/%s",
+  "tooltip.vampirism_additions.sword_unbreakable": "Неразрушимый — улучшайте чистоту в Инфузере крови"
 }

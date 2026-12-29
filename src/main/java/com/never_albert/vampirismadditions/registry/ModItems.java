@@ -79,6 +79,30 @@ public class ModItems {
     public static final RegistryObject<Item> HERITAGE_BOOK = ITEMS.register("heritage_book",
         () -> new com.never_albert.vampirismadditions.item.HeritageBookItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> IRON_HEART_SEEKER = ITEMS.register("iron_heart_seeker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_IRON, false, false));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> GOLDEN_HEART_SEEKER = ITEMS.register("golden_heart_seeker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_GOLD, false, false));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> DIAMOND_HEART_SEEKER = ITEMS.register("diamond_heart_seeker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_DIAMOND, false, false));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> NETHERITE_HEART_SEEKER = ITEMS.register("netherite_heart_seeker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.SEEKER_NETHERITE, false, true));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> IRON_HEART_STRIKER = ITEMS.register("iron_heart_striker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_IRON, true, false));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> GOLDEN_HEART_STRIKER = ITEMS.register("golden_heart_striker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_GOLD, true, false));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> DIAMOND_HEART_STRIKER = ITEMS.register("diamond_heart_striker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_DIAMOND, true, false));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.MaterialVampireSwordItem> NETHERITE_HEART_STRIKER = ITEMS.register("netherite_heart_striker",
+        () -> new com.never_albert.vampirismadditions.item.MaterialVampireSwordItem(com.never_albert.vampirismadditions.item.MaterialVampireSwordItem.STRIKER_NETHERITE, true, true));
+
     public static final RegistryObject<Item> POWER_INJECTION = ITEMS.register("power_injection",
         () -> new PowerInjectionItem(new Item.Properties()));
 
@@ -142,6 +166,14 @@ public class ModItems {
             .icon(() -> new ItemStack(LEECH_SWORD.get()))
             .displayItems((params, output) -> {
                 output.accept(LEECH_SWORD.get());
+                output.accept(IRON_HEART_SEEKER.get());
+                output.accept(GOLDEN_HEART_SEEKER.get());
+                output.accept(DIAMOND_HEART_SEEKER.get());
+                output.accept(NETHERITE_HEART_SEEKER.get());
+                output.accept(IRON_HEART_STRIKER.get());
+                output.accept(GOLDEN_HEART_STRIKER.get());
+                output.accept(DIAMOND_HEART_STRIKER.get());
+                output.accept(NETHERITE_HEART_STRIKER.get());
                 output.accept(WEAK_VAMPIRE_FANG.get());
                 output.accept(PURE_BLOOD_5.get());
                 output.accept(SOVEREIGN_BLOOD.get());
