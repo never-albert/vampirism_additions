@@ -21,6 +21,9 @@ public abstract class VampireFangItemMixin {
         remap = false
     )
     private void vampirismAdditions$setFangSanguinareDuration(LivingEntity entity, boolean player) {
+        if (entity instanceof net.minecraft.world.entity.player.Player p) {
+            com.never_albert.vampirismadditions.heritage.HeritageManager.prepareForIndependentConversion(p);
+        }
         entity.addEffect(new MobEffectInstance(ModEffects.SANGUINARE, VAMPIRE_FANG_DURATION_TICKS, 0, false, true));
     }
 }

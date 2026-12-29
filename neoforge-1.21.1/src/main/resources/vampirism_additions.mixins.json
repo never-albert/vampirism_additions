@@ -7,6 +7,8 @@
     "AltarInfusionBlockEntityMixin",
     "AltarInfusionMenuMixin",
     "FactionPlayerHandlerMixin",
+    "LecternBlockEntityMixin",
+    "LecternBlockMixin",
     "LivingEntityMixin",
     "LordCommandMixin",
     "MedChairBlockMixin",
@@ -14,7 +16,8 @@
     "PlayerPoseMixin",
     "SkillHandlerMixin",
     "VampireFangItemMixin",
-    "VampireLevelingMixin"
+    "VampireLevelingMixin",
+    "VampirePlayerHeritageMixin"
   ],
   "client": [
     "AltarInfusionScreenMixin",

@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "7";
+    private static final String PROTOCOL_VERSION = "8";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -44,11 +44,18 @@ public class ModNetwork {
         registrar.playToServer(DrinkBloodBlockPacket.TYPE, DrinkBloodBlockPacket.STREAM_CODEC, ModNetwork::handleDrinkBloodBlock);
         registrar.playToServer(SetWingStylePacket.TYPE, SetWingStylePacket.STREAM_CODEC, ModNetwork::handleSetWingStyle);
         registrar.playToServer(SetFaceCustomizationPacket.TYPE, SetFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSetFaceCustomization);
+        registrar.playToServer(RequestHeritagePacket.TYPE, RequestHeritagePacket.STREAM_CODEC, ModNetwork::handleRequestHeritage);
+        registrar.playToServer(ReadLecternPacket.TYPE, ReadLecternPacket.STREAM_CODEC, ModNetwork::handleReadLectern);
+        registrar.playToServer(TakeLecternBookPacket.TYPE, TakeLecternBookPacket.STREAM_CODEC, ModNetwork::handleTakeLecternBook);
+        registrar.playToServer(RunAwayPacket.TYPE, RunAwayPacket.STREAM_CODEC, ModNetwork::handleRunAway);
         registrar.playToClient(SyncBatWingsPacket.TYPE, SyncBatWingsPacket.STREAM_CODEC, ModNetwork::handleSyncBatWings);
         registrar.playToClient(SyncFaceCustomizationPacket.TYPE, SyncFaceCustomizationPacket.STREAM_CODEC, ModNetwork::handleSyncFaceCustomization);
         registrar.playToClient(SyncBloodMoonPacket.TYPE, SyncBloodMoonPacket.STREAM_CODEC, ModNetwork::handleSyncBloodMoon);
         registrar.playToClient(DraculaEventPacket.TYPE, DraculaEventPacket.STREAM_CODEC, ModNetwork::handleDraculaEvent);
         registrar.playToClient(SyncKingDataPacket.TYPE, SyncKingDataPacket.STREAM_CODEC, ModNetwork::handleSyncKingData);
+        registrar.playToClient(HeritageDataPacket.TYPE, HeritageDataPacket.STREAM_CODEC, ModNetwork::handleHeritageData);
+        registrar.playToClient(OpenLecternHeritagePacket.TYPE, OpenLecternHeritagePacket.STREAM_CODEC, ModNetwork::handleOpenLecternHeritage);
+        registrar.playToClient(ConfirmRunAwayPacket.TYPE, ConfirmRunAwayPacket.STREAM_CODEC, ModNetwork::handleConfirmRunAway);
     }
 
     public static void sendBloodMoon(ServerPlayer player, boolean active) {
@@ -448,5 +455,196 @@ public class ModNetwork {
         public Type<? extends CustomPacketPayload> type() {
             return TYPE;
         }
+    }
+
+    // ==================== Heritage Network ====================
+
+    public static void sendRequestHeritage(@org.jetbrains.annotations.Nullable java.util.UUID heritageId, @org.jetbrains.annotations.Nullable String targetName, @org.jetbrains.annotations.Nullable BlockPos lecternPos) {
+        PacketDistributor.sendToServer(new RequestHeritagePacket(java.util.Optional.ofNullable(heritageId), java.util.Optional.ofNullable(targetName), java.util.Optional.ofNullable(lecternPos)));
+    }
+
+    public static void sendReadLectern(BlockPos pos) {
+        PacketDistributor.sendToServer(new ReadLecternPacket(pos));
+    }
+
+    public static void sendTakeLecternBook(BlockPos pos) {
+        PacketDistributor.sendToServer(new TakeLecternBookPacket(pos));
+    }
+
+    public static void sendRunAway(BlockPos pos) {
+        PacketDistributor.sendToServer(new RunAwayPacket(pos));
+    }
+
+    public static void sendHeritageData(ServerPlayer player, HeritageDataPacket packet) {
+        PacketDistributor.sendToPlayer(player, packet);
+    }
+
+    public static void sendOpenLecternHeritage(ServerPlayer player, BlockPos pos, boolean canTakeBook) {
+        PacketDistributor.sendToPlayer(player, new OpenLecternHeritagePacket(pos, canTakeBook));
+    }
+
+    public static void sendConfirmRunAway(ServerPlayer player, BlockPos pos) {
+        PacketDistributor.sendToPlayer(player, new ConfirmRunAwayPacket(pos));
+    }
+
+    private static void handleRequestHeritage(RequestHeritagePacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) {
+                com.never_albert.vampirismadditions.heritage.HeritagePacketHandler.handleRequestHeritage(
+                    sp, msg.heritageId().orElse(null), msg.targetName().orElse(null), msg.lecternPos().orElse(null));
+            }
+        });
+    }
+
+    private static void handleReadLectern(ReadLecternPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) {
+                com.never_albert.vampirismadditions.heritage.HeritageLectern.read(sp, msg.pos());
+            }
+        });
+    }
+
+    private static void handleTakeLecternBook(TakeLecternBookPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) {
+                com.never_albert.vampirismadditions.heritage.HeritageLectern.takeBook(sp, msg.pos());
+            }
+        });
+    }
+
+    private static void handleRunAway(RunAwayPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) {
+                com.never_albert.vampirismadditions.heritage.HeritageLectern.runAway(sp, msg.pos());
+            }
+        });
+    }
+
+    private static void handleHeritageData(HeritageDataPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleHeritageData(msg));
+    }
+
+    private static void handleOpenLecternHeritage(OpenLecternHeritagePacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleOpenLectern(msg.pos(), msg.canTakeBook()));
+    }
+
+    private static void handleConfirmRunAway(ConfirmRunAwayPacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleConfirmRunAway(msg.pos()));
+    }
+
+    public record HeritageStaticMember(String id, com.never_albert.vampirismadditions.heritage.HeritageName name, java.util.Optional<String> parentId, boolean lostHistory, java.util.Optional<String> face) {
+        public static final StreamCodec<ByteBuf, HeritageStaticMember> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, HeritageStaticMember::id,
+            com.never_albert.vampirismadditions.heritage.HeritageName.STREAM_CODEC, HeritageStaticMember::name,
+            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), HeritageStaticMember::parentId,
+            ByteBufCodecs.BOOL, HeritageStaticMember::lostHistory,
+            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), HeritageStaticMember::face,
+            HeritageStaticMember::new
+        );
+    }
+
+    public record HeritagePlayerMember(java.util.UUID playerId, String playerName, java.util.Optional<java.util.UUID> parentPlayerId, java.util.Optional<String> parentNpcId) {
+        public static final StreamCodec<ByteBuf, HeritagePlayerMember> STREAM_CODEC = StreamCodec.composite(
+            net.minecraft.core.UUIDUtil.STREAM_CODEC, HeritagePlayerMember::playerId,
+            ByteBufCodecs.STRING_UTF8, HeritagePlayerMember::playerName,
+            ByteBufCodecs.optional(net.minecraft.core.UUIDUtil.STREAM_CODEC), HeritagePlayerMember::parentPlayerId,
+            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), HeritagePlayerMember::parentNpcId,
+            HeritagePlayerMember::new
+        );
+    }
+
+    public record RequestHeritagePacket(java.util.Optional<java.util.UUID> heritageId, java.util.Optional<String> targetName, java.util.Optional<BlockPos> lecternPos) implements CustomPacketPayload {
+        public static final Type<RequestHeritagePacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "request_heritage"));
+        public static final StreamCodec<ByteBuf, RequestHeritagePacket> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.optional(net.minecraft.core.UUIDUtil.STREAM_CODEC), RequestHeritagePacket::heritageId,
+            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), RequestHeritagePacket::targetName,
+            ByteBufCodecs.optional(BlockPos.STREAM_CODEC), RequestHeritagePacket::lecternPos,
+            RequestHeritagePacket::new
+        );
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record ReadLecternPacket(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<ReadLecternPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "read_lectern_heritage"));
+        public static final StreamCodec<ByteBuf, ReadLecternPacket> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, ReadLecternPacket::pos, ReadLecternPacket::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record TakeLecternBookPacket(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<TakeLecternBookPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "take_lectern_heritage"));
+        public static final StreamCodec<ByteBuf, TakeLecternBookPacket> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, TakeLecternBookPacket::pos, TakeLecternBookPacket::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record RunAwayPacket(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<RunAwayPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "heritage_run_away"));
+        public static final StreamCodec<ByteBuf, RunAwayPacket> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, RunAwayPacket::pos, RunAwayPacket::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record OpenLecternHeritagePacket(BlockPos pos, boolean canTakeBook) implements CustomPacketPayload {
+        public static final Type<OpenLecternHeritagePacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "open_lectern_heritage"));
+        public static final StreamCodec<ByteBuf, OpenLecternHeritagePacket> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, OpenLecternHeritagePacket::pos,
+            ByteBufCodecs.BOOL, OpenLecternHeritagePacket::canTakeBook,
+            OpenLecternHeritagePacket::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record ConfirmRunAwayPacket(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<ConfirmRunAwayPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "confirm_heritage_run_away"));
+        public static final StreamCodec<ByteBuf, ConfirmRunAwayPacket> STREAM_CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, ConfirmRunAwayPacket::pos, ConfirmRunAwayPacket::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record HeritageDataPacket(
+        java.util.Optional<String> founderName,
+        java.util.Optional<com.never_albert.vampirismadditions.heritage.HeritageName> heritageName,
+        java.util.List<HeritageStaticMember> staticMembers,
+        java.util.List<HeritagePlayerMember> members,
+        java.util.Optional<java.util.UUID> heritageId,
+        java.util.List<java.util.UUID> heritageIds,
+        boolean currentHeritage,
+        java.util.Optional<net.minecraft.network.chat.Component> notice
+    ) implements CustomPacketPayload {
+        public static final Type<HeritageDataPacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "heritage_data"));
+        public static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, HeritageDataPacket> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public HeritageDataPacket decode(net.minecraft.network.RegistryFriendlyByteBuf buf) {
+                var founder = ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8).decode(buf);
+                var hName = ByteBufCodecs.optional(com.never_albert.vampirismadditions.heritage.HeritageName.STREAM_CODEC).decode(buf);
+                var statics = HeritageStaticMember.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
+                var players = HeritagePlayerMember.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
+                var hid = ByteBufCodecs.optional(net.minecraft.core.UUIDUtil.STREAM_CODEC).decode(buf);
+                var hids = net.minecraft.core.UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
+                boolean cur = buf.readBoolean();
+                var note = ByteBufCodecs.optional(net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC).decode(buf);
+                return new HeritageDataPacket(founder, hName, statics, players, hid, hids, cur, note);
+            }
+
+            @Override
+            public void encode(net.minecraft.network.RegistryFriendlyByteBuf buf, HeritageDataPacket pkt) {
+                ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8).encode(buf, pkt.founderName());
+                ByteBufCodecs.optional(com.never_albert.vampirismadditions.heritage.HeritageName.STREAM_CODEC).encode(buf, pkt.heritageName());
+                HeritageStaticMember.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, pkt.staticMembers());
+                HeritagePlayerMember.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, pkt.members());
+                ByteBufCodecs.optional(net.minecraft.core.UUIDUtil.STREAM_CODEC).encode(buf, pkt.heritageId());
+                net.minecraft.core.UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, pkt.heritageIds());
+                buf.writeBoolean(pkt.currentHeritage());
+                ByteBufCodecs.optional(net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC).encode(buf, pkt.notice());
+            }
+        };
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 }

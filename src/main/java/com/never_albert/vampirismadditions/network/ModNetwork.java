@@ -31,7 +31,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.function.Supplier;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "main"),
         () -> PROTOCOL_VERSION,
@@ -65,6 +65,20 @@ public class ModNetwork {
             SyncFaceCustomizationPacket::encode, SyncFaceCustomizationPacket::decode, SyncFaceCustomizationPacket::handle);
         CHANNEL.registerMessage(id++, SyncKingDataPacket.class,
             SyncKingDataPacket::encode, SyncKingDataPacket::decode, SyncKingDataPacket::handle);
+        CHANNEL.registerMessage(id++, RequestHeritagePacket.class,
+            RequestHeritagePacket::encode, RequestHeritagePacket::decode, RequestHeritagePacket::handle);
+        CHANNEL.registerMessage(id++, ReadLecternPacket.class,
+            ReadLecternPacket::encode, ReadLecternPacket::decode, ReadLecternPacket::handle);
+        CHANNEL.registerMessage(id++, TakeLecternBookPacket.class,
+            TakeLecternBookPacket::encode, TakeLecternBookPacket::decode, TakeLecternBookPacket::handle);
+        CHANNEL.registerMessage(id++, RunAwayPacket.class,
+            RunAwayPacket::encode, RunAwayPacket::decode, RunAwayPacket::handle);
+        CHANNEL.registerMessage(id++, HeritageDataPacket.class,
+            HeritageDataPacket::encode, HeritageDataPacket::decode, HeritageDataPacket::handle);
+        CHANNEL.registerMessage(id++, OpenLecternHeritagePacket.class,
+            OpenLecternHeritagePacket::encode, OpenLecternHeritagePacket::decode, OpenLecternHeritagePacket::handle);
+        CHANNEL.registerMessage(id++, ConfirmRunAwayPacket.class,
+            ConfirmRunAwayPacket::encode, ConfirmRunAwayPacket::decode, ConfirmRunAwayPacket::handle);
     }
 
     public static void sendBloodMoon(ServerPlayer player, boolean active) {
@@ -477,6 +491,198 @@ public class ModNetwork {
                     });
                 }
             }));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    // ==================== Heritage Network (Forge 1.20.1) ====================
+
+    public static void sendRequestHeritage(@org.jetbrains.annotations.Nullable java.util.UUID heritageId, @org.jetbrains.annotations.Nullable String targetName, @org.jetbrains.annotations.Nullable BlockPos lecternPos) {
+        CHANNEL.sendToServer(new RequestHeritagePacket(heritageId, targetName, lecternPos));
+    }
+
+    public static void sendReadLectern(BlockPos pos) {
+        CHANNEL.sendToServer(new ReadLecternPacket(pos));
+    }
+
+    public static void sendTakeLecternBook(BlockPos pos) {
+        CHANNEL.sendToServer(new TakeLecternBookPacket(pos));
+    }
+
+    public static void sendRunAway(BlockPos pos) {
+        CHANNEL.sendToServer(new RunAwayPacket(pos));
+    }
+
+    public static void sendHeritageData(ServerPlayer player, HeritageDataPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void sendOpenLecternHeritage(ServerPlayer player, BlockPos pos, boolean canTakeBook) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenLecternHeritagePacket(pos, canTakeBook));
+    }
+
+    public static void sendConfirmRunAway(ServerPlayer player, BlockPos pos) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ConfirmRunAwayPacket(pos));
+    }
+
+    public record HeritageStaticMember(String id, com.never_albert.vampirismadditions.heritage.HeritageName name, @org.jetbrains.annotations.Nullable String parentId, boolean lostHistory, @org.jetbrains.annotations.Nullable String face) {}
+
+    public record HeritagePlayerMember(java.util.UUID playerId, String playerName, @org.jetbrains.annotations.Nullable java.util.UUID parentPlayerId, @org.jetbrains.annotations.Nullable String parentNpcId) {}
+
+    public static class RequestHeritagePacket {
+        private final @org.jetbrains.annotations.Nullable java.util.UUID heritageId;
+        private final @org.jetbrains.annotations.Nullable String targetName;
+        private final @org.jetbrains.annotations.Nullable BlockPos lecternPos;
+
+        public RequestHeritagePacket(@org.jetbrains.annotations.Nullable java.util.UUID heritageId, @org.jetbrains.annotations.Nullable String targetName, @org.jetbrains.annotations.Nullable BlockPos lecternPos) {
+            this.heritageId = heritageId; this.targetName = targetName; this.lecternPos = lecternPos;
+        }
+        public static void encode(RequestHeritagePacket msg, FriendlyByteBuf buf) {
+            buf.writeNullable(msg.heritageId, FriendlyByteBuf::writeUUID);
+            buf.writeNullable(msg.targetName, FriendlyByteBuf::writeUtf);
+            buf.writeNullable(msg.lecternPos, FriendlyByteBuf::writeBlockPos);
+        }
+        public static RequestHeritagePacket decode(FriendlyByteBuf buf) {
+            return new RequestHeritagePacket(buf.readNullable(FriendlyByteBuf::readUUID), buf.readNullable(FriendlyByteBuf::readUtf), buf.readNullable(FriendlyByteBuf::readBlockPos));
+        }
+        public static void handle(RequestHeritagePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer sp = ctx.get().getSender();
+                if (sp != null) com.never_albert.vampirismadditions.heritage.HeritagePacketHandler.handleRequestHeritage(sp, msg.heritageId, msg.targetName, msg.lecternPos);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class ReadLecternPacket {
+        private final BlockPos pos;
+        public ReadLecternPacket(BlockPos pos) { this.pos = pos; }
+        public static void encode(ReadLecternPacket msg, FriendlyByteBuf buf) { buf.writeBlockPos(msg.pos); }
+        public static ReadLecternPacket decode(FriendlyByteBuf buf) { return new ReadLecternPacket(buf.readBlockPos()); }
+        public static void handle(ReadLecternPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer sp = ctx.get().getSender();
+                if (sp != null) com.never_albert.vampirismadditions.heritage.HeritageLectern.read(sp, msg.pos);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class TakeLecternBookPacket {
+        private final BlockPos pos;
+        public TakeLecternBookPacket(BlockPos pos) { this.pos = pos; }
+        public static void encode(TakeLecternBookPacket msg, FriendlyByteBuf buf) { buf.writeBlockPos(msg.pos); }
+        public static TakeLecternBookPacket decode(FriendlyByteBuf buf) { return new TakeLecternBookPacket(buf.readBlockPos()); }
+        public static void handle(TakeLecternBookPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer sp = ctx.get().getSender();
+                if (sp != null) com.never_albert.vampirismadditions.heritage.HeritageLectern.takeBook(sp, msg.pos);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class RunAwayPacket {
+        private final BlockPos pos;
+        public RunAwayPacket(BlockPos pos) { this.pos = pos; }
+        public static void encode(RunAwayPacket msg, FriendlyByteBuf buf) { buf.writeBlockPos(msg.pos); }
+        public static RunAwayPacket decode(FriendlyByteBuf buf) { return new RunAwayPacket(buf.readBlockPos()); }
+        public static void handle(RunAwayPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer sp = ctx.get().getSender();
+                if (sp != null) com.never_albert.vampirismadditions.heritage.HeritageLectern.runAway(sp, msg.pos);
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class OpenLecternHeritagePacket {
+        private final BlockPos pos;
+        private final boolean canTakeBook;
+        public OpenLecternHeritagePacket(BlockPos pos, boolean canTakeBook) { this.pos = pos; this.canTakeBook = canTakeBook; }
+        public static void encode(OpenLecternHeritagePacket msg, FriendlyByteBuf buf) { buf.writeBlockPos(msg.pos); buf.writeBoolean(msg.canTakeBook); }
+        public static OpenLecternHeritagePacket decode(FriendlyByteBuf buf) { return new OpenLecternHeritagePacket(buf.readBlockPos(), buf.readBoolean()); }
+        public static void handle(OpenLecternHeritagePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleOpenLectern(msg.pos, msg.canTakeBook)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class ConfirmRunAwayPacket {
+        private final BlockPos pos;
+        public ConfirmRunAwayPacket(BlockPos pos) { this.pos = pos; }
+        public static void encode(ConfirmRunAwayPacket msg, FriendlyByteBuf buf) { buf.writeBlockPos(msg.pos); }
+        public static ConfirmRunAwayPacket decode(FriendlyByteBuf buf) { return new ConfirmRunAwayPacket(buf.readBlockPos()); }
+        public static void handle(ConfirmRunAwayPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleConfirmRunAway(msg.pos)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record HeritageDataPacket(
+        @org.jetbrains.annotations.Nullable String founderName,
+        @org.jetbrains.annotations.Nullable com.never_albert.vampirismadditions.heritage.HeritageName heritageName,
+        java.util.List<HeritageStaticMember> staticMembers,
+        java.util.List<HeritagePlayerMember> members,
+        @org.jetbrains.annotations.Nullable java.util.UUID heritageId,
+        java.util.List<java.util.UUID> heritageIds,
+        boolean currentHeritage,
+        @org.jetbrains.annotations.Nullable net.minecraft.network.chat.Component notice
+    ) {
+        public static void encode(HeritageDataPacket msg, FriendlyByteBuf buf) {
+            buf.writeNullable(msg.founderName, FriendlyByteBuf::writeUtf);
+            buf.writeNullable(msg.heritageName, (b, n) -> n.write(b));
+            buf.writeVarInt(msg.staticMembers.size());
+            for (HeritageStaticMember sm : msg.staticMembers) {
+                buf.writeUtf(sm.id());
+                sm.name().write(buf);
+                buf.writeNullable(sm.parentId(), FriendlyByteBuf::writeUtf);
+                buf.writeBoolean(sm.lostHistory());
+                buf.writeNullable(sm.face(), FriendlyByteBuf::writeUtf);
+            }
+            buf.writeVarInt(msg.members.size());
+            for (HeritagePlayerMember pm : msg.members) {
+                buf.writeUUID(pm.playerId());
+                buf.writeUtf(pm.playerName());
+                buf.writeNullable(pm.parentPlayerId(), FriendlyByteBuf::writeUUID);
+                buf.writeNullable(pm.parentNpcId(), FriendlyByteBuf::writeUtf);
+            }
+            buf.writeNullable(msg.heritageId, FriendlyByteBuf::writeUUID);
+            buf.writeVarInt(msg.heritageIds.size());
+            for (java.util.UUID id : msg.heritageIds) buf.writeUUID(id);
+            buf.writeBoolean(msg.currentHeritage);
+            buf.writeNullable(msg.notice, FriendlyByteBuf::writeComponent);
+        }
+
+        public static HeritageDataPacket decode(FriendlyByteBuf buf) {
+            String founder = buf.readNullable(FriendlyByteBuf::readUtf);
+            var hName = buf.readNullable(com.never_albert.vampirismadditions.heritage.HeritageName::read);
+            int sn = buf.readVarInt();
+            java.util.List<HeritageStaticMember> statics = new java.util.ArrayList<>(sn);
+            for (int i = 0; i < sn; i++) {
+                statics.add(new HeritageStaticMember(buf.readUtf(), com.never_albert.vampirismadditions.heritage.HeritageName.read(buf),
+                    buf.readNullable(FriendlyByteBuf::readUtf), buf.readBoolean(), buf.readNullable(FriendlyByteBuf::readUtf)));
+            }
+            int pn = buf.readVarInt();
+            java.util.List<HeritagePlayerMember> players = new java.util.ArrayList<>(pn);
+            for (int i = 0; i < pn; i++) {
+                players.add(new HeritagePlayerMember(buf.readUUID(), buf.readUtf(),
+                    buf.readNullable(FriendlyByteBuf::readUUID), buf.readNullable(FriendlyByteBuf::readUtf)));
+            }
+            var hid = buf.readNullable(FriendlyByteBuf::readUUID);
+            int hn = buf.readVarInt();
+            java.util.List<java.util.UUID> hids = new java.util.ArrayList<>(hn);
+            for (int i = 0; i < hn; i++) hids.add(buf.readUUID());
+            boolean cur = buf.readBoolean();
+            var note = buf.readNullable(FriendlyByteBuf::readComponent);
+            return new HeritageDataPacket(founder, hName, statics, players, hid, hids, cur, note);
+        }
+
+        public static void handle(HeritageDataPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.handleHeritageData(msg)));
             ctx.get().setPacketHandled(true);
         }
     }

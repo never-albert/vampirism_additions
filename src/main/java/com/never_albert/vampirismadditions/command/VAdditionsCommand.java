@@ -72,6 +72,27 @@ public class VAdditionsCommand {
                     )
                 )
                 .then(com.never_albert.vampirismadditions.bloodmoon.BloodMoonCommand.build())
+                .then(Commands.literal("heritage")
+                    .requires(src -> src.hasPermission(2))
+                    .then(Commands.literal("research")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            net.minecraft.world.item.ItemStack held = player.getMainHandItem();
+                            String target = com.never_albert.vampirismadditions.item.HeritageBookItem.getTargetName(held);
+                            if (target == null) {
+                                ctx.getSource().sendFailure(Component.translatable("message.vampirism_additions.heritage_book.needs_name"));
+                                return 0;
+                            }
+                            com.never_albert.vampirismadditions.item.HeritageBookItem.setResearch(
+                                held,
+                                com.never_albert.vampirismadditions.heritage.HeritageLibrary.RESEARCH_DURATION,
+                                java.util.Optional.of(player.getUUID())
+                            );
+                            ctx.getSource().sendSuccess(() -> Component.translatable("command.vampirism_additions.heritage.researched", target), false);
+                            return 1;
+                        })
+                    )
+                )
         );
     }
 }

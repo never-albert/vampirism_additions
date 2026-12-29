@@ -202,8 +202,38 @@ public class ClientEvents {
         }
     }
 
+    private static final net.minecraft.client.gui.components.WidgetSprites HERITAGE_BUTTON_SPRITES =
+        new net.minecraft.client.gui.components.WidgetSprites(
+            ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "widget/heritage"),
+            ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "widget/heritage_highlighted")
+        );
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
+    public static void onClientRightClickLectern(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (event.getEntity().isSecondaryUseActive()) return;
+        net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (state.getBlock() instanceof net.minecraft.world.level.block.LecternBlock && state.getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
+            ModNetwork.sendReadLectern(event.getPos());
+        }
+    }
+
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (event.getScreen() instanceof VampirismContainerScreen containerScreen && player != null && de.teamlapen.vampirism.util.Helper.isVampire(player)) {
+            var heritageBtn = new net.minecraft.client.gui.components.ImageButton(
+                containerScreen.getGuiLeft() + containerScreen.getXSize() + 2,
+                containerScreen.getGuiTop() + 4,
+                20, 20,
+                HERITAGE_BUTTON_SPRITES,
+                btn -> com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.openOwnScreen(containerScreen)
+            );
+            heritageBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.translatable("gui.vampirism_additions.faction_menu.heritage")));
+            event.addListener(heritageBtn);
+        }
+
         int x;
         int y;
         if (event.getScreen() instanceof VampirismContainerScreen containerScreen) {
@@ -216,7 +246,6 @@ public class ClientEvents {
             return;
         }
 
-        LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || !BatWingsData.hasSkill(player)) return;
 
         BatWingsData data = ModAttachments.getBatWings(player);

@@ -199,8 +199,41 @@ public class ClientEvents {
         }
     }
 
+    private static final ResourceLocation HERITAGE_BTN_TEX =
+        ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "textures/gui/sprites/widget/heritage.png");
+    private static final ResourceLocation HERITAGE_BTN_HL_TEX =
+        ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "textures/gui/sprites/widget/heritage_highlighted.png");
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST, receiveCanceled = true)
+    public static void onClientRightClickLectern(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (event.getEntity().isSecondaryUseActive()) return;
+        net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(event.getPos());
+        if (state.getBlock() instanceof net.minecraft.world.level.block.LecternBlock && state.getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
+            ModNetwork.sendReadLectern(event.getPos());
+        }
+    }
+
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (event.getScreen() instanceof VampirismContainerScreen containerScreen && player != null && de.teamlapen.vampirism.util.Helper.isVampire(player)) {
+            int bx = containerScreen.getGuiLeft() + containerScreen.getXSize() + 2;
+            int by = containerScreen.getGuiTop() + 4;
+            Button heritageBtn = new Button(bx, by, 20, 20, Component.empty(),
+                btn -> com.never_albert.vampirismadditions.client.gui.heritage.HeritageClientHooks.openOwnScreen(containerScreen),
+                java.util.function.Supplier::get) {
+                @Override
+                public void renderWidget(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                    graphics.blit(this.isHoveredOrFocused() ? HERITAGE_BTN_HL_TEX : HERITAGE_BTN_TEX,
+                        this.getX(), this.getY(), 0, 0, 20, 20, 20, 20);
+                }
+            };
+            heritageBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                Component.translatable("gui.vampirism_additions.faction_menu.heritage")));
+            event.addListener(heritageBtn);
+        }
+
         int x;
         int y;
         if (event.getScreen() instanceof VampirismContainerScreen containerScreen) {
@@ -213,7 +246,6 @@ public class ClientEvents {
             return;
         }
 
-        LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || !BatWingsData.hasSkill(player)) return;
 
         BatWingsProvider.get(player).ifPresent(data -> {

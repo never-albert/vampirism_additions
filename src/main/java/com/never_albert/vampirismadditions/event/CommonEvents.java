@@ -511,6 +511,35 @@ public class CommonEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void onLevelTickHeritage(net.minecraftforge.event.TickEvent.LevelTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && event.level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            com.never_albert.vampirismadditions.heritage.HeritageLibrary.tick(serverLevel);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedInHeritage(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            com.never_albert.vampirismadditions.heritage.HeritageManager.updatePlayerName(sp);
+            if (de.teamlapen.vampirism.util.Helper.isVampire(sp)) {
+                com.never_albert.vampirismadditions.heritage.HeritageManager.ensureVampireRecorded(sp);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOutHeritage(PlayerEvent.PlayerLoggedOutEvent event) {
+        com.never_albert.vampirismadditions.heritage.HeritageLectern.forget(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerDeathHeritage(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            com.never_albert.vampirismadditions.heritage.HeritageManager.cancelPendingTransition(sp);
+        }
+    }
+
     @Mod.EventBusSubscriber(modid = VampirismAdditions.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
         @SubscribeEvent
