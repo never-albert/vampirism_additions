@@ -61,6 +61,7 @@ public class ClientEvents {
     public static void onClientTick(ClientTickEvent.Post event) {
         com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.tickClient();
         com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.tickClient();
+        com.never_albert.vampirismadditions.client.overlay.SunBlindOverlay.tickClient();
         com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.tick();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -148,6 +149,29 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.clear();
+        com.never_albert.vampirismadditions.client.overlay.SunBlindOverlay.clear();
+        com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.clearClient();
+    }
+
+    @SubscribeEvent
+    public static void onGatherEffectTooltips(net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent event) {
+        if (event.getEffectInstance().is(de.teamlapen.vampirism.core.ModEffects.SANGUINARE)) {
+            if (event.getTooltip().size() > 1) {
+                event.getTooltip().subList(1, event.getTooltip().size()).clear();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onInfectionItemTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        net.minecraft.world.item.ItemStack stack = event.getItemStack();
+        if (stack.is(de.teamlapen.vampirism.core.ModItems.VAMPIRE_FANG.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.vampirism_additions.vampire_fang.duration")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else if (stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_SANGUINARE.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.vampirism_additions.injection_sanguinare.duration")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
     }
 
     private static void renderBloodMoonSky(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
@@ -303,6 +327,12 @@ public class ClientEvents {
                     net.minecraft.world.item.alchemy.PotionContents.EMPTY);
                 return net.minecraft.util.FastColor.ARGB32.opaque(contents.getColor());
             }, ModItems.SERUM_INJECTION.get());
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 1 && stack.getItem() instanceof com.never_albert.vampirismadditions.item.CustomQuarrelItem q) {
+                    return q.getQuarrelType().tipColor;
+                }
+                return -1;
+            }, ModItems.QUARREL_BLEEDING.get(), ModItems.QUARREL_GARLIC.get());
         }
 
         @SubscribeEvent
@@ -318,6 +348,10 @@ public class ClientEvents {
             event.registerSpriteSet(
                 com.never_albert.vampirismadditions.registry.ModParticles.HERITAGE_GLYPH.get(),
                 com.never_albert.vampirismadditions.client.particle.HeritageGlyphParticleProvider::new
+            );
+            event.registerSpriteSet(
+                com.never_albert.vampirismadditions.registry.ModParticles.SANGUINARE.get(),
+                com.never_albert.vampirismadditions.client.particle.SanguinareParticle.Provider::new
             );
         }
 
@@ -354,6 +388,10 @@ public class ClientEvents {
                 com.never_albert.vampirismadditions.registry.ModEntities.WEREWOLF_HUNTER.get(),
                 com.never_albert.vampirismadditions.client.renderer.WerewolfHunterRenderer::new
             );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.SIT.get(),
+                net.minecraft.client.renderer.entity.NoopRenderer::new
+            );
         }
 
         @SubscribeEvent
@@ -373,6 +411,10 @@ public class ClientEvents {
             event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "dracula_boss_bar"),
                 DraculaEventOverlay::render
+            );
+            event.registerAboveAll(
+                ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sun_blind"),
+                com.never_albert.vampirismadditions.client.overlay.SunBlindOverlay::render
             );
         }
 

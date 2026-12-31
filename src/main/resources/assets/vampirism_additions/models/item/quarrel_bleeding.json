@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vampirism_additions:item/quarrel",
+    "layer1": "vampirism_additions:item/quarrel_tip"
+  }
+}

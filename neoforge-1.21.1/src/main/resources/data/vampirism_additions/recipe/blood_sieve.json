@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "PCP",
+    " I "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "P": { "tag": "minecraft:planks" },
+    "C": { "item": "vampirism:blood_container" }
+  },
+  "result": {
+    "id": "vampirism_additions:blood_sieve",
+    "count": 1
+  }
+}

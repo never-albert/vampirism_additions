@@ -25,6 +25,9 @@ public class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> INQUISITOR_MARK =
         MOB_EFFECTS.register("inquisitor_mark", () -> new SimpleMobEffect(MobEffectCategory.HARMFUL, 0xE6B83A));
 
+    public static final DeferredHolder<MobEffect, MobEffect> SUN_SENSITIVITY =
+        MOB_EFFECTS.register("sun_sensitivity", () -> new SimpleMobEffect(MobEffectCategory.HARMFUL, 0xFFF2B3));
+
     public static void register(IEventBus modEventBus) {
         MOB_EFFECTS.register(modEventBus);
     }

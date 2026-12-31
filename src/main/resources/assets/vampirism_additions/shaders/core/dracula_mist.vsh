@@ -1,7 +1,5 @@
 #version 150
 
-#moj_import <fog.glsl>
-
 in vec3 Position;
 
 uniform mat4 ModelViewMat;
@@ -46,5 +44,9 @@ void main() {
     }
 
     vPosition = worldPos;
-    vertexDistance = fog_distance(worldPos, FogShape);
+    if (FogShape == 0) {
+        vertexDistance = length(worldPos);
+    } else {
+        vertexDistance = max(length(worldPos.xz), abs(worldPos.y));
+    }
 }

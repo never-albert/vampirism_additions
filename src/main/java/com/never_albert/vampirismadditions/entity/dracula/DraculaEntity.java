@@ -755,6 +755,9 @@ public class DraculaEntity extends PathfinderMob implements IDraculaAnimations, 
             Set<ServerPlayer> participants = this.collectParticipants(damageSource);
             this.clearBossBar();
             this.grantVictoryRewards(participants);
+            for (ServerPlayer sp : participants) {
+                com.never_albert.vampirismadditions.event.DevBackportEvents.grantAdvancement(sp, "vampire/defeat_dracula");
+            }
         }
     }
 

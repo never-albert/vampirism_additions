@@ -1,0 +1,33 @@
+{
+  "parent": "vampirism:hunter/become_hunter",
+  "display": {
+    "icon": {
+      "id": "vampirism_additions:serum_injection",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:regeneration"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.mainline"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.mainline.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

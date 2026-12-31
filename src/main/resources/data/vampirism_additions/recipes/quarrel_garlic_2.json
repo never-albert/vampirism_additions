@@ -1,0 +1,27 @@
+{
+  "type": "vampirism:shapeless_crafting_weapontable",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "item": "vampirism:crossbow_arrow_normal"
+    },
+    {
+      "type": "vampirism:nbt",
+      "count": 1,
+      "item": "vampirism:oil_bottle",
+      "nbt": {
+        "oil": "vampirism_additions:garlic"
+      }
+    }
+  ],
+  "lava": 0,
+  "level": 1,
+  "result": {
+    "count": 2,
+    "item": "vampirism_additions:quarrel_garlic"
+  },
+  "skill": []
+}

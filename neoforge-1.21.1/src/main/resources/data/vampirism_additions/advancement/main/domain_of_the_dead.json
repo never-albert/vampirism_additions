@@ -1,0 +1,41 @@
+{
+  "parent": "vampirism:main/vampire_forest",
+  "display": {
+    "icon": {
+      "id": "vampirism:candle_stick_gray"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.domain_of_the_dead"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.domain_of_the_dead.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "in_crypt": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "vampirism:crypt"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_crypt"
+    ]
+  ]
+}

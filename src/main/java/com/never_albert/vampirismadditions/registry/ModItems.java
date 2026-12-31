@@ -94,6 +94,21 @@ public class ModItems {
     public static final RegistryObject<Item> HEAVY_QUARREL_CLIP = ITEMS.register("heavy_quarrel_clip",
         () -> new com.never_albert.vampirismadditions.item.QuarrelClipItem(new Item.Properties().rarity(Rarity.UNCOMMON), true));
 
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.CustomQuarrelItem> QUARREL_BLEEDING = ITEMS.register("quarrel_bleeding",
+        () -> new com.never_albert.vampirismadditions.item.CustomQuarrelItem(com.never_albert.vampirismadditions.item.CustomQuarrelItem.QuarrelType.BLEEDING, new Item.Properties()));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.CustomQuarrelItem> QUARREL_GARLIC = ITEMS.register("quarrel_garlic",
+        () -> new com.never_albert.vampirismadditions.item.CustomQuarrelItem(com.never_albert.vampirismadditions.item.CustomQuarrelItem.QuarrelType.GARLIC, new Item.Properties()));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.BloodSyringeItem> SYRINGE_EMPTY = ITEMS.register("syringe_empty",
+        () -> new com.never_albert.vampirismadditions.item.BloodSyringeItem(new Item.Properties()));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.FilledBloodSyringeItem> SYRINGE_BLOOD = ITEMS.register("syringe_blood",
+        () -> new com.never_albert.vampirismadditions.item.FilledBloodSyringeItem(new Item.Properties()));
+
+    public static final RegistryObject<com.never_albert.vampirismadditions.item.FabricFilterItem> FABRIC_FILTER = ITEMS.register("fabric_filter",
+        () -> new com.never_albert.vampirismadditions.item.FabricFilterItem(new Item.Properties()));
+
     public static final RegistryObject<Item> HERITAGE_BOOK = ITEMS.register("heritage_book",
         () -> new com.never_albert.vampirismadditions.item.HeritageBookItem(new Item.Properties()));
 
@@ -127,11 +142,27 @@ public class ModItems {
     public static final RegistryObject<Item> END_ALTAR_PILLAR_ITEM = ITEMS.register("end_altar_pillar",
         () -> new BlockItem(ModBlocks.END_ALTAR_PILLAR.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> GILDED_IRON_BLOCK_ITEM = ITEMS.register("gilded_iron_block",
+        () -> new BlockItem(ModBlocks.GILDED_IRON_BLOCK.get(), new Item.Properties()) {
+            @Override
+            public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level, java.util.List<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+                super.appendHoverText(stack, level, tooltip, flag);
+                tooltip.add(Component.translatable("tooltip.vampirism_additions.gilded_iron_block")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
+
+    public static final RegistryObject<Item> GILDED_IRON_ALTAR_PILLAR_ITEM = ITEMS.register("gilded_iron_altar_pillar",
+        () -> new BlockItem(ModBlocks.GILDED_IRON_ALTAR_PILLAR.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> BLOOD_ALTAR_ITEM = ITEMS.register("blood_altar",
         () -> new BlockItem(ModBlocks.BLOOD_ALTAR.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     public static final RegistryObject<Item> VAMPIRE_SOUL_LANTERN_ITEM = ITEMS.register("vampire_soul_lantern",
         () -> new BlockItem(ModBlocks.VAMPIRE_SOUL_LANTERN.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOOD_SIEVE_ITEM = ITEMS.register("blood_sieve",
+        () -> new BlockItem(ModBlocks.BLOOD_SIEVE.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> BLOOD_HOURGLASS_ITEM = ITEMS.register("blood_hourglass",
         () -> new BlockItem(ModBlocks.BLOOD_HOURGLASS.get(), new Item.Properties()));
@@ -282,6 +313,8 @@ public class ModItems {
                 output.accept(BLOOD_MOON_SEAL.get());
                 output.accept(CHALICE_ITEM.get());
                 output.accept(END_ALTAR_PILLAR_ITEM.get());
+                output.accept(GILDED_IRON_BLOCK_ITEM.get());
+                output.accept(GILDED_IRON_ALTAR_PILLAR_ITEM.get());
                 output.accept(BLOOD_ALTAR_ITEM.get());
                 output.accept(VAMPIRE_SOUL_LANTERN_ITEM.get());
                 output.accept(BLOOD_HOURGLASS_ITEM.get());
@@ -290,9 +323,15 @@ public class ModItems {
                 output.accept(SEALED_CHEST_ITEM.get());
                 output.accept(SILVER_TRAP_ITEM.get());
                 output.accept(BLOOD_INFUSER_ITEM.get());
+                output.accept(BLOOD_SIEVE_ITEM.get());
                 output.accept(QUARREL_POUCH.get());
                 output.accept(QUARREL_CLIP.get());
                 output.accept(HEAVY_QUARREL_CLIP.get());
+                output.accept(QUARREL_BLEEDING.get());
+                output.accept(QUARREL_GARLIC.get());
+                output.accept(SYRINGE_EMPTY.get());
+                output.accept(SYRINGE_BLOOD.get());
+                output.accept(FABRIC_FILTER.get());
                 output.accept(HERITAGE_BOOK.get());
                 for (var mat : java.util.List.of(
                     BLOOD_INFUSED_RAW_IRON.get(), BLOOD_INFUSED_RAW_GOLD.get(),

@@ -85,6 +85,47 @@ public abstract class VampirismCrossbowItemMixin {
     }
 
     @Inject(
+        method = "use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResultHolder;",
+        at = @At("HEAD"),
+        cancellable = true,
+        remap = true
+    )
+    private void vampirismAdditions$dualWieldChargeOffhand(Level level, net.minecraft.world.entity.player.Player player, InteractionHand hand, CallbackInfoReturnable<net.minecraft.world.InteractionResultHolder<ItemStack>> cir) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (net.minecraft.world.item.CrossbowItem.isCharged(stack) && !player.isUsingItem()) {
+            boolean hasDual = de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player)
+                .map(hp -> hp.getSkillHandler().isSkillEnabled(com.never_albert.vampirismadditions.registry.ModSkills.DUAL_WIELDING.get()))
+                .orElse(false);
+            if (!hasDual) return;
+            InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+            ItemStack otherStack = player.getItemInHand(otherHand);
+            if (otherStack.getItem() instanceof VampirismCrossbowItem && !net.minecraft.world.item.CrossbowItem.isCharged(otherStack) && !player.getProjectile(otherStack).isEmpty()) {
+                player.startUsingItem(otherHand);
+                cir.setReturnValue(net.minecraft.world.InteractionResultHolder.consume(stack));
+            }
+        }
+    }
+
+    @Inject(
+        method = "performShootingMod(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;FF)Z",
+        at = @At("RETURN")
+    )
+    private void vampirismAdditions$dualWieldOffhandFire(Level level, LivingEntity shooter, InteractionHand hand, ItemStack crossbow, float velocity, float inaccuracy, CallbackInfoReturnable<Boolean> cir) {
+        if (!Boolean.TRUE.equals(cir.getReturnValue())) return;
+        if (hand != InteractionHand.MAIN_HAND || level.isClientSide()) return;
+        if (!(shooter instanceof net.minecraft.world.entity.player.Player player)) return;
+        boolean hasDual = de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player)
+            .map(hp -> hp.getSkillHandler().isSkillEnabled(com.never_albert.vampirismadditions.registry.ModSkills.DUAL_WIELDING.get()))
+            .orElse(false);
+        if (!hasDual) return;
+        ItemStack otherStack = shooter.getItemInHand(InteractionHand.OFF_HAND);
+        if (otherStack.getItem() instanceof VampirismCrossbowItem otherCrossbow
+            && net.minecraft.world.item.CrossbowItem.isCharged(otherStack)) {
+            otherCrossbow.performShootingMod(level, shooter, InteractionHand.OFF_HAND, otherStack, velocity, inaccuracy);
+        }
+    }
+
+    @Inject(
         method = "modifyArrow(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/projectile/AbstractArrow;)Lnet/minecraft/world/entity/projectile/AbstractArrow;",
         at = @At("RETURN")
     )

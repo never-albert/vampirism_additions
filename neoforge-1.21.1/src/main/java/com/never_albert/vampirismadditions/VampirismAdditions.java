@@ -63,14 +63,24 @@ public class VampirismAdditions {
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);
         ModKingContent.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModMapDecorations.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModMinionTasks.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::onRegisterCapabilities);
         modEventBus.addListener(this::onBuildCreativeTab);
         modEventBus.addListener(this::onLoadComplete);
         LOGGER.info("Initializing {} (NeoForge 1.21.1)", MOD_ID);
     }
 
     private void commonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) {
-        event.enqueueWork(com.never_albert.vampirismadditions.registry.ModPotions::registerPotionMixes);
+        event.enqueueWork(() -> {
+            com.never_albert.vampirismadditions.registry.ModPotions.registerPotionMixes();
+            com.never_albert.vampirismadditions.registry.ModMapDecorations.registerStatFormatters();
+            net.minecraft.world.level.block.DispenserBlock.registerBehavior(ModItems.SYRINGE_EMPTY.get(),
+                com.never_albert.vampirismadditions.item.BloodSyringeItem.createDispenseBehavior());
+            net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_BLEEDING.get());
+            net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(ModItems.QUARREL_GARLIC.get());
+        });
     }
 
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
@@ -84,6 +94,14 @@ public class VampirismAdditions {
         for (ItemStack stack : toRemove) {
             event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
+    }
+
+    private void onRegisterCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+            net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+            ModBlockEntities.BLOOD_SIEVE.get(),
+            (be, side) -> be.getFluidHandler(side)
+        );
     }
 
     private void onLoadComplete(FMLLoadCompleteEvent event) {

@@ -60,6 +60,12 @@ public class InfuserRecipe implements Recipe<Container> {
         this.cookingTime = cookingTime;
     }
 
+    public Ingredient item() { return item; }
+    public @Nullable Ingredient ingredient1() { return ingredient1; }
+    public @Nullable Ingredient ingredient2() { return ingredient2; }
+    public @Nullable Ingredient ingredient3() { return ingredient3; }
+    public @Nullable Ingredient ingredient4() { return ingredient4; }
+    public ItemStack result() { return result.copy(); }
     public ItemStack result1() { return result1.copy(); }
     public ItemStack result2() { return result2.copy(); }
     public ItemStack result3() { return result3.copy(); }

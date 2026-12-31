@@ -81,7 +81,15 @@
                                 {
                                   "children": [
                                     {
-                                      "node": "vampirism:hunter/weapon6"
+                                      "node": "vampirism:hunter/weapon6",
+                                      "children": [
+                                        {
+                                          "node": "vampirism_additions:hunter/how_to_actually_use_stake"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "node": "vampirism_additions:hunter/how_to_actually_use_axe"
                                     }
                                   ],
                                   "node": "vampirism:hunter/weapon5"
@@ -94,9 +102,18 @@
                             }
                           ],
                           "node": "vampirism:hunter/weapon3"
+                        },
+                        {
+                          "node": "vampirism_additions:hunter/dual_wielding"
                         }
                       ],
                       "node": "vampirism:hunter/weapon2"
+                    },
+                    {
+                      "node": "vampirism_additions:hunter/armor_bound_swiftness"
+                    },
+                    {
+                      "node": "vampirism_additions:hunter/armor_bound_highvault"
                     }
                   ],
                   "node": "vampirism:hunter/weapon1"

@@ -1,0 +1,28 @@
+{
+  "parent": "vampirism:vampire/max_lord",
+  "display": {
+    "icon": {
+      "item": "vampirism_additions:chalice"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.defeat_dracula"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.defeat_dracula.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

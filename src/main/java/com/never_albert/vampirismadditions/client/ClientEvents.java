@@ -57,6 +57,7 @@ public class ClientEvents {
         if (event.phase != TickEvent.Phase.END) return;
         com.never_albert.vampirismadditions.client.renderer.DraculaMistRenderer.tickClient();
         com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.tickClient();
+        com.never_albert.vampirismadditions.client.overlay.SunBlindOverlay.tickClient();
         com.never_albert.vampirismadditions.bloodmoon.BloodMoonClientState.tick();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -145,6 +146,20 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.clear();
+        com.never_albert.vampirismadditions.client.overlay.SunBlindOverlay.clear();
+        com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.clearClient();
+    }
+
+    @SubscribeEvent
+    public static void onInfectionItemTooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent event) {
+        net.minecraft.world.item.ItemStack stack = event.getItemStack();
+        if (stack.is(de.teamlapen.vampirism.core.ModItems.VAMPIRE_FANG.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.vampirism_additions.vampire_fang.duration")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else if (stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_SANGUINARE.get())) {
+            event.getToolTip().add(net.minecraft.network.chat.Component.translatable("tooltip.vampirism_additions.injection_sanguinare.duration")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
     }
 
     private static void renderBloodMoonSky(net.minecraftforge.client.event.RenderLevelStageEvent event) {
@@ -327,6 +342,12 @@ public class ClientEvents {
                 if (tintIndex != 0) return -1;
                 return net.minecraft.world.item.alchemy.PotionUtils.getColor(stack);
             }, ModItems.SERUM_INJECTION.get());
+            event.register((stack, tintIndex) -> {
+                if (tintIndex == 1 && stack.getItem() instanceof com.never_albert.vampirismadditions.item.CustomQuarrelItem q) {
+                    return q.getQuarrelType().tipColor;
+                }
+                return -1;
+            }, ModItems.QUARREL_BLEEDING.get(), ModItems.QUARREL_GARLIC.get());
         }
 
         @SubscribeEvent
@@ -334,6 +355,10 @@ public class ClientEvents {
             event.registerSpriteSet(
                 com.never_albert.vampirismadditions.registry.ModParticles.HERITAGE_GLYPH.get(),
                 com.never_albert.vampirismadditions.client.particle.HeritageGlyphParticleProvider::new
+            );
+            event.registerSpriteSet(
+                com.never_albert.vampirismadditions.registry.ModParticles.SANGUINARE.get(),
+                com.never_albert.vampirismadditions.client.particle.SanguinareParticle.Provider::new
             );
         }
 
@@ -398,6 +423,10 @@ public class ClientEvents {
                 com.never_albert.vampirismadditions.registry.ModEntities.WEREWOLF_HUNTER.get(),
                 com.never_albert.vampirismadditions.client.renderer.WerewolfHunterRenderer::new
             );
+            event.registerEntityRenderer(
+                com.never_albert.vampirismadditions.registry.ModEntities.SIT.get(),
+                net.minecraft.client.renderer.entity.NoopRenderer::new
+            );
         }
 
         @SubscribeEvent
@@ -415,6 +444,7 @@ public class ClientEvents {
         @SubscribeEvent
         public static void onRegisterGuiOverlays(net.minecraftforge.client.event.RegisterGuiOverlaysEvent event) {
             event.registerAboveAll("dracula_boss_bar", DraculaEventOverlay::render);
+            event.registerAboveAll("sun_blind", com.never_albert.vampirismadditions.client.overlay.SunBlindOverlay::render);
         }
 
         @SubscribeEvent

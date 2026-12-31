@@ -25,6 +25,10 @@ public abstract class VampireFangItemMixin {
         if (entity instanceof net.minecraft.world.entity.player.Player p) {
             com.never_albert.vampirismadditions.heritage.HeritageManager.prepareForIndependentConversion(p);
         }
-        entity.addEffect(new MobEffectInstance(ModEffects.SANGUINARE.get(), VAMPIRE_FANG_DURATION_TICKS, 0, false, true));
+        de.teamlapen.vampirism.effects.SanguinareEffectInstance sang = new de.teamlapen.vampirism.effects.SanguinareEffectInstance(VAMPIRE_FANG_DURATION_TICKS);
+        if (!de.teamlapen.vampirism.config.VampirismConfig.BALANCE.canCancelSanguinare.get()) {
+            sang.setCurativeItems(new java.util.ArrayList<>());
+        }
+        entity.addEffect(sang);
     }
 }

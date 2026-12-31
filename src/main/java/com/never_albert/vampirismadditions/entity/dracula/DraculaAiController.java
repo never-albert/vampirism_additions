@@ -269,6 +269,7 @@ public class DraculaAiController {
         ).map(vampire -> {
             vampire.setYRot(random.nextFloat() * 360.0F);
             vampire.setAdvancedLeader(this.dracula);
+            vampire.goalSelector.removeAllGoals(g -> g instanceof net.minecraft.world.entity.ai.goal.AvoidEntityGoal<?>);
             vampire.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, MobEffectInstance.INFINITE_DURATION, 1, false, false));
             Player nearestPlayer = level.getNearestPlayer(vampire, 32.0D);
             if (nearestPlayer != null && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(nearestPlayer)) {

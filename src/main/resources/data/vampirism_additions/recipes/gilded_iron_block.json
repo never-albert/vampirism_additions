@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XYX",
+    "YYY",
+    "XYX"
+  ],
+  "key": {
+    "X": { "item": "minecraft:gold_ingot" },
+    "Y": { "item": "minecraft:iron_ingot" }
+  },
+  "result": {
+    "item": "vampirism_additions:gilded_iron_block",
+    "count": 1
+  }
+}

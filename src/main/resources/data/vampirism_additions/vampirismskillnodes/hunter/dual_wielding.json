@@ -1,0 +1,6 @@
+{
+  "parent": "vampirism:hunter/weapon2",
+  "skills": [
+    "vampirism_additions:dual_wielding"
+  ]
+}

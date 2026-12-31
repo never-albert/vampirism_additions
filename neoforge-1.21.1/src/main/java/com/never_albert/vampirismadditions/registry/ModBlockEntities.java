@@ -34,6 +34,10 @@ public class ModBlockEntities {
         BLOCK_ENTITIES.register("silver_trap", () ->
             BlockEntityType.Builder.of(com.never_albert.vampirismadditions.blockentity.SilverTrapBlockEntity::new, ModBlocks.SILVER_TRAP.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.never_albert.vampirismadditions.blockentity.BloodSieveBlockEntity>> BLOOD_SIEVE =
+        BLOCK_ENTITIES.register("blood_sieve", () ->
+            BlockEntityType.Builder.of(com.never_albert.vampirismadditions.blockentity.BloodSieveBlockEntity::new, ModBlocks.BLOOD_SIEVE.get()).build(null));
+
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITIES.register(modEventBus);
     }

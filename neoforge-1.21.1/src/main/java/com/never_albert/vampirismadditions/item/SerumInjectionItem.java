@@ -86,6 +86,19 @@ public class SerumInjectionItem extends Item {
             }
         }
         player.addEffect(new MobEffectInstance(ModEffects.EXPOSED, EXPOSED_DURATION_TICKS));
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.never_albert.vampirismadditions.event.DevBackportEvents.grantAdvancement(sp, "hunter/mainline");
+            boolean harmful = false;
+            for (MobEffectInstance effect : contents.getAllEffects()) {
+                if (effect.getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) {
+                    harmful = true;
+                    break;
+                }
+            }
+            if (harmful) {
+                com.never_albert.vampirismadditions.event.DevBackportEvents.grantAdvancement(sp, "hunter/worth_it");
+            }
+        }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
             SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 0.7F, 1.5F);
         player.getCooldowns().addCooldown(this, USE_COOLDOWN_TICKS);

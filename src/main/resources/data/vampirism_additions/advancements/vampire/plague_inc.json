@@ -1,0 +1,28 @@
+{
+  "parent": "vampirism:vampire/first_blood",
+  "display": {
+    "icon": {
+      "item": "vampirism:vampire_blood_bottle"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.plague_inc"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.plague_inc.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

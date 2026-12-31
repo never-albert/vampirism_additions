@@ -36,7 +36,8 @@ public class SerumFromPotionRecipe extends CustomRecipe {
                     return false;
                 }
                 potionCount++;
-            } else if (stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_EMPTY.get())) {
+            } else if (stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_EMPTY.get())
+                || stack.is(ModItems.SYRINGE_EMPTY.get())) {
                 syringeCount++;
             } else {
                 return false;

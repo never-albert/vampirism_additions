@@ -132,6 +132,19 @@ public class CommonEvents {
             event.setCanceled(true);
             return;
         }
+        if (state.is(de.teamlapen.vampirism.core.ModBlocks.ALTAR_PILLAR.get())
+            && state.getValue(AltarPillarBlock.TYPE_PROPERTY) == AltarPillarBlock.EnumPillarType.NONE
+            && stack.is(com.never_albert.vampirismadditions.registry.ModItems.GILDED_IRON_BLOCK_ITEM.get())) {
+            if (!event.getLevel().isClientSide) {
+                if (!event.getEntity().getAbilities().instabuild) {
+                    stack.shrink(1);
+                }
+                event.getLevel().setBlockAndUpdate(event.getPos(), ModBlocks.GILDED_IRON_ALTAR_PILLAR.get().defaultBlockState());
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+            return;
+        }
         DyeColor candleColor = ColoredCandleHolderBlock.getCandleColor(stack.getItem());
         if (candleColor != null) {
             ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
@@ -229,6 +242,7 @@ public class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             com.never_albert.vampirismadditions.item.PowerInjectionItem.revokeStaleFactionAdvancements(serverPlayer);
             com.never_albert.vampirismadditions.recipe.LegacySwordMigrationRecipe.migratePlayerInventory(serverPlayer);
+            com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.syncToPlayer(serverPlayer);
             ModNetwork.syncToTrackingAndSelf(serverPlayer);
             ModNetwork.sendBloodMoon(serverPlayer, com.never_albert.vampirismadditions.bloodmoon.BloodMoonManager.isActive(serverPlayer.serverLevel().getServer().overworld()));
             com.never_albert.vampirismadditions.castle.CastleBarrierManager.onPlayerEnterLevel(serverPlayer);
@@ -531,6 +545,74 @@ public class CommonEvents {
     public static void onPlayerDeathHeritage(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             com.never_albert.vampirismadditions.heritage.HeritageManager.cancelPendingTransition(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickItemSeatedInjection(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (!(player.getVehicle() instanceof com.never_albert.vampirismadditions.sit.SitEntity sit)) return;
+        ItemStack stack = event.getItemStack();
+        if (!stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_GARLIC.get())
+            && !stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_SANGUINARE.get())) {
+            return;
+        }
+        net.minecraft.core.BlockPos chairPos = sit.blockPosition();
+        net.minecraft.world.level.block.Block block = event.getLevel().getBlockState(chairPos).getBlock();
+        if (block instanceof com.never_albert.vampirismadditions.sit.IInjectionChairBridge chair) {
+            if (chair.vampirismAdditions$tryUseInjection(player, player, event.getLevel(), stack, chairPos, event.getHand())) {
+                event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityInteractSeatedInjection(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof Player targetPlayer)) return;
+        Player clicker = event.getEntity();
+        if (targetPlayer == clicker || !targetPlayer.isAlive()) return;
+        if (!(targetPlayer.getVehicle() instanceof com.never_albert.vampirismadditions.sit.SitEntity sit)) return;
+        ItemStack stack = event.getItemStack();
+        if (!stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_GARLIC.get())
+            && !stack.is(de.teamlapen.vampirism.core.ModItems.INJECTION_SANGUINARE.get())) {
+            return;
+        }
+        net.minecraft.core.BlockPos chairPos = sit.blockPosition();
+        net.minecraft.world.level.block.Block block = event.getLevel().getBlockState(chairPos).getBlock();
+        if (block instanceof com.never_albert.vampirismadditions.sit.IInjectionChairBridge chair) {
+            chair.vampirismAdditions$tryUseInjection(targetPlayer, clicker, event.getLevel(), stack, chairPos, event.getHand());
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingTickSanguinareStages(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
+        net.minecraft.world.entity.LivingEntity living = event.getEntity();
+        if (!living.level().isClientSide) {
+            com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.tickServerEntity(living);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSanguinareAdded(net.minecraftforge.event.entity.living.MobEffectEvent.Added event) {
+        if (event.getEffectInstance().getEffect() == de.teamlapen.vampirism.core.ModEffects.SANGUINARE.get()) {
+            com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.onSanguinareAdded(event.getEntity(), event.getEffectInstance());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSanguinareRemoved(net.minecraftforge.event.entity.living.MobEffectEvent.Remove event) {
+        if (event.getEffect() == de.teamlapen.vampirism.core.ModEffects.SANGUINARE.get()) {
+            com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.onSanguinareRemoved(event.getEntity());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onSanguinareExpired(net.minecraftforge.event.entity.living.MobEffectEvent.Expired event) {
+        if (event.getEffectInstance() != null && event.getEffectInstance().getEffect() == de.teamlapen.vampirism.core.ModEffects.SANGUINARE.get()) {
+            com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.onSanguinareRemoved(event.getEntity());
         }
     }
 

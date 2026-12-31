@@ -101,6 +101,24 @@ public abstract class VampirismCrossbowItemMixin {
     }
 
     @Inject(
+        method = "performShooting(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;FFLnet/minecraft/world/entity/LivingEntity;)V",
+        at = @At("TAIL")
+    )
+    private void vampirismAdditions$dualWieldOffhandFire(Level level, LivingEntity shooter, InteractionHand hand, ItemStack crossbow, float velocity, float inaccuracy, LivingEntity target, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if (hand != InteractionHand.MAIN_HAND || level.isClientSide()) return;
+        if (!(shooter instanceof net.minecraft.world.entity.player.Player player)) return;
+        boolean hasDual = de.teamlapen.vampirism.entity.player.hunter.HunterPlayer.getOpt(player)
+            .map(hp -> hp.getSkillHandler().isSkillEnabled(com.never_albert.vampirismadditions.registry.ModSkills.DUAL_WIELDING.get()))
+            .orElse(false);
+        if (!hasDual) return;
+        ItemStack otherStack = shooter.getItemInHand(InteractionHand.OFF_HAND);
+        if (otherStack.getItem() instanceof VampirismCrossbowItem otherCrossbow
+            && net.minecraft.world.item.CrossbowItem.isCharged(otherStack)) {
+            otherCrossbow.performShooting(level, shooter, InteractionHand.OFF_HAND, otherStack, velocity, inaccuracy, target);
+        }
+    }
+
+    @Inject(
         method = "customArrow(Lnet/minecraft/world/entity/projectile/AbstractArrow;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/projectile/AbstractArrow;",
         at = @At("RETURN")
     )

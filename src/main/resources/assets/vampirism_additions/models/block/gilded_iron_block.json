@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "vampirism_additions:block/gilded_iron_block"
+  }
+}

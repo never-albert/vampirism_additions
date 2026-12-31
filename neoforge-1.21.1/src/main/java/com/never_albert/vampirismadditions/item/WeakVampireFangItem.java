@@ -38,7 +38,12 @@ public class WeakVampireFangItem extends Item {
                 player.displayClientMessage(Component.translatable("text.vampirism.deactivated_by_serveradmin"), true);
             } else {
                 if (Helper.canBecomeVampire(player)) {
-                    player.addEffect(new MobEffectInstance(ModEffects.SANGUINARE, SANGUINARE_DURATION_TICKS, 0, false, true));
+                    com.never_albert.vampirismadditions.heritage.HeritageManager.prepareForIndependentConversion(player);
+                    de.teamlapen.vampirism.effects.SanguinareEffectInstance sang = new de.teamlapen.vampirism.effects.SanguinareEffectInstance(SANGUINARE_DURATION_TICKS);
+                    if (!VampirismConfig.BALANCE.canCancelSanguinare.get()) {
+                        sang.getCures().clear();
+                    }
+                    player.addEffect(sang);
                     player.addEffect(new MobEffectInstance(MobEffects.POISON, 60));
                 } else {
                     if (Helper.isVampire(player)) {

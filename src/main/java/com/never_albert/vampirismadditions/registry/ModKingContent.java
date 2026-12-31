@@ -36,10 +36,10 @@ public class ModKingContent {
         OILS.register("sovereign_blood", () -> new de.teamlapen.vampirism.items.oil.Oil(0xff1785));
 
     public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> BLEEDING_OIL =
-        OILS.register("bleeding", () -> new de.teamlapen.vampirism.items.oil.Oil(11141120));
+        OILS.register("bleeding", () -> new de.teamlapen.vampirism.items.oil.EffectWeaponOil(ModEffects.BLEEDING.get(), 40, 15));
 
     public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> GARLIC_OIL =
-        OILS.register("garlic", () -> new de.teamlapen.vampirism.items.oil.Oil(0xffffff));
+        OILS.register("garlic", () -> new de.teamlapen.vampirism.items.oil.EffectWeaponOil(de.teamlapen.vampirism.core.ModEffects.GARLIC.get(), 100, 15));
 
     public static final RegistryObject<de.teamlapen.vampirism.api.items.oil.IOil> SPITFIRE_OIL =
         OILS.register("spitfire", () -> new de.teamlapen.vampirism.items.oil.Oil(0xFF2211));

@@ -323,7 +323,7 @@ public class PowerInjectionItem extends Item {
         var server = player.getServer();
         if (server == null) return;
         IPlayableFaction<?> current = FactionPlayerHandler.getOpt(player)
-            .map(FactionPlayerHandler::getCurrentFaction).orElse(null);
+            .resolve().map(FactionPlayerHandler::getCurrentFaction).orElse(null);
         boolean isHunter = current != null && current.getID().toString().contains("hunter");
         boolean isVampire = current != null && current.getID().toString().contains("vampire");
         var playerAdv = player.getAdvancements();

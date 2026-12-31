@@ -158,13 +158,24 @@ public class SilverTrapBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
+    public static boolean isWerewolf(LivingEntity entity) {
+        IFaction<?> faction = VampirismAPI.factionRegistry().getFaction(entity);
+        if (faction != null && faction.getID() != null && faction.getID().getPath().contains("werewolf")) {
+            return true;
+        }
+        net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        return key != null
+            && "werewolves".equals(key.getNamespace())
+            && key.getPath().contains("werewolf")
+            && !key.getPath().contains("task_master");
+    }
+
     public static boolean isValidTarget(LivingEntity entity) {
         if (!entity.isAlive()) return false;
         if (entity instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
         if (Helper.isVampire(entity)) return true;
         if (entity instanceof GhostEntity) return true;
-        IFaction<?> faction = VampirismAPI.factionRegistry().getFaction(entity);
-        return faction != null && faction.getID() != null && faction.getID().getPath().contains("werewolf");
+        return isWerewolf(entity);
     }
 
     private static void triggerTrap(ServerLevel level, BlockPos pos, BlockState state, SilverTrapBlockEntity be, LivingEntity target) {
@@ -173,7 +184,13 @@ public class SilverTrapBlock extends BaseEntityBlock {
 
         target.hurt(level.damageSources().magic(), 4.0F);
         target.addEffect(new MobEffectInstance(ModEffects.EXPOSED, 100, 0));
-        target.addEffect(new MobEffectInstance(de.teamlapen.vampirism.core.ModEffects.GARLIC, 100, 0));
+        if (isWerewolf(target)) {
+            net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT
+                .getHolder(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("werewolves", "silver"))
+                .ifPresent(silver -> target.addEffect(new MobEffectInstance(silver, 100, 0)));
+        } else {
+            target.addEffect(new MobEffectInstance(de.teamlapen.vampirism.core.ModEffects.GARLIC, 100, 0));
+        }
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HOLD_TICKS, 6, false, false, true));
 
         groundAndClampTarget(target, pos);

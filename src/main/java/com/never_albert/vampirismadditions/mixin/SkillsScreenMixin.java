@@ -37,7 +37,7 @@ public abstract class SkillsScreenMixin extends Screen {
         super(title);
     }
 
-    @Inject(method = "init", at = @At("TAIL"))
+    @Inject(method = "init", at = @At("TAIL"), remap = true)
     private void vampirismAdditions$addKingTab(CallbackInfo ci) {
         if (this.minecraft == null || this.minecraft.player == null || this.factionPlayer == null) return;
         if (this.factionPlayer.getFaction() == VReference.HUNTER_FACTION) {

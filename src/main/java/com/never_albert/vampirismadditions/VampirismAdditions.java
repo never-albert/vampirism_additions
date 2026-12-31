@@ -64,6 +64,8 @@ public class VampirismAdditions {
         ModActions.register(modEventBus);
         ModSkills.register(modEventBus);
         ModKingContent.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModMapDecorations.register(modEventBus);
+        com.never_albert.vampirismadditions.registry.ModMinionTasks.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onBuildCreativeTab);
         modEventBus.addListener(this::onLoadComplete);
@@ -74,6 +76,13 @@ public class VampirismAdditions {
         event.enqueueWork(() -> {
             ModNetwork.register();
             com.never_albert.vampirismadditions.registry.ModPotions.registerPotionMixes();
+            com.never_albert.vampirismadditions.registry.ModMapDecorations.registerStatFormatters();
+            net.minecraft.world.level.block.DispenserBlock.registerBehavior(ModItems.SYRINGE_EMPTY.get(),
+                com.never_albert.vampirismadditions.item.BloodSyringeItem.createDispenseBehavior());
+            net.minecraft.world.level.block.DispenserBlock.registerBehavior(ModItems.QUARREL_BLEEDING.get(),
+                ModItems.QUARREL_BLEEDING.get().createDispenseBehavior());
+            net.minecraft.world.level.block.DispenserBlock.registerBehavior(ModItems.QUARREL_GARLIC.get(),
+                ModItems.QUARREL_GARLIC.get().createDispenseBehavior());
         });
     }
 

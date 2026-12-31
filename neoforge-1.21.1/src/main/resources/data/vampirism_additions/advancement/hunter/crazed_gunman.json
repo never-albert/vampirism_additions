@@ -1,0 +1,28 @@
+{
+  "parent": "vampirism_additions:hunter/hunter_crossbow",
+  "display": {
+    "icon": {
+      "id": "vampirism:crossbow_arrow_normal"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.crazed_gunman"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.crazed_gunman.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

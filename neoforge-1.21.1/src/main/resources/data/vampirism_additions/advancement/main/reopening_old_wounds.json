@@ -1,0 +1,31 @@
+{
+  "parent": "vampirism_additions:main/domain_of_the_dead",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map",
+      "components": {
+        "minecraft:map_color": 8721929
+      }
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.reopening_old_wounds"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.reopening_old_wounds.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

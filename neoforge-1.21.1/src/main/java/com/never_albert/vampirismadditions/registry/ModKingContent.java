@@ -46,11 +46,11 @@ public class ModKingContent {
     public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> SOVEREIGN_BLOOD_OIL =
         OILS.register("sovereign_blood", () -> new de.teamlapen.vampirism.items.oil.Oil(0xff1785));
 
-    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> BLEEDING_OIL =
-        OILS.register("bleeding", () -> new de.teamlapen.vampirism.items.oil.Oil(11141120));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.EffectWeaponOil> BLEEDING_OIL =
+        OILS.register("bleeding", () -> new de.teamlapen.vampirism.items.oil.EffectWeaponOil(ModEffects.BLEEDING, 40, 15));
 
-    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> GARLIC_OIL =
-        OILS.register("garlic", () -> new de.teamlapen.vampirism.items.oil.Oil(0xffffff));
+    public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.EffectWeaponOil> GARLIC_OIL =
+        OILS.register("garlic", () -> new de.teamlapen.vampirism.items.oil.EffectWeaponOil(de.teamlapen.vampirism.core.ModEffects.GARLIC, 100, 15));
 
     public static final DeferredHolder<de.teamlapen.vampirism.api.items.oil.IOil, de.teamlapen.vampirism.items.oil.Oil> SPITFIRE_OIL =
         OILS.register("spitfire", () -> new de.teamlapen.vampirism.items.oil.Oil(0xFF2211));

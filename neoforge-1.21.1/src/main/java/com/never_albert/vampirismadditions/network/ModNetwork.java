@@ -57,6 +57,15 @@ public class ModNetwork {
         registrar.playToClient(OpenLecternHeritagePacket.TYPE, OpenLecternHeritagePacket.STREAM_CODEC, ModNetwork::handleOpenLecternHeritage);
         registrar.playToClient(ConfirmRunAwayPacket.TYPE, ConfirmRunAwayPacket.STREAM_CODEC, ModNetwork::handleConfirmRunAway);
         registrar.playToClient(SyncCastleBarriersPacket.TYPE, SyncCastleBarriersPacket.STREAM_CODEC, ModNetwork::handleSyncCastleBarriers);
+        registrar.playToClient(SyncSanguinarePacket.TYPE, SyncSanguinarePacket.STREAM_CODEC, ModNetwork::handleSyncSanguinare);
+    }
+
+    public static void sendSanguinareTotalTicks(ServerPlayer player, int totalTicks) {
+        PacketDistributor.sendToPlayer(player, new SyncSanguinarePacket(totalTicks));
+    }
+
+    private static void handleSyncSanguinare(SyncSanguinarePacket msg, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.setClientTotalTicks(msg.totalTicks()));
     }
 
     public static void sendCastleBarriers(ServerPlayer player, java.util.List<net.minecraft.world.phys.AABB> barriers) {
@@ -687,6 +696,18 @@ public class ModNetwork {
                 }
             }
         };
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record SyncSanguinarePacket(int totalTicks) implements CustomPacketPayload {
+        public static final Type<SyncSanguinarePacket> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(VampirismAdditions.MOD_ID, "sync_sanguinare"));
+        public static final StreamCodec<ByteBuf, SyncSanguinarePacket> STREAM_CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, SyncSanguinarePacket::totalTicks, SyncSanguinarePacket::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

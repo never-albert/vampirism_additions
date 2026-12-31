@@ -15,6 +15,9 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HERITAGE_GLYPH =
         PARTICLE_TYPES.register("heritage_glyph", () -> new SimpleParticleType(false));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SANGUINARE =
+        PARTICLE_TYPES.register("sanguinare", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 
     public static void register(IEventBus eventBus) {

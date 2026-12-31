@@ -2,9 +2,11 @@ package com.never_albert.vampirismadditions.mixin;
 
 import com.never_albert.vampirismadditions.event.RetroFeaturesEvents;
 import com.never_albert.vampirismadditions.registry.ModItems;
+import de.teamlapen.lib.lib.util.ValuedObject;
 import de.teamlapen.vampirism.advancements.critereon.VampireActionCriterionTrigger;
 import de.teamlapen.vampirism.api.VReference;
 import de.teamlapen.vampirism.blockentity.AltarInfusionBlockEntity;
+import de.teamlapen.vampirism.blocks.AltarPillarBlock;
 import de.teamlapen.vampirism.core.ModAdvancements;
 import de.teamlapen.vampirism.core.ModBlocks;
 import de.teamlapen.vampirism.core.ModEffects;
@@ -38,6 +40,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -54,6 +57,71 @@ public abstract class AltarInfusionBlockEntityMixin extends BaseContainerBlockEn
 
     @Shadow
     public abstract AltarInfusionBlockEntity.PHASE getCurrentPhase();
+
+    @Shadow
+    private BlockPos[] findTips() {
+        throw new AssertionError();
+    }
+
+    @Inject(method = "checkStructureLevel", at = @At("HEAD"), cancellable = true)
+    private void vampirismAdditions$checkStructureLevelWithGildedIron(int required, CallbackInfoReturnable<Boolean> cir) {
+        if (this.level == null) {
+            cir.setReturnValue(false);
+            return;
+        }
+        BlockPos[] foundTips = this.findTips();
+        @SuppressWarnings("unchecked")
+        ValuedObject<BlockPos>[] valuedTips = new ValuedObject[foundTips.length];
+        Block gildedPillar = com.never_albert.vampirismadditions.registry.ModBlocks.GILDED_IRON_ALTAR_PILLAR.get();
+        Block endPillar = com.never_albert.vampirismadditions.registry.ModBlocks.END_ALTAR_PILLAR.get();
+        for (int i = 0; i < foundTips.length; i++) {
+            BlockPos pPos = foundTips[i];
+            int j = 0;
+            String columnKind = null;
+            double pillarValue = 0.0D;
+            while (true) {
+                BlockState temp = this.level.getBlockState(pPos.offset(0, -j - 1, 0));
+                String kind;
+                double val;
+                if (temp.getBlock().equals(ModBlocks.ALTAR_PILLAR.get())) {
+                    AltarPillarBlock.EnumPillarType t = temp.getValue(AltarPillarBlock.TYPE_PROPERTY);
+                    kind = "vampirism:" + t.name();
+                    val = t.getValue();
+                } else if (temp.getBlock().equals(gildedPillar)) {
+                    kind = "va:gilded_iron";
+                    val = 2.5D;
+                } else if (temp.getBlock().equals(endPillar)) {
+                    kind = "va:end_stone_bricks";
+                    val = 1.5D;
+                } else {
+                    break;
+                }
+                if (columnKind == null) {
+                    columnKind = kind;
+                    pillarValue = val;
+                    j++;
+                } else if (columnKind.equals(kind)) {
+                    j++;
+                } else {
+                    break;
+                }
+            }
+            int value = (int) Math.round(10 * Math.min(j, 3) * pillarValue);
+            valuedTips[i] = new ValuedObject<>(foundTips[i], value);
+        }
+        Arrays.sort(valuedTips, ValuedObject.getInvertedComparator());
+        int found = 0;
+        int i = 0;
+        while (found < required * 10 && i < valuedTips.length && i < 9) {
+            int v = valuedTips[i].value;
+            if (v == 0) break;
+            found += v;
+            i++;
+        }
+        valuedTips = Arrays.copyOfRange(valuedTips, 0, i);
+        this.tips = ValuedObject.extract(BlockPos.class, valuedTips);
+        cir.setReturnValue(found >= required * 10);
+    }
 
     @Unique
     private static final String VA_NEXT_LEVELUP_TICK_KEY = "va_vampire_next_levelup_tick";

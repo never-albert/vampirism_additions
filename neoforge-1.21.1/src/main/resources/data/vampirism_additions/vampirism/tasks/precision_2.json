@@ -1,0 +1,38 @@
+{
+  "requirements": {
+    "requirements": [
+      {
+        "type": "vampirism:stat",
+        "amount": 30,
+        "description": {
+          "translate": "stat.vampirism_additions.vampire_killed_with_crossbow"
+        },
+        "id": "vampirism_additions:vampire_killed_with_crossbow",
+        "stat": "vampirism_additions:vampire_killed_with_crossbow"
+      }
+    ]
+  },
+  "rewards": {
+    "type": "vampirism:item",
+    "item": {
+      "count": 1,
+      "id": "minecraft:enchanted_book",
+      "components": {
+        "minecraft:stored_enchantments": {
+          "levels": {
+            "vampirism_additions:precision": 2
+          }
+        }
+      }
+    }
+  },
+  "title": {
+    "translate": "task.vampirism_additions.precision_2"
+  },
+  "unlocker": [
+    {
+      "type": "vampirism:level",
+      "reqLevel": 7
+    }
+  ]
+}

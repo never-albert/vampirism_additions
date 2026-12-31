@@ -7,10 +7,10 @@
   ],
   "key": {
     "N": {
-      "item": "minecraft:iron_nugget"
+      "item": "minecraft:gold_nugget"
     },
     "T": {
-      "item": "minecraft:redstone_torch"
+      "item": "vampirism:soul_orb_vampire"
     }
   },
   "result": {

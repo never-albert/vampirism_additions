@@ -6,6 +6,7 @@ import com.never_albert.vampirismadditions.block.BloodHourglassBlock;
 import com.never_albert.vampirismadditions.block.ChaliceBlock;
 import com.never_albert.vampirismadditions.block.ColoredCandleHolderBlock;
 import com.never_albert.vampirismadditions.block.EndAltarPillarBlock;
+import com.never_albert.vampirismadditions.block.GildedIronAltarPillarBlock;
 import com.never_albert.vampirismadditions.block.VampireSoulLanternBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -35,6 +36,19 @@ public class ModBlocks {
             .strength(0.9F)
             .noOcclusion()));
 
+    public static final DeferredBlock<Block> GILDED_IRON_BLOCK = BLOCKS.register("gilded_iron_block",
+        () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.GOLD)
+            .requiresCorrectToolForDrops()
+            .strength(4.0F, 10.0F)
+            .sound(SoundType.METAL)));
+
+    public static final DeferredBlock<Block> GILDED_IRON_ALTAR_PILLAR = BLOCKS.register("gilded_iron_altar_pillar",
+        () -> new GildedIronAltarPillarBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.GOLD)
+            .strength(0.9F)
+            .noOcclusion()));
+
     public static final DeferredBlock<Block> BLOOD_ALTAR = BLOCKS.register("blood_altar",
         () -> new BloodAltarBlock(BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_BLACK)
@@ -52,6 +66,13 @@ public class ModBlocks {
             .lightLevel(s -> 10)
             .noOcclusion()
             .pushReaction(PushReaction.DESTROY)));
+
+    public static final DeferredBlock<Block> BLOOD_SIEVE = BLOCKS.register("blood_sieve",
+        () -> new com.never_albert.vampirismadditions.block.BloodSieveBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD)
+            .strength(2.5F)
+            .sound(SoundType.WOOD)
+            .noOcclusion()));
 
     public static final DeferredBlock<Block> BLOOD_INFUSED_REFINED_IRON_BLOCK = BLOCKS.register("blood_infused_refined_iron_block",
         () -> new Block(BlockBehaviour.Properties.of()

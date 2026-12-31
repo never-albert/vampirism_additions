@@ -25,6 +25,12 @@ public class ModRecipes {
     public static final RegistryObject<RecipeSerializer<com.never_albert.vampirismadditions.recipe.LegacySwordMigrationRecipe>> LEGACY_SWORD_MIGRATION =
         RECIPE_SERIALIZERS.register("legacy_sword_migration", () -> new SimpleCraftingRecipeSerializer<>(com.never_albert.vampirismadditions.recipe.LegacySwordMigrationRecipe::new));
 
+    public static final RegistryObject<RecipeSerializer<com.never_albert.vampirismadditions.recipe.FillBottleFromSyringeRecipe>> FILL_BOTTLE_FROM_SYRINGE =
+        RECIPE_SERIALIZERS.register("fill_bottle_from_syringe", () -> new SimpleCraftingRecipeSerializer<>(com.never_albert.vampirismadditions.recipe.FillBottleFromSyringeRecipe::new));
+
+    public static final RegistryObject<RecipeSerializer<com.never_albert.vampirismadditions.recipe.RerollVampireBookRecipe>> REROLL_VAMPIRE_BOOK =
+        RECIPE_SERIALIZERS.register("reroll_vampire_book", () -> new SimpleCraftingRecipeSerializer<>(com.never_albert.vampirismadditions.recipe.RerollVampireBookRecipe::new));
+
     public static final RegistryObject<RecipeSerializer<InfuserRecipe>> INFUSER =
         RECIPE_SERIALIZERS.register("infuser", InfuserRecipe.Serializer::new);
 

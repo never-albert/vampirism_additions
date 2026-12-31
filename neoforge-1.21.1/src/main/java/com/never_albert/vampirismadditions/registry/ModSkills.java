@@ -107,6 +107,31 @@ public class ModSkills {
             .setHasDefaultDescription()
     );
 
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> DUAL_WIELDING = SKILLS.register("dual_wielding",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> HOW_TO_ACTUALLY_USE_AXE = SKILLS.register("how_to_actually_use_axe",
+        () -> new VampirismSkill.SimpleHunterSkill(3, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> HOW_TO_ACTUALLY_USE_STAKE = SKILLS.register("how_to_actually_use_stake",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> ARMOR_BOUND_SWIFTNESS = SKILLS.register("armor_bound_swiftness",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
+    public static final DeferredHolder<ISkill<?>, ISkill<de.teamlapen.vampirism.api.entity.player.hunter.IHunterPlayer>> ARMOR_BOUND_HIGHVAULT = SKILLS.register("armor_bound_highvault",
+        () -> new VampirismSkill.SimpleHunterSkill(2, true)
+            .setHasDefaultDescription()
+    );
+
     public static final ResourceKey<ISkillTree> WEREWOLF_LEVEL_TREE =
         ResourceKey.create(VampirismRegistries.Keys.SKILL_TREE,
             ResourceLocation.fromNamespaceAndPath("werewolves", "werewolf/level"));

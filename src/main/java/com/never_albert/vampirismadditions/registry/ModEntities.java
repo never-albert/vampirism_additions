@@ -78,6 +78,15 @@ public class ModEntities {
             .clientTrackingRange(8)
             .build("werewolf_hunter"));
 
+    public static final RegistryObject<EntityType<com.never_albert.vampirismadditions.sit.SitEntity>> SIT =
+        ENTITY_TYPES.register("sit", () -> EntityType.Builder.<com.never_albert.vampirismadditions.sit.SitEntity>of(
+                com.never_albert.vampirismadditions.sit.SitEntity::new, MobCategory.MISC)
+            .sized(0.001F, 0.001F)
+            .noSummon()
+            .clientTrackingRange(4)
+            .updateInterval(20)
+            .build("sit"));
+
     public static void register(IEventBus modEventBus) {
         ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::onRegisterAttributes);

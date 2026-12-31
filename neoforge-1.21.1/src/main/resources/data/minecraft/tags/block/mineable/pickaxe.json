@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "vampirism_additions:gilded_iron_block",
+    "vampirism_additions:gilded_iron_altar_pillar",
+    "vampirism_additions:blood_infused_refined_iron_block"
+  ]
+}

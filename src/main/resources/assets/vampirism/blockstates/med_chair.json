@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,part=bottom": {
+      "model": "vampirism:block/injection_chair",
+      "y": 90
+    },
+    "facing=east,part=top": {
+      "model": "vampirism:block/injection_chair",
+      "y": 90
+    },
+    "facing=north,part=bottom": {
+      "model": "vampirism:block/injection_chair"
+    },
+    "facing=north,part=top": {
+      "model": "vampirism:block/injection_chair"
+    },
+    "facing=south,part=bottom": {
+      "model": "vampirism:block/injection_chair",
+      "y": 180
+    },
+    "facing=south,part=top": {
+      "model": "vampirism:block/injection_chair",
+      "y": 180
+    },
+    "facing=west,part=bottom": {
+      "model": "vampirism:block/injection_chair",
+      "y": 270
+    },
+    "facing=west,part=top": {
+      "model": "vampirism:block/injection_chair",
+      "y": 270
+    }
+  }
+}

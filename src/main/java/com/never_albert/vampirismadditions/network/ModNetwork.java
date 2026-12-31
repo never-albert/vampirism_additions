@@ -81,6 +81,12 @@ public class ModNetwork {
             ConfirmRunAwayPacket::encode, ConfirmRunAwayPacket::decode, ConfirmRunAwayPacket::handle);
         CHANNEL.registerMessage(id++, SyncCastleBarriersPacket.class,
             SyncCastleBarriersPacket::encode, SyncCastleBarriersPacket::decode, SyncCastleBarriersPacket::handle);
+        CHANNEL.registerMessage(id++, SyncSanguinarePacket.class,
+            SyncSanguinarePacket::encode, SyncSanguinarePacket::decode, SyncSanguinarePacket::handle);
+    }
+
+    public static void sendSanguinareTotalTicks(ServerPlayer player, int totalTicks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSanguinarePacket(totalTicks));
     }
 
     public static void sendCastleBarriers(ServerPlayer player, java.util.List<net.minecraft.world.phys.AABB> barriers) {
@@ -727,6 +733,29 @@ public class ModNetwork {
         public static void handle(SyncCastleBarriersPacket msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                 com.never_albert.vampirismadditions.client.renderer.CastleBarrierRenderer.setBarriers(msg.barriers)
+            ));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static class SyncSanguinarePacket {
+        private final int totalTicks;
+
+        public SyncSanguinarePacket(int totalTicks) {
+            this.totalTicks = totalTicks;
+        }
+
+        public static void encode(SyncSanguinarePacket msg, FriendlyByteBuf buf) {
+            buf.writeVarInt(msg.totalTicks);
+        }
+
+        public static SyncSanguinarePacket decode(FriendlyByteBuf buf) {
+            return new SyncSanguinarePacket(buf.readVarInt());
+        }
+
+        public static void handle(SyncSanguinarePacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.never_albert.vampirismadditions.sanguinare.SanguinareStageManager.setClientTotalTicks(msg.totalTicks)
             ));
             ctx.get().setPacketHandled(true);
         }

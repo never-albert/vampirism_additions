@@ -1,0 +1,38 @@
+{
+  "parent": "vampirism_additions:hunter/hunter_crossbow",
+  "display": {
+    "icon": {
+      "item": "vampirism:enhanced_crossbow"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.enhanced_crossbow"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.enhanced_crossbow.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "crossbow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "vampirism:enhanced_crossbow",
+              "vampirism:enhanced_double_crossbow"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crossbow"
+    ]
+  ]
+}

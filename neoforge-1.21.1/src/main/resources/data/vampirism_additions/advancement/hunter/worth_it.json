@@ -1,0 +1,28 @@
+{
+  "parent": "vampirism_additions:hunter/mainline",
+  "display": {
+    "icon": {
+      "id": "vampirism:tombstone2"
+    },
+    "title": {
+      "translate": "advancement.vampirism_additions.worth_it"
+    },
+    "description": {
+      "translate": "advancement.vampirism_additions.worth_it.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}
