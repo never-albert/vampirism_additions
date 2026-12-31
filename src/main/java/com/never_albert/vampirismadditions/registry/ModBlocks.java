@@ -68,13 +68,6 @@ public class ModBlocks {
             .noOcclusion()
             .pushReaction(PushReaction.DESTROY)));
 
-    public static final RegistryObject<Block> BLOOD_SIEVE = BLOCKS.register("blood_sieve",
-        () -> new com.never_albert.vampirismadditions.block.BloodSieveBlock(BlockBehaviour.Properties.of()
-            .mapColor(MapColor.WOOD)
-            .strength(2.5F)
-            .sound(SoundType.WOOD)
-            .noOcclusion()));
-
     public static final RegistryObject<Block> BLOOD_INFUSED_REFINED_IRON_BLOCK = BLOCKS.register("blood_infused_refined_iron_block",
         () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_RED)

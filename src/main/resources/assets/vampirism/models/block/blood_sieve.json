@@ -2,11 +2,11 @@
 	"credit": "Made by GridExpert",
 	"parent": "block/block",
 	"textures": {
-		"particle": "minecraft:block/dark_oak_planks",
-		"pipe": "vampirism_additions:block/blood_sieve_pipe",
-		"top": "vampirism_additions:block/blood_sieve_top",
-		"side": "vampirism_additions:block/blood_sieve_side",
-		"filter": "vampirism_additions:block/blood_sieve_filter"
+		"particle": "block/dark_oak_planks",
+		"pipe": "vampirism:block/blood_sieve_pipe",
+		"top": "vampirism:block/blood_sieve_top",
+		"side": "vampirism:block/blood_sieve_side",
+		"filter": "vampirism:block/blood_sieve_filter"
 	},
 	"render_type": "minecraft:cutout",
 	"elements": [
@@ -70,7 +70,15 @@
 				"east": {"uv": [8, 0, 14, 5], "texture": "#pipe"},
 				"south": {"uv": [8, 0, 14, 5], "texture": "#pipe"},
 				"west": {"uv": [8, 0, 14, 5], "texture": "#pipe"},
-				"up": {"uv": [1, 1, 7, 7], "texture": "#pipe"}
+              "up": {
+                "uv": [
+                  1,
+                  1,
+                  7,
+                  7
+                ],
+                "texture": "#pipe"
+              }
 			}
 		}
 	]

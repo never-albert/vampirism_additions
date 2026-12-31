@@ -201,8 +201,51 @@ public class DevBackportEvents {
                 if (res.consumesAction()) {
                     event.setCancellationResult(res);
                     event.setCanceled(true);
+                    return;
                 }
             }
+        }
+
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        net.minecraft.world.level.block.entity.BlockEntity be = event.getLevel().getBlockEntity(event.getPos());
+        if (!(be instanceof IBloodGrinderFilter holder)) return;
+
+        Player player = event.getEntity();
+        ItemStack held = event.getItemStack();
+        ItemStack existing = holder.vampirismAdditions$getFilter();
+
+        if (held.getItem() instanceof FabricFilterItem) {
+            if (!event.getLevel().isClientSide()) {
+                ItemStack toInsert = held.copyWithCount(1);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                if (!existing.isEmpty()) {
+                    if (!player.getInventory().add(existing)) {
+                        player.drop(existing, false);
+                    }
+                }
+                holder.vampirismAdditions$setFilter(toInsert);
+                event.getLevel().playSound(null, event.getPos(), SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.85F, 1.1F);
+                int mbLeft = Math.max(0, toInsert.getMaxDamage() - toInsert.getDamageValue());
+                player.displayClientMessage(Component.translatable("message.vampirism_additions.fabric_filter.installed", mbLeft)
+                    .withStyle(ChatFormatting.GREEN), true);
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+            event.setCanceled(true);
+        } else if (held.isEmpty() && !existing.isEmpty()
+            && (player.isShiftKeyDown() || be instanceof de.teamlapen.vampirism.blockentity.SieveBlockEntity)) {
+            if (!event.getLevel().isClientSide()) {
+                holder.vampirismAdditions$setFilter(ItemStack.EMPTY);
+                if (!player.getAbilities().instabuild && !player.getInventory().add(existing)) {
+                    player.drop(existing, false);
+                }
+                event.getLevel().playSound(null, event.getPos(), SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 0.85F, 1.0F);
+                player.displayClientMessage(Component.translatable("message.vampirism_additions.fabric_filter.removed")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+            event.setCanceled(true);
         }
     }
 

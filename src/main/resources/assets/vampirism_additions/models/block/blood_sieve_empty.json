@@ -1,8 +1,0 @@
-{
-	"credit": "Made by GridExpert",
-	"parent": "vampirism_additions:block/blood_sieve",
-	"textures": {
-		"particle": "vampirism_additions:block/blood_sieve_filter_empty",
-		"filter": "vampirism_additions:block/blood_sieve_filter_empty"
-	}
-}

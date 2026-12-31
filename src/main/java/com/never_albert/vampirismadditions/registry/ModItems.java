@@ -161,9 +161,6 @@ public class ModItems {
     public static final RegistryObject<Item> VAMPIRE_SOUL_LANTERN_ITEM = ITEMS.register("vampire_soul_lantern",
         () -> new BlockItem(ModBlocks.VAMPIRE_SOUL_LANTERN.get(), new Item.Properties()));
 
-    public static final RegistryObject<Item> BLOOD_SIEVE_ITEM = ITEMS.register("blood_sieve",
-        () -> new BlockItem(ModBlocks.BLOOD_SIEVE.get(), new Item.Properties()));
-
     public static final RegistryObject<Item> BLOOD_HOURGLASS_ITEM = ITEMS.register("blood_hourglass",
         () -> new BlockItem(ModBlocks.BLOOD_HOURGLASS.get(), new Item.Properties()));
 
@@ -323,7 +320,6 @@ public class ModItems {
                 output.accept(SEALED_CHEST_ITEM.get());
                 output.accept(SILVER_TRAP_ITEM.get());
                 output.accept(BLOOD_INFUSER_ITEM.get());
-                output.accept(BLOOD_SIEVE_ITEM.get());
                 output.accept(QUARREL_POUCH.get());
                 output.accept(QUARREL_CLIP.get());
                 output.accept(HEAVY_QUARREL_CLIP.get());
